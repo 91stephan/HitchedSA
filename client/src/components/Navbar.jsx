@@ -124,12 +124,12 @@ export default function Navbar() {
           </NavLink>
 
           {/* ── Desktop nav links (underline tabs) ────────────────── */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-0.5">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
-                className="nav-tab"
+                className="nav-tab !px-2.5"
                 style={({ isActive }) =>
                   isActive
                     ? { color: activeTextColor, borderBottomColor: activeUnderline, fontWeight: 600 }
@@ -145,7 +145,7 @@ export default function Navbar() {
             {isAdmin && (
               <NavLink
                 to="/admin"
-                className="nav-tab ml-1 inline-flex items-center gap-1.5 font-semibold"
+                className="nav-tab !px-2.5 ml-1 inline-flex items-center gap-1.5 font-semibold"
                 style={({ isActive }) => ({
                   color: 'var(--color-accent)',
                   borderBottomColor: isActive ? 'var(--color-accent)' : 'transparent',
@@ -158,7 +158,7 @@ export default function Navbar() {
 
           {/* ── Mobile hamburger ──────────────────────────────────── */}
           <button
-            className="lg:hidden flex flex-col gap-1.5 p-2 rounded-xl"
+            className="xl:hidden flex flex-col gap-1.5 p-2 rounded-xl"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="Toggle menu"
           >
@@ -180,7 +180,7 @@ export default function Navbar() {
         {/* ── Mobile dropdown menu ──────────────────────────────── */}
         {menuOpen && (
           <div
-            className="lg:hidden py-3 border-t animate-fade-in"
+            className="xl:hidden py-3 border-t animate-fade-in"
             style={{
               // Mobile menu always gets a solid opaque background for readability
               background: 'var(--color-card-bg)',

@@ -9,12 +9,13 @@ import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
 import PageHero from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
+import PartnerSharing from '../components/PartnerSharing'
 
 export default function Settings() {
   const {
     partners, setPartners, weddingDate, setWeddingDate, clearAllData,
     guests, budget, budgetTotal, checklist, ideas, venueShortlist, supplierShortlist,
-    venueLocation,
+    venueLocation, readOnly, notebook, seating, shortlistNotes, shortlistRatings,
   } = useApp()
   const { themeId, applyTheme, themes } = useTheme()
   const { user, signOut } = useAuth()
@@ -23,10 +24,6 @@ export default function Settings() {
   // Download all planning data as a single JSON backup file. Lets couples keep a
   // copy or move between devices, and is a safety net before "Clear All Data".
   const exportData = () => {
-    let notebook = {}
-    try { notebook = JSON.parse(localStorage.getItem('hitchedsa_notebook')) || {} } catch {}
-    let seating = []
-    try { seating = JSON.parse(localStorage.getItem('hitchedsa_seating')) || [] } catch {}
     const backup = {
       app: 'HitchedSA',
       version: 2,
@@ -45,6 +42,8 @@ export default function Settings() {
       supplierShortlist,
       seating,
       notebook,
+      shortlistNotes,
+      shortlistRatings,
     }
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -115,6 +114,11 @@ export default function Settings() {
         </div>
       </div>
 
+      <PartnerSharing />
+
+      {/* Your own wedding details. Hidden while viewing a partner's wedding,
+          which is view only. */}
+      {!readOnly && (<>
       {/* Partner Names */}
       <div className="card mb-6">
         <h2 className="font-display text-lg font-semibold mb-4" style={{ color: 'var(--color-accent)' }}>
@@ -237,6 +241,7 @@ export default function Settings() {
           </div>
         </div>
       </Modal>
+      </>)}
 
       {/* Account */}
       <div className="card mb-6">

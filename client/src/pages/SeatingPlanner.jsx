@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
 import { useApp } from '../context/AppContext'
-import { useLocalStorage } from '../hooks/useLocalStorage'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
@@ -284,8 +283,10 @@ function PrintLayout({ tables, guests, partners }) {
 // ─── Main Component ─────────────────────────────────────────────────
 
 export default function SeatingPlanner() {
-  const { guests, partners } = useApp()
-  const [tables, setTables] = useLocalStorage('hitchedsa_seating', [])
+  const { guests, partners, seating, setSeating } = useApp()
+  // Saved to the account (see AppContext) so the plan shows on every device.
+  const tables = Array.isArray(seating) ? seating : []
+  const setTables = setSeating
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingTable, setEditingTable] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)

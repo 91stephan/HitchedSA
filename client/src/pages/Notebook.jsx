@@ -5,7 +5,6 @@ import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
 import PageHero from '../components/PageHero'
 
-const LS_KEY = 'hitchedsa_notebook'
 const LS_FONT = 'hitchedsa_notebook_font'
 const PAGES = ['Notes', 'To-Do', 'Inspiration', 'Questions']
 
@@ -20,19 +19,17 @@ const FONTS = [
   { id: 'mono',  label: 'Typewriter',    stack: '"Courier New", Courier, monospace' },
 ]
 
-function loadPages() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {} } catch { return {} }
-}
-
 function loadFont() {
   try { return localStorage.getItem(LS_FONT) || 'serif' } catch { return 'serif' }
 }
 
 export default function Notebook() {
-  const { partners } = useApp()
+  // Pages are saved to the account (see AppContext), so they show on every
+  // device. The font is a per-device preference and stays in this browser.
+  const { partners, notebook, setNotebook, syncStatus, notebookInCloud, readOnly } = useApp()
+  const pages = notebook && typeof notebook === 'object' ? notebook : {}
   const [activePage, setActivePage] = useState(0)
-  const [pages, setPages] = useState(loadPages)
-  const [saved, setSaved] = useState(true)
+  const [typing, setTyping] = useState(false)
   const [fontId, setFontId] = useState(loadFont)
   const saveTimer = useRef(null)
 
@@ -49,15 +46,13 @@ export default function Notebook() {
       : 'Our Wedding'
 
   const handleChange = (text) => {
-    setSaved(false)
-    const next = { ...pages, [activePage]: text }
-    setPages(next)
+    setNotebook((prev) => ({ ...(prev || {}), [activePage]: text }))
+    setTyping(true)
     clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => {
-      try { localStorage.setItem(LS_KEY, JSON.stringify(next)) } catch {}
-      setSaved(true)
-    }, 600)
+    saveTimer.current = setTimeout(() => setTyping(false), 1200)
   }
+
+  const saved = !typing && syncStatus !== 'saving'
 
   useEffect(() => () => clearTimeout(saveTimer.current), [])
 
@@ -172,6 +167,7 @@ export default function Notebook() {
             placeholder={`Start writing your ${PAGES[activePage].toLowerCase()} here…`}
             value={pages[activePage] || ''}
             onChange={(e) => handleChange(e.target.value)}
+            readOnly={readOnly}
           />
         </div>
 
@@ -181,12 +177,16 @@ export default function Notebook() {
           style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
         >
           <span>{(pages[activePage] || '').length} characters</span>
-          <span>Notes are saved in your browser on this device</span>
+          <span>{notebookInCloud ? 'Saved to your account' : 'Saved in this browser'}</span>
         </div>
       </div>
 
       <p className="text-xs text-center mt-4" style={{ color: 'var(--color-text-muted)' }}>
-        Your notebook saves automatically. Sign into the same browser to keep your notes.
+        {readOnly
+          ? 'You are viewing this notebook. Only its owners can make changes.'
+          : notebookInCloud
+            ? 'Your notebook saves automatically and shows on every device you sign in on.'
+            : 'Your notebook saves automatically in this browser.'}
       </p>
     </div>
     </>

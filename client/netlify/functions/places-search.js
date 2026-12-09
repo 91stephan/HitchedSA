@@ -34,6 +34,21 @@ const FIELD_MASKS = {
     'places.id,places.displayName,places.formattedAddress,places.rating,places.photos,places.editorialSummary,places.nationalPhoneNumber,places.priceLevel,places.websiteUri',
   supplier:
     'places.id,places.displayName,places.formattedAddress,places.rating,places.editorialSummary,places.nationalPhoneNumber,places.priceLevel',
+  // Wedding Builder quick fill: only the fields the form uses, no photos.
+  lookup:
+    'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri',
+}
+
+// Wedding Builder lookups are small and cheap, so they never touch the free
+// search quota. They get their own weekly counter instead, stored in the same
+// search_usage table under the Sunday of the week (the quota row uses Monday),
+// so no new table or column is needed.
+const LOOKUP_WEEKLY_CAP = Number(process.env.LOOKUP_WEEKLY_CAP) || 300
+
+function lookupBucket(weekStart) {
+  const d = new Date(`${weekStart}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 6)
+  return d.toISOString().slice(0, 10)
 }
 
 function json(body, status = 200) {
@@ -127,6 +142,66 @@ export default async (req) => {
   // Status check: just report plan + remaining, no search performed.
   if (action === 'status') {
     return json({ plan, remaining, limit: FREE_WEEKLY_LIMIT })
+  }
+
+  // Wedding Builder quick fill: up to 5 matches with name, address, phone and
+  // website. Separate weekly counter, never uses the free search quota.
+  if (action === 'lookup') {
+    const q = String(body.textQuery || '').trim().slice(0, 200)
+    if (!q) return json({ message: 'Type a name to search for.' }, 400)
+
+    const bucket = lookupBucket(weekStart)
+    const { data: lookupRow } = await admin
+      .from('search_usage')
+      .select('count')
+      .eq('user_id', uid)
+      .eq('week_start', bucket)
+      .maybeSingle()
+    const lookupsUsed = lookupRow?.count || 0
+    if (lookupsUsed >= LOOKUP_WEEKLY_CAP) {
+      return json({ error: 'limit', message: 'Weekly lookup limit reached. Please try again next week.' }, 429)
+    }
+
+    const request = { textQuery: q, maxResultCount: 5 }
+    if (body.regionCode === 'za') request.regionCode = 'za'
+
+    let results = []
+    try {
+      const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': GOOGLE_KEY,
+          'X-Goog-FieldMask': FIELD_MASKS.lookup,
+        },
+        body: JSON.stringify(request),
+      })
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '')
+        console.error('Places lookup error', res.status, detail.slice(0, 500))
+        return json({ message: `Search is temporarily unavailable (${res.status}).` }, 502)
+      }
+      const data = await res.json()
+      results = (data.places || []).map((p) => ({
+        id: p.id,
+        name: p.displayName?.text || '',
+        address: p.formattedAddress || '',
+        phone: p.nationalPhoneNumber || p.internationalPhoneNumber || '',
+        website: p.websiteUri || '',
+      }))
+    } catch (e) {
+      console.error('Places lookup failed', e)
+      return json({ message: 'Search is temporarily unavailable. Please try again.' }, 502)
+    }
+
+    await admin
+      .from('search_usage')
+      .upsert(
+        { user_id: uid, week_start: bucket, count: lookupsUsed + 1, updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,week_start' }
+      )
+
+    return json({ results })
   }
 
   if (action !== 'search') return json({ message: 'Unknown action.' }, 400)

@@ -27,7 +27,7 @@ async function call(payload) {
   try { data = await res.json() } catch { /* non-JSON error */ }
 
   if (res.status === 429 && data.error === 'limit') {
-    const e = new Error('You have used all your free searches this week.')
+    const e = new Error(data.message || 'You have used all your free searches this week.')
     e.code = 'limit'
     e.plan = data.plan
     e.limit = data.limit
@@ -47,6 +47,13 @@ async function call(payload) {
 // type: 'venue' | 'supplier'. textQuery is the full search string.
 export function runSearch(type, textQuery) {
   return call({ action: 'search', type, textQuery })
+}
+
+// Wedding Builder quick fill: up to 5 matches as { id, name, address, phone, website }.
+// Pass local = true to keep results in South Africa.
+export async function lookupPlace(textQuery, local = true) {
+  const data = await call({ action: 'lookup', textQuery, regionCode: local ? 'za' : undefined })
+  return data.results || []
 }
 
 // Lightweight plan + remaining lookup, no search performed.

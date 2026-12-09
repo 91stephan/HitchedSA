@@ -31,6 +31,35 @@ function fmtDateTime(iso) {
   }
 }
 
+// How recently an account saved anything, for the "Last saved" column.
+function daysSince(iso) {
+  if (!iso) return null
+  return (Date.now() - new Date(iso).getTime()) / 86400000
+}
+function timeAgo(iso) {
+  const d = daysSince(iso)
+  if (d == null) return ''
+  if (d < 1 / 24) return 'just now'
+  if (d < 1) return `${Math.floor(d * 24)}h ago`
+  if (d < 2) return 'yesterday'
+  if (d < 60) return `${Math.floor(d)} days ago`
+  return `${Math.floor(d / 30)} months ago`
+}
+function activityColour(iso) {
+  const d = daysSince(iso)
+  if (d == null) return 'var(--color-border)'
+  if (d <= 7) return '#2e9e5b'
+  if (d <= 30) return '#d9a21b'
+  return '#c0504d'
+}
+function activityLabel(iso) {
+  const d = daysSince(iso)
+  if (d == null) return 'No saves recorded'
+  if (d <= 7) return 'Active this week'
+  if (d <= 30) return 'Active this month'
+  return 'Quiet for over a month'
+}
+
 function StatCard({ icon, label, value }) {
   return (
     <div className="card p-5">
@@ -135,11 +164,12 @@ export default function Admin() {
 
           {/* Overview */}
           {overview && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
               <StatCard icon="users" label="Total users" value={overview.totalUsers} />
               <StatCard icon="arrowUp" label="New, 7 days" value={overview.newLast7} />
               <StatCard icon="calendar" label="New, 30 days" value={overview.newLast30} />
               <StatCard icon="checkCircle" label="Active, 30 days" value={overview.activeLast30} />
+              <StatCard icon="heart" label="Saved, 7 days" value={overview.savedLast7 ?? 0} />
             </div>
           )}
 
@@ -198,7 +228,8 @@ export default function Admin() {
                   <tr style={{ background: 'var(--color-surface)' }}>
                     <th className="text-left p-3 px-6 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-heading)' }}>Email</th>
                     <th className="text-left p-3 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-heading)' }}>Joined</th>
-                    <th className="text-left p-3 px-6 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-heading)' }}>Last sign-in</th>
+                    <th className="text-left p-3 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-heading)' }}>Last sign-in</th>
+                    <th className="text-left p-3 px-6 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-heading)' }}>Last saved</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -206,11 +237,21 @@ export default function Admin() {
                     <tr key={u.id} style={{ borderTop: '1px solid var(--color-border)' }}>
                       <td className="p-3 px-6" style={{ color: 'var(--color-heading)' }}>{u.email || '-'}</td>
                       <td className="p-3" style={{ color: 'var(--color-text-muted)' }}>{fmtDate(u.created_at)}</td>
-                      <td className="p-3 px-6" style={{ color: 'var(--color-text-muted)' }}>{fmtDateTime(u.last_sign_in_at)}</td>
+                      <td className="p-3" style={{ color: 'var(--color-text-muted)' }}>{fmtDateTime(u.last_sign_in_at)}</td>
+                      <td className="p-3 px-6">
+                        <span className="inline-flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
+                          <span
+                            className="inline-block w-2 h-2 rounded-full"
+                            title={activityLabel(u.last_saved_at)}
+                            style={{ background: activityColour(u.last_saved_at) }}
+                          />
+                          {u.last_saved_at ? `${fmtDateTime(u.last_saved_at)} (${timeAgo(u.last_saved_at)})` : 'Nothing saved yet'}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                   {users.length === 0 && (
-                    <tr><td colSpan={3} className="p-6 text-center" style={{ color: 'var(--color-text-muted)' }}>No users yet.</td></tr>
+                    <tr><td colSpan={4} className="p-6 text-center" style={{ color: 'var(--color-text-muted)' }}>No users yet.</td></tr>
                   )}
                 </tbody>
               </table>

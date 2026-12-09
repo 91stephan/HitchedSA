@@ -22,13 +22,6 @@ const STAR_RATINGS = [
   { value: '4.5', label: '4.5+ Stars' },
 ]
 
-const LS_NOTES   = 'hitchedsa_shortlist_notes'
-const LS_RATINGS = 'hitchedsa_shortlist_ratings'
-
-function lsLoad(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
-}
-
 function mapPlace(place) {
   const priceLevelMap = ['', 'R–RR', 'RR–RRR', 'RRR–RRRR', 'RRRR+']
   return {
@@ -49,7 +42,9 @@ function mapPlace(place) {
 }
 
 export default function VenueSearch() {
-  const { venueShortlist, setVenueShortlist, setWeddingDate, weddingDate, setVenueLocation, setWeddingBuilder } = useApp()
+  const {
+    venueShortlist, setVenueShortlist, shortlistNotes, setShortlistNotes, shortlistRatings, setShortlistRatings,
+    setWeddingDate, weddingDate, setVenueLocation, setWeddingBuilder } = useApp()
   const [tab, setTab] = useState('search')
   const [location, setLocation] = useState('')
   const [keywords, setKeywords] = useState('')
@@ -63,19 +58,9 @@ export default function VenueSearch() {
   const [bookingVenue, setBookingVenue] = useState(null)
   const [bookingDate, setBookingDate] = useState(weddingDate || '')
   const [showCelebration, setShowCelebration] = useState(false)
-  const [shortlistNotes,   setShortlistNotes]   = useState(() => lsLoad(LS_NOTES, {}))
-  const [shortlistRatings, setShortlistRatings] = useState(() => lsLoad(LS_RATINGS, {}))
   const [plan, setPlan] = useState('free')
   const [remaining, setRemaining] = useState(null)
   const [showUpgrade, setShowUpgrade] = useState(false)
-
-  useEffect(() => {
-    try { localStorage.setItem(LS_NOTES, JSON.stringify(shortlistNotes)) } catch {}
-  }, [shortlistNotes])
-
-  useEffect(() => {
-    try { localStorage.setItem(LS_RATINGS, JSON.stringify(shortlistRatings)) } catch {}
-  }, [shortlistRatings])
 
   useEffect(() => {
     let active = true
@@ -393,7 +378,7 @@ export default function VenueSearch() {
                               key={star}
                               onClick={() => setShortlistRatings((r) => ({ ...r, [venue.id]: star }))}
                               className="transition-transform hover:scale-110"
-                              style={{ color: star <= (shortlistRatings[venue.id] || 0) ? 'var(--color-accent)' : 'var(--color-border)' }}
+                              style={{ color: star <= ((shortlistRatings || {})[venue.id] || 0) ? 'var(--color-accent)' : 'var(--color-border)' }}
                             >
                               <Icon name="star" size={20} filled />
                             </button>
@@ -406,7 +391,7 @@ export default function VenueSearch() {
                           className="input-field text-xs"
                           rows={2}
                           placeholder="Add your notes, available dates, questions..."
-                          value={shortlistNotes[venue.id] || ''}
+                          value={(shortlistNotes || {})[venue.id] || ''}
                           onChange={(e) => setShortlistNotes((n) => ({ ...n, [venue.id]: e.target.value }))}
                         />
                       </div>

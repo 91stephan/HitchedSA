@@ -33,6 +33,7 @@ import WeddingBuilder from './pages/WeddingBuilder'
 import Settings from './pages/Settings'
 import Notebook from './pages/Notebook'
 import Admin from './pages/Admin'
+import JoinWedding from './pages/JoinWedding'
 
 function LoadingScreen() {
   return (
@@ -99,6 +100,7 @@ function AppRoutes() {
       <Route path="/wedding-venues"       element={<PublicLayout><WeddingVenuesHub /></PublicLayout>} />
       <Route path="/wedding-venues/:slug" element={<PublicLayout><ProvinceVenues /></PublicLayout>} />
       <Route path="/demo"                 element={<PublicLayout><Demo /></PublicLayout>} />
+      <Route path="/join/:token"          element={<PublicLayout><JoinWedding /></PublicLayout>} />
 
       {/* ── Auth ─────────────────────────────────────────────────────────── */}
       <Route

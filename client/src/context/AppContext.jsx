@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef } f
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import SaveStatus from '../components/SaveStatus'
+import ViewingBanner from '../components/ViewingBanner'
 import { EMPTY_BUILDER, normaliseBuilder } from '../content/weddingPieces'
 
 const AppContext = createContext(null)
@@ -10,12 +11,90 @@ const AppContext = createContext(null)
 
 const LS_VENUE_SHORTLIST    = 'hitchedsa_venue_shortlist'
 const LS_SUPPLIER_SHORTLIST = 'hitchedsa_supplier_shortlist'
+// Partner sharing: the invite token waiting to be accepted after sign in, and
+// the owner whose wedding this browser is currently viewing (view only).
+export const LS_JOIN_TOKEN = 'hitchedsa_join_token'
+export const LS_VIEWING    = 'hitchedsa_viewing'
 
 function lsLoad(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
 }
 function lsSave(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)) } catch {}
+}
+
+// ─── Account-synced extras ──────────────────────────────────────────────────
+// These used to live only in this browser. Each now has its own jsonb column
+// on the profile row so it follows the account to every device. The browser
+// copy is kept as well, as a backup and so the page opens instantly.
+//
+// Never-lose-data rules:
+//  * If a column does not exist yet, that item stays browser-only, exactly as
+//    before, and nothing is written to the cloud for it.
+//  * Browser data that has not yet reached the cloud is MERGED with the cloud
+//    copy (nothing is overwritten), then uploaded.
+//  * Only once an upload has succeeded is the browser copy treated as a mirror
+//    of the cloud. Until then it stays marked "not yet uploaded".
+//  * Browser data that belongs to a different account is set aside under a
+//    backup key and merged back when that account signs in again.
+
+const EXTRAS = {
+  notebook:          { col: 'notebook',           ls: 'hitchedsa_notebook',          empty: {}, kind: 'text' },
+  seating:           { col: 'seating',            ls: 'hitchedsa_seating',           empty: [], kind: 'list' },
+  venueShortlist:    { col: 'venue_shortlist',    ls: LS_VENUE_SHORTLIST,            empty: [], kind: 'list' },
+  supplierShortlist: { col: 'supplier_shortlist', ls: LS_SUPPLIER_SHORTLIST,         empty: [], kind: 'list' },
+  shortlistNotes:    { col: 'shortlist_notes',    ls: 'hitchedsa_shortlist_notes',   empty: {}, kind: 'text' },
+  shortlistRatings:  { col: 'shortlist_ratings',  ls: 'hitchedsa_shortlist_ratings', empty: {}, kind: 'map' },
+}
+const EXTRA_KEYS = Object.keys(EXTRAS)
+const LS_LOCAL_OWNER = 'hitchedsa_local_owner'   // account the browser copy belongs to
+const LS_SYNCED      = 'hitchedsa_cloud_synced'  // { [userId]: { [key]: true } }
+const backupKey = (userId) => `hitchedsa_backup_${userId}`
+
+const sameJson = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+function isEmptyExtra(v) {
+  if (v == null) return true
+  if (Array.isArray(v)) return v.length === 0
+  if (typeof v === 'object') return Object.values(v).every((x) => x == null || x === '' || x === 0)
+  return false
+}
+
+// Two versions of the same text: keep both unless one already contains the other.
+function mergeText(cloud, local) {
+  const c = typeof cloud === 'string' ? cloud : ''
+  const l = typeof local === 'string' ? local : ''
+  if (!l.trim()) return c
+  if (!c.trim()) return l
+  if (c.includes(l)) return c
+  if (l.includes(c)) return l
+  return `${c}\n\n${l}`
+}
+
+function mergeExtra(kind, cloud, local) {
+  if (isEmptyExtra(local)) return cloud
+  if (isEmptyExtra(cloud)) return local
+  if (kind === 'list') {
+    const c = Array.isArray(cloud) ? cloud : []
+    const l = Array.isArray(local) ? local : []
+    const ids = new Set(c.map((x) => (x && x.id != null ? x.id : JSON.stringify(x))))
+    return [...c, ...l.filter((x) => !ids.has(x && x.id != null ? x.id : JSON.stringify(x)))]
+  }
+  const c = cloud && typeof cloud === 'object' ? cloud : {}
+  const l = local && typeof local === 'object' ? local : {}
+  if (kind === 'map') return { ...l, ...c }
+  const out = { ...c }
+  for (const k of Object.keys(l)) out[k] = mergeText(c[k], l[k])
+  return out
+}
+
+function readSynced(userId) {
+  return lsLoad(LS_SYNCED, {})?.[userId] || {}
+}
+function writeSynced(userId, key, value) {
+  const all = lsLoad(LS_SYNCED, {}) || {}
+  all[userId] = { ...(all[userId] || {}), [key]: value }
+  lsSave(LS_SYNCED, all)
 }
 
 // ─── Supabase sync helpers ──────────────────────────────────────────────────
@@ -174,6 +253,19 @@ export function AppProvider({ children }) {
   // cloud data with empty local state.
   const dataLoadedRef = useRef(false)
 
+  // View-only partner mode. While true, NOTHING is written to the database:
+  // every setter is blocked and every save path returns early. The database
+  // also only grants partners read access, so this is a second lock.
+  const readOnlyRef = useRef(false)
+  const [viewing, setViewing] = useState(null) // { ownerId, names } or null
+  const [sharedWithMe, setSharedWithMe] = useState([]) // [{ ownerId, names }]
+  const [readOnlyNotice, setReadOnlyNotice] = useState(0)
+  const blockedEdit = () => {
+    if (!readOnlyRef.current) return false
+    setReadOnlyNotice((n) => n + 1)
+    return true
+  }
+
   // Queue a table sync. Writes to the same table are serialised so a burst of
   // edits can't race the delete/insert; the aggregate status flips to 'saved'
   // only once every queued write for every table has settled.
@@ -182,7 +274,7 @@ export function AppProvider({ children }) {
   const queueWrite = useCallback((key, writeFn) => {
     // Never push before a successful load, or we could overwrite real cloud
     // data with empty/default local state after a failed load.
-    if (!dataLoadedRef.current) return Promise.resolve()
+    if (!dataLoadedRef.current || readOnlyRef.current) return Promise.resolve()
     if (syncInFlight.current === 0) syncErrored.current = false
     syncInFlight.current += 1
     setSyncStatus('saving')
@@ -228,8 +320,14 @@ export function AppProvider({ children }) {
   const [budgetTotal,      setBudgetTotalState]      = useState(200000)
   const [checklist,        setChecklistState]        = useState(getDefaultChecklist())
   const [ideas,            setIdeasState]            = useState([])
-  const [venueShortlist,   setVenueShortlistState]   = useState(() => lsLoad(LS_VENUE_SHORTLIST, []))
-  const [supplierShortlist,setSupplierShortlistState]= useState(() => lsLoad(LS_SUPPLIER_SHORTLIST, []))
+  const [extras, setExtrasState] = useState(() =>
+    Object.fromEntries(EXTRA_KEYS.map((k) => [k, lsLoad(EXTRAS[k].ls, EXTRAS[k].empty)]))
+  )
+  const extrasRef      = useRef(extras)
+  const extraColsRef   = useRef(new Set()) // extras whose column exists in the database
+  const extraVersion   = useRef({})        // bumps on every edit, per extra
+  const extraTimers    = useRef({})        // debounce timers for cloud saves
+  const dataIdRef      = useRef(null)      // whose data is on screen
   const [venueLocation,    setVenueLocationState]    = useState('')
   const [weddingBuilder,   setWeddingBuilderState]   = useState(EMPTY_BUILDER)
   const weddingBuilderRef   = useRef(EMPTY_BUILDER)
@@ -239,33 +337,231 @@ export function AppProvider({ children }) {
   const budgetRef           = useRef(getDefaultBudget())
   const checklistRef        = useRef(getDefaultChecklist())
   const ideasRef            = useRef([])
-  const venueShortlistRef   = useRef([])
-  const supplierShortlistRef= useRef([])
 
   useEffect(() => { guestsRef.current            = guests           }, [guests])
   useEffect(() => { budgetRef.current             = budget            }, [budget])
   useEffect(() => { checklistRef.current          = checklist         }, [checklist])
   useEffect(() => { ideasRef.current              = ideas             }, [ideas])
-  useEffect(() => { venueShortlistRef.current     = venueShortlist    }, [venueShortlist])
-  useEffect(() => { supplierShortlistRef.current  = supplierShortlist }, [supplierShortlist])
+
+  // ── Account-synced extras: save, load, refresh ───────────────────────────
+
+  const putExtras = (patch) => {
+    extrasRef.current = { ...extrasRef.current, ...patch }
+    setExtrasState(extrasRef.current)
+  }
+
+  // Uploads one extra. The "uploaded" mark is set only when the write succeeded
+  // AND no newer edit happened meanwhile, so an unsent edit is never forgotten.
+  const saveExtraNow = useCallback((key) => {
+    clearTimeout(extraTimers.current[key])
+    delete extraTimers.current[key]
+    const userId = dataIdRef.current
+    if (!userId || readOnlyRef.current || !extraColsRef.current.has(key)) return
+    const version = extraVersion.current[key] || 0
+    queueWrite(`extra_${key}`, async () => {
+      const value = extrasRef.current[key]
+      const { error } = await supabase.from('profiles').update({ [EXTRAS[key].col]: value }).eq('id', userId)
+      if (error) throw error
+      if ((extraVersion.current[key] || 0) === version) writeSynced(userId, key, true)
+    })
+  }, [queueWrite])
+
+  const setExtra = useCallback((key, val) => {
+    if (blockedEdit()) return
+    const prev = extrasRef.current[key]
+    const next = typeof val === 'function' ? val(prev) : val
+    putExtras({ [key]: next })
+    lsSave(EXTRAS[key].ls, next)
+    extraVersion.current[key] = (extraVersion.current[key] || 0) + 1
+    if (!user) return
+    writeSynced(user.id, key, false)
+    clearTimeout(extraTimers.current[key])
+    extraTimers.current[key] = setTimeout(() => saveExtraNow(key), 800)
+  }, [user, saveExtraNow])
+
+  // Send any waiting edits straight away when the tab is hidden or closed.
+  useEffect(() => {
+    const flush = () => Object.keys(extraTimers.current).forEach((k) => saveExtraNow(k))
+    const onVis = () => { if (document.visibilityState === 'hidden') flush() }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pagehide', flush)
+    }
+  }, [saveExtraNow])
+
+  // Works out what to show for each extra after the profile row has loaded,
+  // following the never-lose-data rules above. Returns the extras to upload.
+  function applyExtras(profile, userId, readOnly) {
+    const cols = new Set(EXTRA_KEYS.filter((k) => profile && Object.prototype.hasOwnProperty.call(profile, EXTRAS[k].col)))
+    extraColsRef.current = cols
+    const next = {}
+
+    if (readOnly) {
+      // Viewing a partner's wedding: show their copy and never touch this browser's.
+      for (const k of EXTRA_KEYS) next[k] = cols.has(k) && profile[EXTRAS[k].col] != null ? profile[EXTRAS[k].col] : EXTRAS[k].empty
+      putExtras(next)
+      return []
+    }
+
+    let owner = null
+    try { owner = localStorage.getItem(LS_LOCAL_OWNER) } catch { /* private mode */ }
+    const ours = !owner || owner === userId
+    const legacy = Object.fromEntries(EXTRA_KEYS.map((k) => [k, lsLoad(EXTRAS[k].ls, EXTRAS[k].empty)]))
+
+    // The browser copy belongs to another account: set aside anything of theirs
+    // that has not reached the cloud yet, before this account uses the browser.
+    if (!ours && cols.size) {
+      const theirSynced = readSynced(owner)
+      const theirs = lsLoad(backupKey(owner), {}) || {}
+      let changed = false
+      for (const k of cols) {
+        if (!theirSynced[k] && !isEmptyExtra(legacy[k])) {
+          theirs[k] = mergeExtra(EXTRAS[k].kind, theirs[k], legacy[k])
+          changed = true
+        }
+      }
+      if (changed) lsSave(backupKey(owner), theirs)
+    }
+
+    // Anything this account left behind earlier when someone else signed in here.
+    const mine = lsLoad(backupKey(userId), null)
+    const synced = readSynced(userId)
+    const upload = []
+
+    for (const k of EXTRA_KEYS) {
+      const cfg = EXTRAS[k]
+      if (!cols.has(k)) { next[k] = legacy[k]; continue } // column not there yet: browser only, as before
+      const cloud = profile[cfg.col]
+      let local = ours && !synced[k] ? legacy[k] : cfg.empty
+      if (mine && !isEmptyExtra(mine[k])) local = mergeExtra(cfg.kind, local, mine[k])
+      let value = cloud ?? cfg.empty
+      if (!isEmptyExtra(local)) {
+        value = mergeExtra(cfg.kind, cloud ?? cfg.empty, local)
+        if (!sameJson(value, cloud)) { upload.push(k); writeSynced(userId, k, false) }
+        else writeSynced(userId, k, true)
+      } else if (!synced[k]) {
+        writeSynced(userId, k, true)
+      }
+      next[k] = value
+      lsSave(cfg.ls, value)
+    }
+
+    if (cols.size) {
+      try { localStorage.setItem(LS_LOCAL_OWNER, userId) } catch { /* private mode */ }
+      // Its contents are now in the browser copy, still marked "not yet uploaded".
+      if (mine) { try { localStorage.removeItem(backupKey(userId)) } catch { /* private mode */ } }
+    }
+    putExtras(next)
+    return upload
+  }
+
+  // When the tab comes back into view, pick up changes made on another device.
+  // Skips any item with an edit that has not been uploaded yet.
+  useEffect(() => {
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible') return
+      const id = dataIdRef.current
+      const keys = [...extraColsRef.current]
+      if (!user || !id || !dataLoadedRef.current || !keys.length) return
+      const versions = Object.fromEntries(keys.map((k) => [k, extraVersion.current[k] || 0]))
+      const { data, error } = await supabase.from('profiles').select(keys.map((k) => EXTRAS[k].col).join(',')).eq('id', id).single()
+      if (error || !data || dataIdRef.current !== id) return
+      const synced = readOnlyRef.current ? null : readSynced(id)
+      const patch = {}
+      for (const k of keys) {
+        if ((extraVersion.current[k] || 0) !== versions[k] || extraTimers.current[k]) continue
+        if (synced && !synced[k]) continue
+        const value = data[EXTRAS[k].col] ?? EXTRAS[k].empty
+        if (sameJson(value, extrasRef.current[k])) continue
+        patch[k] = value
+        if (!readOnlyRef.current) lsSave(EXTRAS[k].ls, value)
+      }
+      if (Object.keys(patch).length) putExtras(patch)
+    }
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
+  }, [user])
 
   // ── Load all data when user changes ──────────────────────────────────────
 
   useEffect(() => {
-    if (!user) { setAppLoading(false); setLoadedUserId(null); setProfileReady(false); return }
+    if (!user) { dataIdRef.current = null; dataLoadedRef.current = false; setAppLoading(false); setLoadedUserId(null); setProfileReady(false); return }
     loadAllData(user.id)
   }, [user])
+
+  // Accepts a waiting invite, finds the weddings shared with this user and
+  // decides whose data to show. Returns the owner id to view, or null for the
+  // user's own planner. Any failure here (e.g. sharing not set up in the
+  // database yet) simply falls back to the user's own planner.
+  async function resolveSharing(userId) {
+    let token = null
+    let wanted = null
+    try { token = localStorage.getItem(LS_JOIN_TOKEN) } catch { /* private mode */ }
+    if (token) {
+      const { data, error } = await supabase.rpc('join_wedding', { invite_token: token })
+      // Keep the token for next time only if the database could not be reached;
+      // a definite answer (accepted, or a clear "not valid") clears it.
+      if (!error || error.code) {
+        try { localStorage.removeItem(LS_JOIN_TOKEN) } catch { /* private mode */ }
+      }
+      if (error) console.error('[HitchedSA] invite not accepted:', error.message)
+      else if (data) {
+        wanted = data
+        try { localStorage.setItem(LS_VIEWING, data) } catch { /* private mode */ }
+      }
+    }
+    if (!wanted) {
+      try { wanted = localStorage.getItem(LS_VIEWING) } catch { /* private mode */ }
+    }
+
+    let shares = []
+    let sharesKnown = false
+    try {
+      const { data, error } = await supabase
+        .from('wedding_shares')
+        .select('owner_id')
+        .eq('partner_id', userId)
+      sharesKnown = !error
+      if (!error && data?.length) {
+        const ids = [...new Set(data.map((s) => s.owner_id))]
+        const { data: profs } = await supabase.from('profiles').select('id, partner1, partner2').in('id', ids)
+        shares = ids.map((id) => {
+          const p = (profs || []).find((x) => x.id === id)
+          const names = p && (p.partner1 || p.partner2) ? [p.partner1, p.partner2].filter(Boolean).join(' & ') : 'Your partner'
+          return { ownerId: id, names }
+        })
+      }
+    } catch { /* sharing not available */ }
+    setSharedWithMe(shares)
+
+    const match = wanted && shares.find((s) => s.ownerId === wanted)
+    if (!match) {
+      // Only forget the choice when we know for sure the share is gone.
+      if (wanted && sharesKnown) { try { localStorage.removeItem(LS_VIEWING) } catch { /* private mode */ } }
+      readOnlyRef.current = false
+      setViewing(null)
+      return null
+    }
+    readOnlyRef.current = true
+    setViewing(match)
+    return match.ownerId
+  }
 
   async function loadAllData(userId) {
     setAppLoading(true)
     setProfileReady(false)
     try {
+      const viewOwner = await resolveSharing(userId).catch(() => null)
+      const readOnly = !!viewOwner
+      const dataId = viewOwner || userId
       const [profileRes, guestsRes, budgetRes, checklistRes, ideasRes] = await withRetry(() => Promise.all([
-        supabase.from('profiles').select('*').eq('id', userId).single(),
-        supabase.from('guests').select('*').eq('user_id', userId),
-        supabase.from('budget_categories').select('*').eq('user_id', userId),
-        supabase.from('checklist_items').select('*').eq('user_id', userId).order('sort_order'),
-        supabase.from('ideas').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+        supabase.from('profiles').select('*').eq('id', dataId).single(),
+        supabase.from('guests').select('*').eq('user_id', dataId),
+        supabase.from('budget_categories').select('*').eq('user_id', dataId),
+        supabase.from('checklist_items').select('*').eq('user_id', dataId).order('sort_order'),
+        supabase.from('ideas').select('*').eq('user_id', dataId).order('created_at', { ascending: false }),
       ]).then((results) => {
         const failed = results.find((r) => r.error && r.status !== 406) // 406 = .single() no-row, expected
         if (failed) throw failed.error
@@ -285,6 +581,8 @@ export function AppProvider({ children }) {
         weddingBuilderRef.current = wb
         setFirstLaunchDone(!!(p1 && p2))
       }
+      dataIdRef.current = dataId
+      const extrasToUpload = applyExtras(profileRes.data, dataId, readOnly)
 
       if (guestsRes.data?.length) {
         const mapped = guestsRes.data.map(guestFromDb)
@@ -300,7 +598,7 @@ export function AppProvider({ children }) {
         const defaults = getDefaultBudget()
         setBudgetState(defaults)
         budgetRef.current = defaults
-        await supabase.from('budget_categories').insert(defaults.map(b => budgetToDb(b, userId)))
+        if (!readOnly) await supabase.from('budget_categories').insert(defaults.map(b => budgetToDb(b, userId)))
       }
 
       if (checklistRes.data?.length) {
@@ -311,7 +609,7 @@ export function AppProvider({ children }) {
         const defaults = getDefaultChecklist()
         setChecklistState(defaults)
         checklistRef.current = defaults
-        await supabase.from('checklist_items').insert(defaults.map((c, i) => checklistToDb(c, userId, i)))
+        if (!readOnly) await supabase.from('checklist_items').insert(defaults.map((c, i) => checklistToDb(c, userId, i)))
       }
 
       if (ideasRes.data?.length) {
@@ -325,6 +623,8 @@ export function AppProvider({ children }) {
       setProfileReady(true)
       dataLoadedRef.current = true
       setSyncStatus('idle')
+      // Browser-only notes, seating and shortlists go up to the account now.
+      extrasToUpload.forEach((k) => saveExtraNow(k))
     } catch (err) {
       console.error('HitchedSA: failed to load data', err)
       // Load failed (most likely the free-tier database is waking up). Do NOT
@@ -343,22 +643,26 @@ export function AppProvider({ children }) {
   // ── Profile setters ───────────────────────────────────────────────────────
 
   const updateProfile = useCallback((fields) => {
+    if (blockedEdit()) return
     if (!user) return
     supabase.from('profiles').update(fields).eq('id', user.id)
       .then(({ error }) => { if (error) console.error('Profile update error:', error) })
   }, [user])
 
   const setPartners = useCallback((val) => {
+    if (blockedEdit()) return
     setPartnersState(val)
     updateProfile({ partner1: val.partner1, partner2: val.partner2 })
   }, [updateProfile])
 
   const setWeddingDate = useCallback((val) => {
+    if (blockedEdit()) return
     setWeddingDateState(val)
     updateProfile({ wedding_date: val })
   }, [updateProfile])
 
   const completeFirstLaunch = useCallback((data) => {
+    if (blockedEdit()) return
     setPartnersState(data.partners)
     if (data.weddingDate) setWeddingDateState(data.weddingDate)
     setFirstLaunchDone(true)
@@ -375,6 +679,7 @@ export function AppProvider({ children }) {
   }, [user])
 
   const setVenueLocation = useCallback((val) => {
+    if (blockedEdit()) return
     setVenueLocationState(val)
     updateProfile({ venue_location: val })
   }, [updateProfile])
@@ -382,6 +687,7 @@ export function AppProvider({ children }) {
   // ── Collection setters ────────────────────────────────────────────────────
 
   const setGuests = useCallback((val) => {
+    if (blockedEdit()) return
     const next = typeof val === 'function' ? val(guestsRef.current) : val
     setGuestsState(next)
     guestsRef.current = next
@@ -389,6 +695,7 @@ export function AppProvider({ children }) {
   }, [user, queueSync])
 
   const setBudget = useCallback((val) => {
+    if (blockedEdit()) return
     const next = typeof val === 'function' ? val(budgetRef.current) : val
     setBudgetState(next)
     budgetRef.current = next
@@ -396,11 +703,13 @@ export function AppProvider({ children }) {
   }, [user, queueSync])
 
   const setBudgetTotal = useCallback((val) => {
+    if (blockedEdit()) return
     setBudgetTotalState(val)
     updateProfile({ budget_total: val })
   }, [updateProfile])
 
   const setChecklist = useCallback((val) => {
+    if (blockedEdit()) return
     const next = typeof val === 'function' ? val(checklistRef.current) : val
     setChecklistState(next)
     checklistRef.current = next
@@ -408,27 +717,22 @@ export function AppProvider({ children }) {
   }, [user, queueSync])
 
   const setIdeas = useCallback((val) => {
+    if (blockedEdit()) return
     const next = typeof val === 'function' ? val(ideasRef.current) : val
     setIdeasState(next)
     ideasRef.current = next
     if (user) queueSync('ideas', user.id, next.map(i => ideaToDb(i, user.id)))
   }, [user, queueSync])
 
-  const setVenueShortlist = useCallback((val) => {
-    const next = typeof val === 'function' ? val(venueShortlistRef.current) : val
-    setVenueShortlistState(next)
-    venueShortlistRef.current = next
-    lsSave(LS_VENUE_SHORTLIST, next)
-  }, [])
-
-  const setSupplierShortlist = useCallback((val) => {
-    const next = typeof val === 'function' ? val(supplierShortlistRef.current) : val
-    setSupplierShortlistState(next)
-    supplierShortlistRef.current = next
-    lsSave(LS_SUPPLIER_SHORTLIST, next)
-  }, [])
+  const setVenueShortlist    = useCallback((val) => setExtra('venueShortlist', val),    [setExtra])
+  const setSupplierShortlist = useCallback((val) => setExtra('supplierShortlist', val), [setExtra])
+  const setShortlistNotes    = useCallback((val) => setExtra('shortlistNotes', val),    [setExtra])
+  const setShortlistRatings  = useCallback((val) => setExtra('shortlistRatings', val),  [setExtra])
+  const setNotebook          = useCallback((val) => setExtra('notebook', val),          [setExtra])
+  const setSeating           = useCallback((val) => setExtra('seating', val),           [setExtra])
 
   const setWeddingBuilder = useCallback((val) => {
+    if (blockedEdit()) return
     const next = typeof val === 'function' ? val(weddingBuilderRef.current) : val
     setWeddingBuilderState(next)
     weddingBuilderRef.current = next
@@ -439,22 +743,25 @@ export function AppProvider({ children }) {
 
   const retrySync = useCallback(() => {
     if (!user) return
-    if (dataLoadedRef.current) {
+    if (dataLoadedRef.current && !readOnlyRef.current) {
       // A save failed after a good load: re-push the current local state.
       queueSync('guests',            user.id, guestsRef.current.map(g => guestToDb(g, user.id)))
       queueSync('budget_categories', user.id, budgetRef.current.map(b => budgetToDb(b, user.id)))
       queueSync('checklist_items',   user.id, checklistRef.current.map((c, i) => checklistToDb(c, user.id, i)))
       queueSync('ideas',             user.id, ideasRef.current.map(i => ideaToDb(i, user.id)))
       queueBuilderSave(user.id, weddingBuilderRef.current)
+      const synced = readSynced(user.id)
+      EXTRA_KEYS.forEach((k) => { if (!synced[k]) saveExtraNow(k) })
     } else {
       // The initial load failed: try loading again.
       loadAllData(user.id)
     }
-  }, [user, queueSync, queueBuilderSave])
+  }, [user, queueSync, queueBuilderSave, saveExtraNow])
 
   // ── Clear all data ────────────────────────────────────────────────────────
 
   const clearAllData = useCallback(async () => {
+    if (blockedEdit()) return
     if (!user) return
     await Promise.all([
       supabase.from('guests').delete().eq('user_id', user.id),
@@ -468,8 +775,32 @@ export function AppProvider({ children }) {
       // Separate update so a missing column can never block the reset above.
       supabase.from('profiles').update({ wedding_builder: EMPTY_BUILDER }).eq('id', user.id),
     ])
+    // The shortlists are listed in the "clear everything" warning, so they go
+    // too. The notebook and seating plan were never part of a reset and stay.
+    const shortlistKeys = ['venueShortlist', 'supplierShortlist', 'shortlistNotes', 'shortlistRatings']
+    const cloudCols = shortlistKeys.filter((k) => extraColsRef.current.has(k))
+    if (cloudCols.length) {
+      await supabase.from('profiles')
+        .update(Object.fromEntries(cloudCols.map((k) => [EXTRAS[k].col, EXTRAS[k].empty])))
+        .eq('id', user.id)
+    }
+    shortlistKeys.forEach((k) => { lsSave(EXTRAS[k].ls, EXTRAS[k].empty); writeSynced(user.id, k, true) })
     window.location.reload()
   }, [user])
+
+  // ── Partner sharing: switch between your own planner and a shared one ────
+  // A full reload keeps it simple and safe: everything is loaded fresh for the
+  // chosen wedding and no half-switched state can ever be saved.
+
+  const viewWedding = useCallback((ownerId) => {
+    try { localStorage.setItem(LS_VIEWING, ownerId) } catch { /* private mode */ }
+    window.location.assign('/dashboard')
+  }, [])
+
+  const viewOwnPlanner = useCallback(() => {
+    try { localStorage.removeItem(LS_VIEWING) } catch { /* private mode */ }
+    window.location.assign('/dashboard')
+  }, [])
 
   // ── Derived stats ─────────────────────────────────────────────────────────
 
@@ -501,18 +832,25 @@ export function AppProvider({ children }) {
       budgetTotal,       setBudgetTotal,
       checklist,         setChecklist,
       ideas,             setIdeas,
-      venueShortlist,    setVenueShortlist,
-      supplierShortlist, setSupplierShortlist,
+      venueShortlist:    extras.venueShortlist,    setVenueShortlist,
+      supplierShortlist: extras.supplierShortlist, setSupplierShortlist,
+      shortlistNotes:    extras.shortlistNotes,    setShortlistNotes,
+      shortlistRatings:  extras.shortlistRatings,  setShortlistRatings,
+      notebook:          extras.notebook,          setNotebook,
+      seating:           extras.seating,           setSeating,
+      notebookInCloud:   extraColsRef.current.has('notebook'),
       venueLocation,     setVenueLocation,
       weddingBuilder,    setWeddingBuilder,
       syncStatus,        retrySync,
       clearAllData,
+      readOnly: !!viewing, viewing, sharedWithMe, viewWedding, viewOwnPlanner,
       guestCount, confirmedCount, pendingCount, declinedCount,
       totalSpent, totalAllocated, budgetProgress,
       checklistDone, checklistProgress, checklistTotal: checklist.length,
     }}>
       {children}
       <SaveStatus />
+      {viewing && <ViewingBanner names={viewing.names} notice={readOnlyNotice} onLeave={viewOwnPlanner} />}
     </AppContext.Provider>
   )
 }

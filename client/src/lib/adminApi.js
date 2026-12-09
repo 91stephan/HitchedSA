@@ -4,6 +4,20 @@ import { supabase } from './supabase'
 
 const ENDPOINT = '/.netlify/functions/admin-data'
 
+async function post(payload, accessToken) {
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  let data = {}
+  try { data = await res.json() } catch { /* non-JSON error */ }
+  return { res, data }
+}
+
 async function call(payload) {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) {
@@ -12,17 +26,19 @@ async function call(payload) {
     throw e
   }
 
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify(payload),
-  })
+  let { res, data } = await post(payload, session.access_token)
 
-  let data = {}
-  try { data = await res.json() } catch { /* non-JSON error */ }
+  // A login token that has just expired is refreshed once and tried again.
+  if (res.status === 401) {
+    const { data: fresh } = await supabase.auth.refreshSession()
+    if (fresh?.session?.access_token) {
+      ({ res, data } = await post(payload, fresh.session.access_token))
+    }
+  }
+
+  if (res.status === 404) {
+    throw new Error('The admin data service is not running here. On the local preview it only works on the live site (hitchedsa.co.za/admin).')
+  }
 
   if (res.status === 403) {
     const e = new Error('Your account does not have admin access.')
@@ -30,7 +46,9 @@ async function call(payload) {
     throw e
   }
   if (res.status === 401) {
-    const e = new Error('Please sign in.')
+    const e = new Error(data.reason
+      ? `The server could not confirm your login: ${data.reason}. If you are signed in, the Supabase keys set on Netlify may not match the live project.`
+      : 'Please sign in.')
     e.code = 'auth'
     throw e
   }

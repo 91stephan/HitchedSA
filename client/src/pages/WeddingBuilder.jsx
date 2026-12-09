@@ -8,6 +8,7 @@ import PageBackdrop from '../components/PageBackdrop'
 import PageHeading from '../components/PageHeading'
 import PageHero from '../components/PageHero'
 import WeddingMindMap from '../components/WeddingMindMap'
+import { lookupPlace } from '../lib/placesApi'
 import {
   allPieces, STATUSES, taskMatchesPiece, bookingTaskFor,
 } from '../content/weddingPieces'
@@ -15,6 +16,27 @@ import {
 const EMPTY_ITEM = {
   status: 'open', name: '', contact: '', phone: '', email: '', website: '',
   location: '', time: '', price: '', depositPaid: false, notes: '',
+}
+
+// Words added to a quick-fill search so Google knows what kind of business to
+// look for. Custom pieces fall back to their own label.
+const SEARCH_HINT = {
+  venue: 'wedding venue',
+  officiant: 'marriage officer',
+  photographer: 'wedding photographer',
+  videographer: 'wedding videographer',
+  catering: 'catering',
+  dj: 'DJ',
+  florist: 'florist',
+  decor: 'wedding decor',
+  cake: 'cakes',
+  dress: 'bridal shop',
+  attire: 'suit hire',
+  beauty: 'hair and makeup',
+  transport: 'wedding car hire',
+  rings: 'jeweller',
+  stationery: 'wedding stationery',
+  honeymoon: '',
 }
 
 const formatRand = (n) => `R${Number(n).toLocaleString('en-ZA')}`
@@ -238,6 +260,104 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
 
 // ─── Add / edit a piece ──────────────────────────────────────────────────────
 
+// Search Google for the business and fill the form from the chosen match.
+// Only runs when the couple presses Search, never on every keystroke.
+function PlaceFinder({ piece, onPick }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [picked, setPicked] = useState('')
+
+  const hint = piece.custom ? piece.label : (SEARCH_HINT[piece.key] ?? '')
+  const abroad = piece.key === 'honeymoon'
+
+  const search = async () => {
+    const text = q.trim()
+    if (!text || loading) return
+    setLoading(true)
+    setError('')
+    setPicked('')
+    try {
+      // A business name finds best on its own. Only when that finds nothing do
+      // we try once more with the kind of business added, e.g. "DJ".
+      let found = await lookupPlace(text, !abroad)
+      if (found.length === 0 && hint && !text.toLowerCase().includes(hint.toLowerCase())) {
+        found = await lookupPlace(`${text} ${hint}`, !abroad)
+      }
+      setResults(found)
+    } catch (e) {
+      setResults(null)
+      setError(e.message || 'Search failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const choose = (r) => {
+    onPick(r)
+    setPicked(r.name)
+    setResults(null)
+  }
+
+  return (
+    <div className="rounded-2xl p-3" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+      <label className="label">Search to fill this in</label>
+      <div className="flex gap-2">
+        <input
+          className="input-field flex-1"
+          placeholder={abroad ? 'e.g. a lodge, hotel or resort name' : piece.key === 'venue' ? 'Type the venue name' : `Type a name, or e.g. "${hint || piece.label} Stellenbosch"`}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search() } }}
+        />
+        <button type="button" className="btn-primary px-4 shrink-0 inline-flex items-center gap-1.5" onClick={search} disabled={loading || !q.trim()}>
+          <Icon name="search" size={14} />
+          {loading ? 'Searching' : 'Search'}
+        </button>
+      </div>
+
+      {error && <p className="text-xs mt-2" style={{ color: 'var(--color-danger)' }}>{error}</p>}
+
+      {results && results.length === 0 && (
+        <p className="text-xs mt-2" style={{ color: 'var(--color-text-muted)' }}>
+          Nothing found. Try a different spelling or add the town.
+        </p>
+      )}
+
+      {results && results.length > 0 && (
+        <ul className="mt-2 space-y-1.5">
+          {results.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => choose(r)}
+                className="guide-link w-full text-left rounded-xl px-3 py-2"
+                style={{ background: 'var(--color-card-bg)', border: '1px solid var(--color-border)' }}
+              >
+                <span className="block">
+                  <span className="block text-sm font-semibold" style={{ color: 'var(--color-heading)' }}>{r.name}</span>
+                  {r.address && <span className="block text-xs" style={{ color: 'var(--color-text-muted)' }}>{r.address}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {picked && (
+        <p className="text-xs mt-2 inline-flex items-center gap-1" style={{ color: 'var(--color-success)' }}>
+          <Icon name="check" size={12} /> Filled in from {picked}. Check the details, then press Save.
+        </p>
+      )}
+
+      {(results?.length > 0 || picked) && (
+        <p className="text-[10px] mt-1.5" style={{ color: 'var(--color-text-muted)' }}>Results from Google</p>
+      )}
+    </div>
+  )
+}
+
 function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemovePiece, shortlist, bookingTask, weddingDate, setWeddingDate }) {
   const [form, setForm] = useState(EMPTY_ITEM)
   const [tickBooking, setTickBooking] = useState(true)
@@ -266,6 +386,18 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
       phone: s.contact || f.phone,
       website: s.website || f.website,
       location: s.location || f.location,
+      status: f.status === 'open' ? 'considering' : f.status,
+    }))
+  }
+
+  // Fill only what Google found; anything it did not find keeps what was typed.
+  const pickFromPlace = (p) => {
+    setForm((f) => ({
+      ...f,
+      name: p.name || f.name,
+      location: p.address || f.location,
+      phone: p.phone || f.phone,
+      website: p.website || f.website,
       status: f.status === 'open' ? 'considering' : f.status,
     }))
   }
@@ -305,6 +437,8 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
           </div>
         </div>
 
+        {open && <PlaceFinder key={piece.key} piece={piece} onPick={pickFromPlace} />}
+
         {shortlist.length > 0 && (
           <div>
             <label className="label">Pick from your shortlist</label>
@@ -333,12 +467,10 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
           </div>
         )}
 
-        {piece.key === 'venue' && (
-          <div>
-            <label className="label">Address or area</label>
-            <input className="input-field" placeholder="e.g. Somerset West, Western Cape" value={form.location} onChange={set('location')} />
-          </div>
-        )}
+        <div>
+          <label className="label">Address or area</label>
+          <input className="input-field" placeholder="e.g. Somerset West, Western Cape" value={form.location} onChange={set('location')} />
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

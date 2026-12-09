@@ -63,7 +63,14 @@ export default async (req) => {
   })
 
   const { data: userData, error: userErr } = await admin.auth.getUser(token)
-  if (userErr || !userData?.user) return json({ message: 'Not authorized.' }, 401)
+  if (userErr || !userData?.user) {
+    // Say why, so a server set-up problem is not mistaken for being signed out.
+    // An "Invalid API key" here means the SUPABASE_SERVICE_ROLE_KEY or
+    // SUPABASE_URL set on Netlify does not match the live Supabase project.
+    const reason = userErr?.message || 'no user for this login'
+    console.error('[admin-data] login check failed:', userErr?.status, reason)
+    return json({ message: 'Not authorized.', reason, status: userErr?.status || null }, 401)
+  }
 
   // 2. The token must belong to an admin email.
   const email = (userData.user.email || '').trim().toLowerCase()
@@ -91,11 +98,22 @@ export default async (req) => {
     if (batch.length < perPage) break
   }
 
+  // When each account last saved anything (see SUPABASE_MIGRATION_last_saved.sql).
+  // Optional: if the column is not there yet the list simply shows no times.
+  const lastSaved = {}
+  for (let from = 0; from < 10000; from += 1000) {
+    const { data, error } = await admin.from('profiles').select('id, last_saved_at').range(from, from + 999)
+    if (error) break
+    for (const p of data || []) lastSaved[p.id] = p.last_saved_at || null
+    if (!data || data.length < 1000) break
+  }
+
   const slim = users.map((u) => ({
     id: u.id,
     email: u.email || null,
     created_at: u.created_at || null,
     last_sign_in_at: u.last_sign_in_at || null,
+    last_saved_at: lastSaved[u.id] || null,
   }))
   // Newest first.
   slim.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))
@@ -108,6 +126,7 @@ export default async (req) => {
     newLast7: slim.filter((u) => within(u.created_at, 7)).length,
     newLast30: slim.filter((u) => within(u.created_at, 30)).length,
     activeLast30: slim.filter((u) => within(u.last_sign_in_at, 30)).length,
+    savedLast7: slim.filter((u) => within(u.last_saved_at, 7)).length,
     signupsByDay: buildSignupSeries(slim, 30),
   }
 
