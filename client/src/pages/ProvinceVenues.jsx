@@ -5,6 +5,8 @@ import ShareButtons from '../components/ShareButtons'
 import { useMeta } from '../hooks/useMeta'
 import { PROVINCES, PROVINCE_LIST } from '../content/provinces'
 import { ARTICLES } from '../content/articles'
+import PageHero, { HeroText } from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import Icon from '../components/Icon'
 
 // Curated guides shown on every province page, bridging the venue and article
@@ -65,7 +67,17 @@ export default function ProvinceVenues() {
   const others = PROVINCE_LIST.filter((o) => o.slug !== p.slug)
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+    <>
+    <PageBackdrop src={p.image} strength={0.1} />
+    <PageHero image={p.image} minHeight={420}>
+      <HeroText
+        kicker="Wedding Venues by Province"
+        title={`Wedding Venues in ${p.inName}`}
+        subtitle={`${p.tagline}. Where to look, what it costs, and when to book.`}
+        meta={`Updated ${p.updated} · ${p.readTime}`}
+      />
+    </PageHero>
+    <div className="max-w-4xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
@@ -73,7 +85,7 @@ export default function ProvinceVenues() {
       />
 
       {/* Breadcrumb */}
-      <nav className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
+      <nav className="text-xs mb-6 text-center" style={{ color: 'var(--color-text-muted)' }}>
         <Link to="/" className="hover:underline">Home</Link>
         <span className="mx-1">›</span>
         <Link to="/wedding-venues" className="hover:underline">Wedding Venues</Link>
@@ -81,32 +93,6 @@ export default function ProvinceVenues() {
         <span style={{ color: 'var(--color-text)' }}>{p.name}</span>
       </nav>
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-primary)' }}>
-        Wedding Venues by Province
-      </p>
-      <h1 className="font-display text-4xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        Wedding Venues in {p.inName}
-      </h1>
-      <p className="text-base mb-2" style={{ color: 'var(--color-text-muted)' }}>
-        {p.tagline}. Where to look, what it costs, and when to book.
-      </p>
-      <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
-        Updated {p.updated} · {p.readTime}
-      </p>
-
-      {p.image && (
-        <figure className="mb-6 -mx-4 sm:mx-0">
-          <img
-            src={p.image}
-            alt={p.imageAlt}
-            width="1600"
-            height="700"
-            loading="eager"
-            className="w-full object-cover sm:rounded-2xl"
-            style={{ aspectRatio: '16 / 7', maxHeight: 440 }}
-          />
-        </figure>
-      )}
 
       <div className="mb-8">
         <ShareButtons
@@ -357,5 +343,6 @@ export default function ProvinceVenues() {
 
       </div>
     </div>
+    </>
   )
 }

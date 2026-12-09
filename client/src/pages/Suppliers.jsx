@@ -195,20 +195,22 @@ export default function Suppliers() {
 
   return (
     <>
-    <PageBackdrop src="/images/venue-types/bush.jpg" />
-    <PageHero image="/images/venue-types/bush.jpg" title="Wedding" script="suppliers" subtitle="Discover South Africa's finest wedding suppliers" />
+    <PageBackdrop src="/images/articles/wedding-flowers-south-africa.jpg" />
+    <PageHero image="/images/articles/wedding-flowers-south-africa.jpg" title="Wedding" script="suppliers" subtitle="Discover South Africa's finest wedding suppliers" />
     <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <ListingModal open={showListingModal} onClose={() => setShowListingModal(false)} />
       <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
 
       {/* Main tabs */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex justify-center mb-8">
+      <div className="tab-group">
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>
           <Icon name="search" size={16} /> Search Suppliers
         </button>
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'shortlist' ? 'active' : ''}`} onClick={() => setTab('shortlist')}>
           <Icon name="heart" size={16} filled /> My Shortlist ({supplierShortlist.length})
         </button>
+      </div>
       </div>
 
       {tab === 'shortlist' && (
@@ -281,12 +283,7 @@ export default function Suppliers() {
                 <button
                   key={city}
                   onClick={() => doSearch(city)}
-                  className="text-xs px-2.5 py-1 rounded-lg border transition-colors"
-                  style={{
-                    borderColor: location === city ? 'var(--color-primary)' : 'var(--color-border)',
-                    background: location === city ? 'var(--color-primary-light)' : 'transparent',
-                    color: location === city ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                  }}
+                  className={`chip !px-3 !py-1 ${location === city ? 'active' : ''}`}
                 >
                   {city}
                 </button>
@@ -296,7 +293,7 @@ export default function Suppliers() {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex gap-2 mb-6 overflow-x-auto pb-2 -mx-1 px-1">
+          <div className="flex gap-2 mb-3 overflow-x-auto pt-2 pb-5 -mx-3 px-3 -mt-2">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}

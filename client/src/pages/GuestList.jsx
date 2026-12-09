@@ -255,7 +255,7 @@ export default function GuestList() {
         <div className="flex gap-2">
           {['all', ...RSVP_OPTIONS].map((r) => (
             <button key={r} onClick={() => setFilterRsvp(r)}
-              className={`tab-btn text-xs inline-flex items-center gap-1 ${filterRsvp === r ? 'active' : ''}`}>
+              className={`chip ${filterRsvp === r ? 'active' : ''}`}>
               {r === 'all' ? 'All' : <><Icon name={RSVP_LABELS[r].icon} size={13} /> {RSVP_LABELS[r].text}</>}
             </button>
           ))}

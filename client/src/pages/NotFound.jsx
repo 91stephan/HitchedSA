@@ -1,3 +1,5 @@
+import PageHero from '../components/PageHero'
+import PageHeading from '../components/PageHeading'
 import { Link } from 'react-router-dom'
 import { useMeta } from '../hooks/useMeta'
 
@@ -13,16 +15,13 @@ export default function NotFound() {
   })
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-20 text-center animate-fade-in">
-      <div className="font-vibes text-6xl mb-4" style={{ color: 'var(--color-primary)' }}>
-        Oops
-      </div>
-      <h1 className="font-display text-3xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        We could not find that page
-      </h1>
-      <p className="text-base mb-8" style={{ color: 'var(--color-text-muted)' }}>
-        The link may be broken or the page may have moved. Here are some good places to pick up
-        your planning.
+    <>
+    <PageHero image="/images/venue-types/garden.jpg">
+      <PageHeading onPhoto title="Page not" script="found" subtitle="The link may be broken or the page may have moved." className="mb-0" />
+    </PageHero>
+    <div className="max-w-xl mx-auto px-4 pb-20 text-center animate-fade-in">
+      <p className="font-display italic text-base mb-6" style={{ color: 'var(--color-text-muted)' }}>
+        Here are some good places to pick up your planning.
       </p>
 
       <div className="flex flex-wrap gap-3 justify-center">
@@ -37,5 +36,6 @@ export default function NotFound() {
         </Link>
       </div>
     </div>
+    </>
   )
 }

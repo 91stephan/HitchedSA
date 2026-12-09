@@ -31,8 +31,8 @@ export default function Budget() {
 
   return (
     <>
-    <PageBackdrop src="/images/articles/wedding-cost-south-africa.jpg" />
-    <PageHero image="/images/articles/wedding-cost-south-africa.jpg" title="Budget" script="tracker" subtitle="Plan and track every rand of your wedding spend" />
+    <PageBackdrop src="/images/articles/best-wedding-season-south-africa.jpg" />
+    <PageHero image="/images/articles/best-wedding-season-south-africa.jpg" title="Budget" script="tracker" subtitle="Plan and track every rand of your wedding spend" />
     <div className="max-w-5xl mx-auto px-4 pb-8 animate-fade-in">
 
       {/* Total Budget */}

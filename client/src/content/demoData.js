@@ -82,6 +82,55 @@ export const DEMO_IDEAS = [
     image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=70' },
 ]
 
+// Wedding Builder: who has been chosen for each piece of the day. The names
+// are made up for the sample wedding.
+export const DEMO_BUILDER = {
+  items: {
+    venue:        { status: 'booked',      name: 'Oakridge Wine Estate', location: 'Stellenbosch', time: '15:30', price: 80000, depositPaid: true },
+    officiant:    { status: 'booked',      name: 'Rev. Mokoena' },
+    photographer: { status: 'booked',      name: 'Golden Hour Studio', price: 25000, depositPaid: true },
+    catering:     { status: 'booked',      name: 'Harvest Table Catering', price: 60000, depositPaid: true },
+    dj:           { status: 'considering', name: 'Groove Theory DJs' },
+    florist:      { status: 'considering', name: 'Fynbos & Bloom' },
+    dress:        { status: 'booked',      name: 'Ivory Lane Bridal' },
+    rings:        { status: 'booked',      name: 'Custom bands' },
+  },
+  custom: [],
+}
+
+// The checklist in the flat shape the planner stores (used by the mind map).
+const PHASE_KEYS = { '12+ Months Out': 'early', '6 Months Out': 'serious', '3 Months Out': 'final', 'Wedding Week': 'week' }
+export const DEMO_CHECKLIST_FLAT = DEMO_CHECKLIST.flatMap((p) =>
+  p.items.map((i) => ({ ...i, phase: PHASE_KEYS[p.phase] })))
+
+export const DEMO_VENUES = [
+  { id: 'v1', name: 'Oakridge Wine Estate', area: 'Stellenbosch', type: 'Wine farm', rating: 4.8, reviews: 212, price: 'RRR', image: '/images/venue-types/wine-farm.jpg', saved: true },
+  { id: 'v2', name: 'Seaview Pavilion', area: 'Hermanus', type: 'Beach', rating: 4.6, reviews: 148, price: 'RR', image: '/images/venue-types/beach.jpg', saved: false },
+  { id: 'v3', name: 'The Old Mill House', area: 'Franschhoek', type: 'Heritage', rating: 4.7, reviews: 96, price: 'RRR', image: '/images/venue-types/heritage.jpg', saved: true },
+]
+
+export const DEMO_SUPPLIERS = [
+  { id: 's1', name: 'Golden Hour Studio', speciality: 'Wedding photographer', area: 'Cape Town', rating: 4.9, image: '/images/suppliers/photographers.jpg', saved: true },
+  { id: 's2', name: 'Fynbos & Bloom', speciality: 'Florist', area: 'Stellenbosch', rating: 4.8, image: '/images/suppliers/florists.jpg', saved: true },
+  { id: 's3', name: 'Sugar & Lace Cakes', speciality: 'Wedding cakes', area: 'Paarl', rating: 4.7, image: '/images/suppliers/cakes.jpg', saved: false },
+]
+
+export const DEMO_SUPPLIER_CATEGORIES = [
+  { label: 'Photographers', image: '/images/suppliers/photographers.jpg' },
+  { label: 'DJs', image: '/images/suppliers/djs.jpg' },
+  { label: 'Florists', image: '/images/suppliers/florists.jpg' },
+  { label: 'Caterers', image: '/images/suppliers/caterers.jpg' },
+  { label: 'Cakes', image: '/images/suppliers/cakes.jpg' },
+]
+
+export const DEMO_NOTES = [
+  'Ask Oakridge about a rain plan for the ceremony lawn',
+  'Gogo wants to say a few words before the speeches',
+  'Playlist: first dance, then the Jerusalema line dance',
+  'Collect the rings from the jeweller in February',
+  'Confirm the shuttle times with the guesthouse',
+]
+
 // ── Derived helpers (kept here so panels and the homepage share one source) ──
 const num = (n) => `R${n.toLocaleString('en-ZA')}`
 export const demoMoney = num

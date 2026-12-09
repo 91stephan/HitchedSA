@@ -4,6 +4,8 @@ import AdBanner from '../components/AdBanner'
 import ShareButtons from '../components/ShareButtons'
 import Icon from '../components/Icon'
 import { useMeta } from '../hooks/useMeta'
+import PageHero, { HeroText } from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import { ARTICLES, ARTICLE_LIST } from '../content/articles'
 
 function buildSchema(a) {
@@ -115,7 +117,12 @@ export default function ArticlePage() {
   const midPoint = Math.floor(a.sections.length / 2)
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+    <>
+    <PageBackdrop src={`/images/articles/${a.slug}.jpg`} strength={0.1} />
+    <PageHero image={`/images/articles/${a.slug}.jpg`} minHeight={420}>
+      <HeroText kicker={a.category} title={a.title} meta={`Updated ${a.updated} · ${a.readTime}`} />
+    </PageHero>
+    <div className="max-w-4xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
@@ -123,7 +130,7 @@ export default function ArticlePage() {
       />
 
       {/* Breadcrumb */}
-      <nav className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
+      <nav className="text-xs mb-6 text-center" style={{ color: 'var(--color-text-muted)' }}>
         <Link to="/" className="hover:underline">Home</Link>
         <span className="mx-1">›</span>
         <Link to="/articles" className="hover:underline">Guides & Articles</Link>
@@ -131,26 +138,6 @@ export default function ArticlePage() {
         <span style={{ color: 'var(--color-text)' }}>{a.title}</span>
       </nav>
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-primary)' }}>
-        {a.category}
-      </p>
-      <h1 className="font-display text-4xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        {a.title}
-      </h1>
-      <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
-        Updated {a.updated} · {a.readTime}
-      </p>
-      <figure className="mb-6 -mx-4 sm:mx-0">
-        <img
-          src={`/images/articles/${a.slug}.jpg`}
-          alt={a.title}
-          width="1600"
-          height="700"
-          loading="eager"
-          className="w-full object-cover sm:rounded-2xl"
-          style={{ aspectRatio: '16 / 7', maxHeight: 440 }}
-        />
-      </figure>
       <div className="mb-8">
         <ShareButtons
           title={`${a.title} | HitchedSA`}
@@ -246,5 +233,6 @@ export default function ArticlePage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

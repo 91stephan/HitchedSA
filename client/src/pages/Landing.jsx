@@ -6,6 +6,8 @@ import Icon from '../components/Icon'
 import BrowserFrame from '../components/demo/BrowserFrame'
 import { DemoDashboardPanel, DemoGuestPanel } from '../components/demo/DemoPanels'
 import Testimonials from '../components/Testimonials'
+import PageHero from '../components/PageHero'
+import PageHeading, { Sprig, GoldRule } from '../components/PageHeading'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1920&q=80'
 
@@ -35,52 +37,34 @@ export default function Landing() {
   return (
     <div>
       {/* Hero */}
-      <div className="relative overflow-hidden" style={{ minHeight: 480 }}>
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${HERO_IMAGE}')` }} />
-        <div className="absolute inset-0 hero-overlay" />
-        <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 py-24">
-          <p className="font-vibes text-6xl md:text-7xl text-white mb-4 drop-shadow-lg" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}>
-            HitchedSA
-          </p>
-          <h1 className="text-white text-2xl md:text-3xl font-display font-semibold mb-4 max-w-2xl leading-snug" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>
-            Plan Your Perfect South African Wedding, Free
-          </h1>
-          <p className="text-white/85 text-base md:text-lg mb-8 max-w-xl font-display italic">
-            The all-in-one wedding planner built for South African couples
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link
-              to="/login"
-              className="px-8 py-3.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
-              style={{
-                background: 'linear-gradient(135deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 68%, var(--color-accent)) 100%)',
-                color: '#ffffff',
-                boxShadow: '0 10px 26px -8px rgba(0,0,0,0.45), 0 3px 14px -4px color-mix(in srgb, var(--color-primary) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.35)',
-              }}
-            >
-              Get Started Free
-            </Link>
-            <Link
-              to="/demo"
-              className="px-8 py-3.5 rounded-xl font-semibold text-sm transition-all hover:scale-105"
-              style={{ background: 'rgba(255,255,255,0.2)', border: '2px solid rgba(255,255,255,0.7)', color: '#fff', backdropFilter: 'blur(8px)' }}
-            >
-              View the Live Demo
-            </Link>
-          </div>
+      <PageHero image={HERO_IMAGE} minHeight={540}>
+        <Sprig color="var(--hero-gold)" width={150} className="mx-auto mb-1" />
+        <p className="hero-ink font-vibes text-6xl md:text-7xl leading-tight">HitchedSA</p>
+        <h1
+          className="hero-ink font-display uppercase text-lg md:text-2xl mt-2 max-w-3xl leading-snug"
+          style={{ fontWeight: 400, letterSpacing: '0.22em', paddingLeft: '0.22em' }}
+        >
+          Plan Your Perfect South African Wedding, Free
+        </h1>
+        <GoldRule color="var(--hero-gold)" className="mt-4" />
+        <p className="hero-soft text-base md:text-lg mt-4 mb-8 max-w-xl font-display italic">
+          The all-in-one wedding planner built for South African couples
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link to="/login" className="btn-primary text-base px-8 py-3.5">
+            Get Started Free
+          </Link>
+          <Link to="/demo" className="btn-outline text-base px-8 py-3.5">
+            View the Live Demo
+          </Link>
         </div>
-      </div>
+      </PageHero>
 
-      <div className="max-w-6xl mx-auto px-4 py-16">
+      <div className="max-w-6xl mx-auto px-4 pt-6 pb-16">
 
         {/* How it works */}
         <section className="mb-20 text-center">
-          <h2 className="font-display text-3xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
-            How It Works
-          </h2>
-          <p className="mb-10 text-base" style={{ color: 'var(--color-text-muted)' }}>
-            Start planning your wedding in minutes
-          </p>
+          <PageHeading size="sm" title="How it" script="works" subtitle="Start planning your wedding in minutes" className="!mb-10" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {STEPS.map((step) => (
               <div key={step.num} className="card text-center p-8">
@@ -103,14 +87,7 @@ export default function Landing() {
 
         {/* See it in action - live framed previews of the real planner */}
         <section className="mb-20">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
-              See It in Action
-            </h2>
-            <p className="text-base" style={{ color: 'var(--color-text-muted)' }}>
-              A look inside the real planner, shown with a sample wedding
-            </p>
-          </div>
+          <PageHeading size="sm" title="See it in" script="action" subtitle="A look inside the real planner, shown with a sample wedding" className="!mb-10" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div>
               <BrowserFrame url="hitchedsa.co.za/dashboard">
@@ -130,7 +107,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="text-center mt-8">
-            <Link to="/demo" className="btn-primary text-sm px-8 py-3 inline-block" style={{ borderRadius: '9999px' }}>
+            <Link to="/demo" className="btn-primary text-sm px-8 py-3">
               Explore the Full Demo →
             </Link>
           </div>
@@ -138,14 +115,7 @@ export default function Landing() {
 
         {/* Features */}
         <section id="features" className="mb-20">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
-              Everything You Need to Plan Your Wedding
-            </h2>
-            <p className="text-base" style={{ color: 'var(--color-text-muted)' }}>
-              Eight powerful tools, one free platform
-            </p>
-          </div>
+          <PageHeading size="sm" title="Everything you need" script="to plan your wedding" subtitle="Eight powerful tools, one free platform" className="!mb-10" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {FEATURES.map((f) => (
               <div key={f.title} className="card p-5">
@@ -188,14 +158,7 @@ export default function Landing() {
 
         {/* Venue guides by province */}
         <section className="mb-20">
-          <div className="text-center mb-8">
-            <h2 className="font-display text-3xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
-              Find Wedding Venues by Province
-            </h2>
-            <p className="text-base" style={{ color: 'var(--color-text-muted)' }}>
-              In-depth local guides: areas, real price ranges, best seasons and booking tips
-            </p>
-          </div>
+          <PageHeading size="sm" title="Find wedding venues" script="by province" subtitle="In-depth local guides: areas, real price ranges, best seasons and booking tips" className="!mb-8" />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             {PROVINCE_LIST.map((p) => (
               <Link key={p.slug} to={`/wedding-venues/${p.slug}`} className="card p-0 block overflow-hidden hover:shadow-md transition-shadow">
@@ -232,9 +195,7 @@ export default function Landing() {
         {/* Why HitchedSA */}
         <section className="mb-20">
           <div className="card p-10 text-center" style={{ background: 'var(--color-surface)' }}>
-            <h2 className="font-display text-3xl font-bold mb-6" style={{ color: 'var(--color-heading)' }}>
-              Built for South African Couples
-            </h2>
+            <PageHeading size="sm" title="Built for" script="South African couples" />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto text-left">
               {[
                 { icon: 'flag', title: 'South African Venues & Suppliers', desc: 'Search real wedding venues and suppliers in Cape Town, Johannesburg, Durban, Pretoria, the Winelands and beyond, powered by Google Maps.' },
@@ -261,16 +222,11 @@ export default function Landing() {
 
         {/* CTA */}
         <section className="text-center">
-          <h2 className="font-display text-3xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-            Ready to Start Planning?
-          </h2>
-          <p className="mb-6 text-base" style={{ color: 'var(--color-text-muted)' }}>
-            Join South African couples who are planning their dream wedding on HitchedSA.
-          </p>
+          <PageHeading size="sm" title="Ready to start" script="planning?" subtitle="Join South African couples who are planning their dream wedding on HitchedSA." />
           <Link
             to="/login"
-            className="btn-primary text-base px-10 py-4 inline-block"
-            style={{ borderRadius: '9999px' }}
+            className="btn-primary text-base px-10 py-4"
+           
           >
             Create Your Free Account
           </Link>

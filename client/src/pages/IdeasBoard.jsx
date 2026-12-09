@@ -618,10 +618,7 @@ export default function IdeasBoard() {
 
       {/* ── Page header + tab switcher ───────────────────────────── */}
       <div className="flex justify-center mb-6">
-        <div
-          className="flex rounded-xl p-1 shrink-0"
-          style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
-        >
+        <div className="tab-group">
           {[
             { key: 'discover', label: 'Discover' },
             { key: 'board',    label: `My Board${ideas.length ? ` (${ideas.length})` : ''}` },
@@ -630,12 +627,7 @@ export default function IdeasBoard() {
               key={t.key}
               type="button"
               onClick={() => setMainTab(t.key)}
-              className="px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-150"
-              style={
-                mainTab === t.key
-                  ? { background: 'color-mix(in srgb, var(--color-primary) 20%, transparent)', color: 'var(--color-text)', border: '1px solid color-mix(in srgb, var(--color-primary) 40%, transparent)' }
-                  : { background: 'transparent', color: 'var(--color-text-muted)' }
-              }
+              className={`tab-btn ${mainTab === t.key ? 'active' : ''}`}
             >
               {t.label}
             </button>
@@ -652,15 +644,14 @@ export default function IdeasBoard() {
           <form onSubmit={handleSearch} className="flex gap-2 mb-3">
             <div className="relative flex-1">
               <input
-                className="input-field rounded-xl pl-5 pr-12 py-3.5 text-base shadow-sm w-full"
+                className="input-field !rounded-full pl-6 pr-14 py-3.5 text-base shadow-sm w-full"
                 placeholder="Search wedding inspiration..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
               <button
                 type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center"
-                style={{ background: 'var(--color-primary)', color: '#fff' }}
+                className="icon-btn absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10"
                 title="Search"
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -672,45 +663,35 @@ export default function IdeasBoard() {
           </form>
 
           {/* Add your own image row */}
-          <div
-            className="flex items-center gap-3 p-3 rounded-xl mb-5"
-            style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
-          >
-            <span className="text-xs font-medium shrink-0" style={{ color: 'var(--color-text-muted)' }}>
-              Add your own:
-            </span>
+          <div className="panel flex flex-wrap items-center gap-3 mb-5">
+            <span className="panel-label shrink-0 mr-1">Add your own</span>
             <button
               type="button"
-              className="btn-primary text-sm px-4 py-2 shrink-0 inline-flex items-center gap-1.5"
+              className="btn-primary px-5 py-2.5 shrink-0"
               onClick={() => setShowUrlModal(true)}
             >
               <Icon name="link" size={16} /> Paste Image URL
             </button>
             <button
               type="button"
-              className="btn-outline text-sm px-4 py-2 shrink-0 inline-flex items-center gap-1.5"
+              className="btn-outline px-5 py-2.5 shrink-0"
               onClick={() => setShowUploadModal(true)}
             >
               <Icon name="upload" size={16} /> Upload Photo
             </button>
-            <span className="text-xs hidden sm:block" style={{ color: 'var(--color-text-muted)' }}>
-              Works with any direct image link (right-click → Copy image address)
+            <span className="text-xs italic font-display hidden sm:block sm:ml-auto" style={{ color: 'var(--color-text-muted)' }}>
+              Works with any direct image link (right-click, then Copy image address)
             </span>
           </div>
 
           {/* Category chips */}
-          <div className="flex gap-2 flex-wrap mb-8 overflow-x-auto pb-1">
+          <div className="flex gap-2 flex-wrap mb-8 pb-1">
             {SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => handleChipClick(chip)}
-                className="text-xs px-4 py-2 rounded-lg font-medium transition-all duration-150 whitespace-nowrap border"
-                style={
-                  activeChip === chip
-                    ? { background: 'color-mix(in srgb, var(--color-primary) 20%, transparent)', color: 'var(--color-text)', borderColor: 'color-mix(in srgb, var(--color-primary) 42%, transparent)' }
-                    : { background: 'transparent', color: 'var(--color-text-muted)', borderColor: 'var(--color-border)' }
-                }
+                className={`chip ${activeChip === chip ? 'active' : ''}`}
               >
                 {chip}
               </button>
@@ -789,7 +770,7 @@ export default function IdeasBoard() {
 
           {/* Category filter tabs */}
           {ideas.length > 0 && (
-            <div className="flex gap-2 flex-wrap mb-6 overflow-x-auto pb-1">
+            <div className="flex gap-2 flex-wrap mb-6 pb-1">
               {boardFilterOptions.map((cat) => (
                 <button
                   key={cat}

@@ -63,24 +63,17 @@ function StatusBadge({ status }) {
   )
 }
 
-const FROSTED_BUTTON = {
-  background: 'rgba(255,255,255,0.2)',
-  border: '1.5px solid rgba(255,255,255,0.6)',
-  color: '#fff',
-  backdropFilter: 'blur(8px)',
-}
-
 // A frosted number box in the hero, matching the dashboard countdown.
 function HeroStat({ value, label }) {
   return (
     <div className="flex flex-col items-center">
       <div
-        className="h-20 px-3 rounded-2xl flex items-center justify-center text-3xl font-bold font-display shadow-lg"
-        style={{ minWidth: '5rem', background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.35)', color: '#fff' }}
+        className="hero-glass h-20 px-3 rounded-2xl flex items-center justify-center text-3xl font-bold font-display"
+        style={{ minWidth: '5rem' }}
       >
         {value}
       </div>
-      <span className="text-xs mt-2 font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.75)' }}>
+      <span className="hero-soft text-xs mt-2 font-semibold uppercase tracking-widest">
         {label}
       </span>
     </div>
@@ -519,15 +512,15 @@ export default function WeddingBuilder() {
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
       <PageHero image="/images/suppliers/decor.jpg" minHeight={440}>
-          <p className="text-white/80 text-xs mb-1 font-semibold tracking-[0.3em] uppercase">Wedding Builder</p>
-          <p className="font-vibes text-5xl md:text-6xl mb-2 text-white" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}>
+          <p className="text-xs mb-1 font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--hero-gold)', textShadow: 'var(--hero-halo)' }}>Wedding Builder</p>
+          <p className="hero-ink font-vibes text-5xl md:text-6xl mb-2">
             {coupleTitle}
           </p>
-          <p className="text-white/85 text-sm font-medium tracking-wide uppercase">
+          <p className="hero-soft text-sm font-medium tracking-wide uppercase">
             {weddingDate ? formatDate(weddingDate) : 'No date set yet'}
             {venue?.time ? ` at ${venue.time}` : ''}
           </p>
-          <p className="text-white/85 text-sm mt-1 mb-8 inline-flex items-center gap-1.5">
+          <p className="hero-soft text-sm mt-1 mb-8 inline-flex items-center gap-1.5">
             <Icon name="building" size={14} />
             {venue?.name
               ? <span>{venue.name}{venue.status !== 'booked' ? ' (considering)' : ''}</span>
@@ -543,17 +536,17 @@ export default function WeddingBuilder() {
           </div>
 
           <div className="w-full max-w-md mt-7">
-            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.25)' }}>
-              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: '#fff' }} />
+            <div className="hero-glass h-2.5 rounded-full overflow-hidden">
+              <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
             </div>
-            <p className="text-white/80 text-xs mt-2">Your wedding is {pct}% coloured in</p>
+            <p className="hero-soft text-xs mt-2">Your wedding is {pct}% coloured in</p>
           </div>
 
           <div className="flex gap-3 mt-6 flex-wrap justify-center">
-            <button onClick={() => setEditingKey('venue')} className="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 active:scale-95 inline-flex items-center gap-1.5" style={FROSTED_BUTTON}>
+            <button onClick={() => setEditingKey('venue')} className="btn-primary px-5 py-2.5">
               <Icon name="edit" size={14} /> {venue?.name ? 'Edit venue and date' : 'Add venue and date'}
             </button>
-            <button onClick={() => setShowAdd(true)} className="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 active:scale-95 inline-flex items-center gap-1.5" style={FROSTED_BUTTON}>
+            <button onClick={() => setShowAdd(true)} className="btn-outline px-5 py-2.5">
               <Icon name="plus" size={14} /> Add something else
             </button>
           </div>
@@ -568,15 +561,12 @@ export default function WeddingBuilder() {
             ? 'Everything in your planner on one page. It updates by itself as you plan.'
             : 'Each photo stays black and white until you choose someone, then it colours in.'}
           actions={
-          <div className="inline-flex rounded-xl p-1" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+          <div className="tab-group">
             {[{ key: 'cards', label: 'Cards' }, { key: 'map', label: 'Mind map' }].map((v) => (
               <button
                 key={v.key}
                 onClick={() => setView(v.key)}
-                className="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all"
-                style={view === v.key
-                  ? { background: 'var(--color-primary)', color: 'var(--color-button-text)' }
-                  : { color: 'var(--color-text-muted)' }}
+                className={`tab-btn ${view === v.key ? 'active' : ''}`}
               >
                 {v.label}
               </button>

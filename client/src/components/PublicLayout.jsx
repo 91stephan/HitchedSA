@@ -11,42 +11,76 @@ const GUIDE_LINKS = [
   { to: '/articles', label: 'Guides & Articles', desc: 'Costs, seasons, traditions and more' },
 ]
 
-const linkStyle = { color: 'var(--color-text-muted)' }
-
 function PublicNavbar() {
   const { user } = useAuth()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  // Every public page opens with a photo hero (PageHero), so the navbar sits
+  // transparent over it with white text, then turns solid once scrolled, the
+  // same way the planner navbar behaves.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Close the mobile menu whenever the route changes.
-  useEffect(() => { setMobileOpen(false) }, [location.pathname])
+  useEffect(() => {
+    setMobileOpen(false)
+    setScrolled(window.scrollY > 40)
+  }, [location.pathname])
+
+  const isSolid = scrolled || mobileOpen
+  const linkColor = isSolid ? '#2d2d2d' : '#ffffff'
+  const logoColor = isSolid ? 'var(--color-accent)' : '#ffffff'
+  const linkStyle = { color: linkColor, opacity: isSolid ? 1 : 0.9 }
+  const isActive = (to) => location.pathname === to || location.pathname.startsWith(to + '/')
+  const tabStyle = (to) =>
+    isActive(to)
+      ? { color: isSolid ? 'var(--color-primary)' : '#ffffff', borderBottomColor: isSolid ? 'var(--color-primary)' : 'var(--color-accent)', fontWeight: 600 }
+      : linkStyle
+  const guidesActive = GUIDE_LINKS.some((g) => isActive(g.to))
 
   return (
     <nav
-      className="sticky top-0 z-50"
-      style={{
-        background: 'var(--color-card-bg)',
-        borderBottom: '1px solid var(--color-border)',
-        boxShadow: '0 1px 12px rgba(0,0,0,0.06)',
-      }}
+      className="fixed top-0 left-0 right-0 z-50"
+      style={
+        isSolid
+          ? {
+              background: 'var(--color-card-bg)',
+              borderBottom: '1px solid var(--color-border)',
+              boxShadow: '0 1px 20px rgba(0,0,0,0.08)',
+              transition: 'background 0.3s ease, box-shadow 0.3s ease',
+            }
+          : { background: 'transparent', transition: 'background 0.3s ease, box-shadow 0.3s ease' }
+      }
     >
       <div className="max-w-6xl mx-auto px-4 flex items-center justify-between h-16">
         <Link to="/" className="flex items-center gap-2">
-          <LogoRingIllustration size={26} color="var(--color-accent)" />
-          <span className="font-vibes text-3xl leading-none" style={{ color: 'var(--color-accent)' }}>
+          <LogoRingIllustration size={26} color={logoColor} />
+          <span
+            className="font-vibes text-3xl leading-none"
+            style={{ color: logoColor, textShadow: isSolid ? 'none' : '0 1px 8px rgba(0,0,0,0.35)' }}
+          >
             HitchedSA
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
-          <Link to="/wedding-venues" className="text-sm hover:opacity-70 transition-opacity" style={linkStyle}>
+        <div className="hidden md:flex items-center gap-1">
+          <Link to="/wedding-venues" className="nav-tab" style={tabStyle('/wedding-venues')}>
             Venues
           </Link>
 
           {/* Guides dropdown (hover to reveal) */}
           <div className="relative group">
-            <button className="text-sm flex items-center gap-1 hover:opacity-70 transition-opacity" style={linkStyle}>
+            <button
+              className="nav-tab flex items-center gap-1"
+              style={guidesActive ? tabStyle(location.pathname) : linkStyle}
+            >
               Guides <Icon name="chevronDown" size={14} />
             </button>
             <div className="absolute right-0 top-full pt-3 hidden group-hover:block">
@@ -58,7 +92,7 @@ function PublicNavbar() {
                   <Link
                     key={g.to}
                     to={g.to}
-                    className="block px-3 py-2.5 rounded-lg hover:bg-[var(--color-surface)] transition-colors"
+                    className="guide-link block px-3 py-2.5 rounded-lg"
                   >
                     <span className="block text-sm font-medium" style={{ color: 'var(--color-heading)' }}>{g.label}</span>
                     <span className="block text-xs" style={{ color: 'var(--color-text-muted)' }}>{g.desc}</span>
@@ -68,19 +102,19 @@ function PublicNavbar() {
             </div>
           </div>
 
-          <Link to="/demo" className="text-sm hover:opacity-70 transition-opacity" style={linkStyle}>
+          <Link to="/demo" className="nav-tab" style={tabStyle('/demo')}>
             Demo
           </Link>
-          <Link to="/about" className="text-sm hover:opacity-70 transition-opacity" style={linkStyle}>
+          <Link to="/about" className="nav-tab" style={tabStyle('/about')}>
             About
           </Link>
-          <Link to="/contact" className="text-sm hover:opacity-70 transition-opacity" style={linkStyle}>
+          <Link to="/contact" className="nav-tab" style={tabStyle('/contact')}>
             Contact
           </Link>
           {user ? (
-            <Link to="/dashboard" className="btn-primary text-sm">My Planner</Link>
+            <Link to="/dashboard" className="btn-primary text-sm ml-3">My Planner</Link>
           ) : (
-            <Link to="/login" className="btn-primary text-sm">Sign In</Link>
+            <Link to="/login" className="btn-primary text-sm ml-3">Sign In</Link>
           )}
         </div>
 
@@ -96,7 +130,7 @@ function PublicNavbar() {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             className="p-2 rounded-lg"
-            style={{ color: 'var(--color-heading)' }}
+            style={{ color: isSolid ? 'var(--color-heading)' : '#ffffff' }}
           >
             <Icon name={mobileOpen ? 'close' : 'menu'} size={24} />
           </button>
@@ -140,7 +174,7 @@ function PublicNavbar() {
 
 function PublicFooter() {
   return (
-    <footer style={{ borderTop: '1px solid var(--color-border)', background: 'var(--color-surface)' }}>
+    <footer className="relative" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-accent) 35%, transparent)', background: 'color-mix(in srgb, var(--color-surface) 88%, transparent)', backdropFilter: 'blur(6px)' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
@@ -148,15 +182,15 @@ function PublicFooter() {
             <span className="font-vibes text-2xl" style={{ color: 'var(--color-accent)' }}>HitchedSA</span>
           </div>
           <div className="flex flex-wrap justify-center gap-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-            <Link to="/demo" className="hover:underline">Demo</Link>
-            <Link to="/wedding-venues" className="hover:underline">Venues by Province</Link>
-            <Link to="/articles" className="hover:underline">Guides & Articles</Link>
-            <Link to="/wedding-guide" className="hover:underline">Wedding Guide</Link>
-            <Link to="/wedding-venues-guide" className="hover:underline">Venues Guide</Link>
-            <Link to="/about" className="hover:underline">About</Link>
-            <Link to="/contact" className="hover:underline">Contact</Link>
-            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-            <Link to="/terms" className="hover:underline">Terms of Service</Link>
+            <Link to="/demo" className="footer-link">Demo</Link>
+            <Link to="/wedding-venues" className="footer-link">Venues by Province</Link>
+            <Link to="/articles" className="footer-link">Guides & Articles</Link>
+            <Link to="/wedding-guide" className="footer-link">Wedding Guide</Link>
+            <Link to="/wedding-venues-guide" className="footer-link">Venues Guide</Link>
+            <Link to="/about" className="footer-link">About</Link>
+            <Link to="/contact" className="footer-link">Contact</Link>
+            <Link to="/privacy" className="footer-link">Privacy Policy</Link>
+            <Link to="/terms" className="footer-link">Terms of Service</Link>
           </div>
           <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
             © {new Date().getFullYear()} HitchedSA. All rights reserved.
@@ -169,7 +203,7 @@ function PublicFooter() {
 
 export default function PublicLayout({ children }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--color-bg)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <PublicNavbar />
       <main className="flex-1">{children}</main>
       <PublicFooter />

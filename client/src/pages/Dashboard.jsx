@@ -342,31 +342,25 @@ export default function Dashboard() {
       <PageBackdrop src="/images/venue-types/garden.jpg" />
       {/* ── Hero Banner ──────────────────────────────────────────── */}
       <PageHero image={HERO_IMAGE} minHeight={440}>
-          <p className="font-vibes text-5xl md:text-6xl mb-2 text-white drop-shadow-lg" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}>
+          <p className="hero-ink font-vibes text-5xl md:text-6xl mb-2">
             {partnerTitle}
           </p>
 
           {weddingDate ? (
             <>
-              <p className="text-white/80 text-sm mb-8 font-medium tracking-wide uppercase">
+              <p className="hero-soft text-sm mb-8 font-medium tracking-wide uppercase">
                 {formattedDate}
               </p>
               <CountdownClock targetDate={weddingDate} />
             </>
           ) : (
             <div className="mt-4">
-              <p className="text-white/85 text-lg font-display italic mb-6 inline-flex items-center justify-center gap-1.5">
+              <p className="hero-soft text-lg font-display italic mb-6 inline-flex items-center justify-center gap-1.5">
                 Still planning the perfect day <Icon name="sparkles" size={18} />
               </p>
               <button
                 onClick={() => navigate('/venues')}
-                className="px-8 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-105 active:scale-95"
-                style={{
-                  background: 'rgba(255,255,255,0.25)',
-                  border: '2px solid rgba(255,255,255,0.7)',
-                  color: '#fff',
-                  backdropFilter: 'blur(8px)',
-                }}
+                className="btn-primary"
               >
                 Find Your Venue
               </button>

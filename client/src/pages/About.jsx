@@ -1,3 +1,5 @@
+import PageHero from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import { Link } from 'react-router-dom'
 import { useMeta } from '../hooks/useMeta'
 import Icon from '../components/Icon'
@@ -10,8 +12,12 @@ export default function About() {
     url: '/about',
   })
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 animate-fade-in">
-      <PageHeading title="About" script="HitchedSA" subtitle="South Africa's free wedding planning platform" className="mb-10" />
+    <>
+    <PageBackdrop src="/images/venue-types/wine-farm.jpg" />
+    <PageHero image="/images/venue-types/wine-farm.jpg">
+      <PageHeading onPhoto title="About" script="HitchedSA" subtitle="South Africa's free wedding planning platform" className="mb-0" />
+    </PageHero>
+    <div className="max-w-3xl mx-auto px-4 pb-16 animate-fade-in">
 
       <div className="space-y-8" style={{ color: 'var(--color-text)' }}>
         <section className="card">
@@ -101,5 +107,6 @@ export default function About() {
         </section>
       </div>
     </div>
+    </>
   )
 }

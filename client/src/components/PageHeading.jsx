@@ -54,11 +54,12 @@ export function GoldRule({ color = 'var(--color-accent)', className = '' }) {
   )
 }
 
-export default function PageHeading({ title, script, subtitle, actions, light = false, size = 'lg', className = '' }) {
+// onPhoto  theme colours with a soft light halo, for use over a photo hero
+export default function PageHeading({ title, script, subtitle, actions, light = false, onPhoto = false, size = 'lg', className = '' }) {
   const Tag = size === 'lg' ? 'h1' : 'h2'
   const ink = light ? '#fff' : 'var(--color-heading)'
-  const gold = light ? 'rgba(255,255,255,0.9)' : 'var(--color-accent)'
-  const shadow = light ? { textShadow: '0 2px 14px rgba(0,0,0,0.35)' } : undefined
+  const gold = light ? 'rgba(255,255,255,0.9)' : onPhoto ? 'var(--hero-gold)' : 'var(--color-accent)'
+  const shadow = light ? { textShadow: '0 2px 14px rgba(0,0,0,0.35)' } : onPhoto ? { textShadow: 'var(--hero-halo)' } : undefined
   const big = size === 'lg'
 
   return (
@@ -71,6 +72,7 @@ export default function PageHeading({ title, script, subtitle, actions, light = 
         >
           {title}
         </span>
+        {script && ' '}
         {script && (
           <span
             className={`block font-vibes ${big ? 'text-5xl md:text-6xl -mt-1' : 'text-4xl md:text-5xl -mt-0.5'}`}
@@ -84,7 +86,7 @@ export default function PageHeading({ title, script, subtitle, actions, light = 
       {subtitle && (
         <p
           className="font-display italic text-sm md:text-base mt-3 max-w-xl mx-auto"
-          style={{ color: light ? 'rgba(255,255,255,0.85)' : 'var(--color-text-muted)', ...shadow }}
+          style={{ color: light ? 'rgba(255,255,255,0.85)' : onPhoto ? 'var(--hero-soft)' : 'var(--color-text-muted)', ...shadow }}
         >
           {subtitle}
         </p>

@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import AdBanner from '../components/AdBanner'
 import ShareButtons from '../components/ShareButtons'
 import { useMeta } from '../hooks/useMeta'
+import PageHero, { HeroText } from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import Icon from '../components/Icon'
 
 const SCHEMA = {
@@ -133,25 +135,23 @@ export default function VenueGuide() {
   })
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+    <>
+    <PageBackdrop src="/images/venue-types/farm.jpg" strength={0.1} />
+    <PageHero image="/images/venue-types/farm.jpg" minHeight={420}>
+      <HeroText
+        kicker="Wedding Venues"
+        title="South African Wedding Venues: The Complete Regional Guide"
+        subtitle="Wine estates, beach venues, bush lodges, city rooftops: South Africa has extraordinary options. Here's how to find the right one for your wedding."
+        meta="Updated May 2025 · 12 min read"
+      />
+    </PageHero>
+    <div className="max-w-4xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
       />
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-primary)' }}>
-        Wedding Venues
-      </p>
-      <h1 className="font-display text-4xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        South African Wedding Venues: The Complete Regional Guide
-      </h1>
-      <p className="text-base mb-2" style={{ color: 'var(--color-text-muted)' }}>
-        Wine estates, beach venues, bush lodges, city rooftops: South Africa has extraordinary options. Here's how to find the right one for your wedding.
-      </p>
-      <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
-        Updated May 2025 · 12 min read
-      </p>
       <div className="mb-8">
         <ShareButtons
           title="South African Wedding Venues Guide | HitchedSA"
@@ -332,5 +332,6 @@ export default function VenueGuide() {
 
       </div>
     </div>
+    </>
   )
 }

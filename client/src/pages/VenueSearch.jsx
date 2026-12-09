@@ -164,13 +164,15 @@ export default function VenueSearch() {
 
       <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
 
-      <div className="flex gap-2 mb-6">
+      <div className="flex justify-center mb-8">
+      <div className="tab-group">
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>
           <Icon name="search" size={16} /> Search Venues
         </button>
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'shortlist' ? 'active' : ''}`} onClick={() => setTab('shortlist')}>
           <Icon name="heart" size={16} filled /> My Shortlist ({venueShortlist.length})
         </button>
+      </div>
       </div>
 
       {tab === 'search' && (
@@ -214,12 +216,7 @@ export default function VenueSearch() {
                       <button
                         key={p}
                         onClick={() => doSearch(p)}
-                        className="text-xs px-2.5 py-1 rounded-lg border transition-colors"
-                        style={{
-                          borderColor: location === p ? 'var(--color-primary)' : 'var(--color-border)',
-                          background: location === p ? 'var(--color-primary-light)' : 'transparent',
-                          color: location === p ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                        }}
+                        className={`chip !px-3 !py-1 ${location === p ? 'active' : ''}`}
                       >
                         {p}
                       </button>

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
-import PageHeading from './PageHeading'
+import PageHeading, { Sprig, GoldRule } from './PageHeading'
 
 // The shared photo banner at the top of every planner page. The navbar sits
 // transparent over it (see HERO_PATHS in Navbar.jsx). As the page scrolls the
-// photo drifts slower than the page and fades out, and its bottom edge melts
-// into the page background, so the top of every page looks the same.
+// photo drifts slower than the page and fades out. The photo frame is masked
+// to fade to fully transparent at the bottom (see .page-hero in index.css), so
+// it dissolves into the page's faint backdrop with no visible edge. Text sits
+// in theme colours over a light veil (.hero-overlay-soft).
 //
 //   <PageHero image="/images/..." title="Wedding" script="checklist" subtitle="..." />
 //   <PageHero image="...">{custom content}</PageHero>
@@ -56,22 +58,19 @@ export default function PageHero({
   return (
     <section
       ref={heroRef}
-      className={`relative overflow-hidden no-print ${className}`}
+      className={`page-hero relative overflow-hidden no-print ${className}`}
       style={{ minHeight }}
     >
-      <div ref={photoRef} className="absolute inset-0 will-change-transform" style={{ transform: 'scale(1.06)' }}>
-        <div
-          className="absolute inset-0 bg-cover"
-          style={{ backgroundImage: `url('${image}')`, backgroundPosition: position }}
-        />
-        <div className="absolute inset-0 hero-overlay" />
+      {/* The fade mask sits on a still frame; the photo drifts inside it */}
+      <div className="page-hero-fade absolute inset-0">
+        <div ref={photoRef} className="absolute inset-0 will-change-transform" style={{ transform: 'scale(1.06)' }}>
+          <div
+            className="absolute inset-0 bg-cover"
+            style={{ backgroundImage: `url('${image}')`, backgroundPosition: position }}
+          />
+          <div className="absolute inset-0 hero-overlay-soft" />
+        </div>
       </div>
-
-      {/* Bottom edge melts into the page background */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
-        style={{ background: 'linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-bg) 88%, transparent))' }}
-      />
 
       <div
         ref={contentRef}
@@ -79,9 +78,41 @@ export default function PageHero({
         style={{ minHeight }}
       >
         {children ?? (
-          <PageHeading light title={title} script={script} subtitle={subtitle} className="mb-0" />
+          <PageHeading onPhoto title={title} script={script} subtitle={subtitle} className="mb-0" />
         )}
       </div>
     </section>
+  )
+}
+
+// Hero text for pages that need their own full h1 wording (guides, articles,
+// SEO pages): a sprig, small gold capitals, the title in the heading serif,
+// a gold rule and an italic line, all in theme colours over the photo.
+//
+//   <PageHero image="..."><HeroText kicker="Guides" title="..." subtitle="..." meta="12 min read" /></PageHero>
+export function HeroText({ kicker, title, subtitle, meta, children }) {
+  return (
+    <header className="max-w-3xl mx-auto">
+      <Sprig color="var(--hero-gold)" width={140} className="mx-auto mb-2" />
+      {kicker && (
+        <p
+          className="text-xs font-semibold uppercase mb-3"
+          style={{ color: 'var(--hero-gold)', letterSpacing: '0.3em', paddingLeft: '0.3em', textShadow: 'var(--hero-halo)' }}
+        >
+          {kicker}
+        </p>
+      )}
+      <h1 className="hero-ink font-display text-3xl md:text-5xl leading-tight" style={{ fontWeight: 500 }}>
+        {title}
+      </h1>
+      <GoldRule color="var(--hero-gold)" className="mt-4" />
+      {subtitle && (
+        <p className="hero-soft font-display italic text-base md:text-lg mt-4 max-w-2xl mx-auto">{subtitle}</p>
+      )}
+      {meta && (
+        <p className="hero-soft text-xs uppercase mt-3" style={{ letterSpacing: '0.2em' }}>{meta}</p>
+      )}
+      {children}
+    </header>
   )
 }

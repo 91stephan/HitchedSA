@@ -1,3 +1,5 @@
+import PageHero from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import { useMeta } from '../hooks/useMeta'
 import Icon from '../components/Icon'
 
@@ -47,12 +49,17 @@ export default function Contact() {
     url: '/contact',
   })
   return (
-    <div className="max-w-2xl mx-auto px-4 py-16 animate-fade-in">
+    <>
+    <PageBackdrop src="/images/suppliers/florists.jpg" />
+    <PageHero image="/images/suppliers/florists.jpg">
+      <PageHeading onPhoto title="Contact" script="us" subtitle="We'd love to hear from you" className="mb-0" />
+    </PageHero>
+    <div className="max-w-2xl mx-auto px-4 pb-16 animate-fade-in">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
       />
-      <PageHeading title="Contact" script="us" subtitle="We'd love to hear from you" className="mb-10" />
+      
 
       <div className="space-y-6">
         <div className="card">
@@ -136,5 +143,6 @@ export default function Contact() {
         </div>
       </div>
     </div>
+    </>
   )
 }

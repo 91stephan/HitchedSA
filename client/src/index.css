@@ -44,82 +44,140 @@
 
 @layer components {
 
-  /* ─── Buttons — frosted / soft (translucent tint, dark text) ─────
-     A pale translucent tint of the theme colour, dark readable text, a
-     hairline edge, a light blur and layered depth. Built from theme vars so
-     it adapts to every theme (all themes are light-background). Subtle and
-     low-key by design - buttons no longer shout. */
+  /* ─── Buttons: glossy pills ────────────────────────────────────
+     Rounded pills with a soft gloss on the top half, a gentle see-through
+     tint and an italic serif label. On hover they light up: lift, grow a
+     touch, glow in their own colour and a band of light sweeps across.
+     Each variant only sets --btn-c (its colour), --btn-top (the lighter
+     top of the gradient), --btn-ink (label) and --btn-glow, all from the
+     theme, so every theme gets matching buttons. An icon placed before the
+     label gets a fine divider, like the icon segment on a pill button. */
+
+  .btn-primary,
+  .btn-accent,
+  .btn-outline,
+  .btn-danger {
+    @apply relative isolate overflow-hidden inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full font-display italic font-semibold text-[0.95rem] active:scale-[0.97];
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--btn-ink);
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--btn-top) 92%, transparent) 0%,
+      color-mix(in srgb, var(--btn-c) 86%, transparent) 55%,
+      color-mix(in srgb, color-mix(in srgb, var(--btn-c) 85%, #000) 90%, transparent) 100%);
+    border: 1px solid color-mix(in srgb, var(--btn-c) 75%, #000);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.65),
+      inset 0 -3px 8px rgba(0,0,0,0.10),
+      0 4px 12px -4px color-mix(in srgb, var(--btn-glow) 55%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: transform 0.25s cubic-bezier(.2,.8,.3,1.4), box-shadow 0.25s ease, filter 0.25s ease;
+  }
+  /* Gloss on the top half */
+  .btn-primary::before,
+  .btn-accent::before,
+  .btn-outline::before,
+  .btn-danger::before {
+    content: '';
+    position: absolute;
+    left: 7%; right: 7%; top: 2px; height: 50%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.06));
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* Band of light that sweeps across on hover */
+  .btn-primary::after,
+  .btn-accent::after,
+  .btn-outline::after,
+  .btn-danger::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -60%; width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: -1;
+    transition: left 0.6s ease;
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-accent:hover:not(:disabled),
+  .btn-outline:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.04);
+    filter: brightness(1.08) saturate(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.8),
+      inset 0 -3px 8px rgba(0,0,0,0.08),
+      0 0 0 4px color-mix(in srgb, var(--btn-glow) 18%, transparent),
+      0 10px 26px -6px color-mix(in srgb, var(--btn-glow) 65%, transparent);
+  }
+  .btn-primary:hover:not(:disabled)::after,
+  .btn-accent:hover:not(:disabled)::after,
+  .btn-outline:hover:not(:disabled)::after,
+  .btn-danger:hover:not(:disabled)::after { left: 120%; }
+  .btn-primary:disabled, .btn-accent:disabled, .btn-outline:disabled, .btn-danger:disabled {
+    opacity: 0.5; cursor: not-allowed;
+  }
+  /* Icon segment divider */
+  .btn-primary > svg:first-child,
+  .btn-accent > svg:first-child,
+  .btn-outline > svg:first-child,
+  .btn-danger > svg:first-child {
+    box-sizing: content-box;
+    padding-right: 0.6rem;
+    border-right: 1px solid var(--btn-sep);
+  }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center px-7 py-3 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-[0.97];
-    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
-    color: var(--color-text);
-    letter-spacing: 0.01em;
-    border: 1px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 16px -8px color-mix(in srgb, var(--color-primary) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.45);
+    --btn-c: var(--color-primary);
+    --btn-top: color-mix(in srgb, var(--color-primary) 55%, #fff);
+    --btn-ink: #fff;
+    --btn-glow: var(--color-primary);
+    --btn-sep: rgba(255,255,255,0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.28);
   }
-  .btn-primary:hover {
-    background: color-mix(in srgb, var(--color-primary) 32%, transparent);
-    border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 12px 24px -8px color-mix(in srgb, var(--color-primary) 60%, transparent), inset 0 1px 0 rgba(255,255,255,0.55);
-  }
-
   .btn-accent {
-    @apply inline-flex items-center justify-center px-7 py-3 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-[0.97];
-    background: color-mix(in srgb, var(--color-accent) 24%, transparent);
-    color: var(--color-text);
-    border: 1px solid color-mix(in srgb, var(--color-accent) 44%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 16px -8px color-mix(in srgb, var(--color-accent) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.45);
+    --btn-c: var(--color-accent);
+    --btn-top: color-mix(in srgb, var(--color-accent) 50%, #fff);
+    --btn-ink: #fff;
+    --btn-glow: var(--color-accent);
+    --btn-sep: rgba(255,255,255,0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.28);
   }
-  .btn-accent:hover {
-    background: color-mix(in srgb, var(--color-accent) 34%, transparent);
-    border-color: color-mix(in srgb, var(--color-accent) 58%, transparent);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 12px 24px -8px color-mix(in srgb, var(--color-accent) 60%, transparent), inset 0 1px 0 rgba(255,255,255,0.55);
-  }
-
   .btn-outline {
-    @apply inline-flex items-center justify-center px-7 py-3 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-[0.97];
-    border: 1px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
-    color: var(--color-text);
-    background-color: transparent;
+    --btn-c: color-mix(in srgb, var(--color-primary) 10%, #f4f1f2);
+    --btn-top: #ffffff;
+    --btn-ink: var(--color-heading);
+    --btn-glow: var(--color-primary);
+    --btn-sep: color-mix(in srgb, var(--color-heading) 25%, transparent);
+    border-color: color-mix(in srgb, var(--color-primary) 30%, #d8d2d4);
   }
-  .btn-outline:hover {
-    background: color-mix(in srgb, var(--color-primary) 16%, transparent);
-    border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
-    transform: translateY(-1px);
+  .btn-danger {
+    --btn-c: var(--color-danger);
+    --btn-top: color-mix(in srgb, var(--color-danger) 50%, #fff);
+    --btn-ink: #fff;
+    --btn-glow: var(--color-danger);
+    --btn-sep: rgba(255,255,255,0.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.28);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full font-medium text-sm transition-all duration-200 active:scale-[0.97];
     color: var(--color-text-muted);
     background-color: transparent;
   }
   .btn-ghost:hover {
-    background-color: var(--color-surface);
-    color: var(--color-text);
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-heading);
   }
 
-  .btn-danger {
-    @apply inline-flex items-center justify-center px-7 py-3 rounded-xl font-semibold text-sm transition-all duration-200 active:scale-[0.97];
-    /* Frosted danger: pale red tint with a deep-red readable label. */
-    background: color-mix(in srgb, var(--color-danger) 20%, transparent);
-    color: color-mix(in srgb, var(--color-danger) 75%, #000);
-    border: 1px solid color-mix(in srgb, var(--color-danger) 42%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 6px 16px -8px color-mix(in srgb, var(--color-danger) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.45);
-  }
-  .btn-danger:hover {
-    background: color-mix(in srgb, var(--color-danger) 30%, transparent);
-    border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 12px 24px -8px color-mix(in srgb, var(--color-danger) 60%, transparent), inset 0 1px 0 rgba(255,255,255,0.55);
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary, .btn-accent, .btn-outline, .btn-danger { transition: none; }
+    .btn-primary:hover:not(:disabled), .btn-accent:hover:not(:disabled),
+    .btn-outline:hover:not(:disabled), .btn-danger:hover:not(:disabled) { transform: none; }
+    .btn-primary::after, .btn-accent::after, .btn-outline::after, .btn-danger::after { display: none; }
   }
 
   /* ─── Cards ───────────────────────────────────────────────────── */
@@ -161,8 +219,8 @@
     color: var(--color-text);
   }
   .input-field:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
   }
   .input-field::placeholder { color: var(--color-text-muted); }
 
@@ -235,25 +293,198 @@
      The transparent 2px border keeps inactive items the same height so the
      row never shifts when an item becomes active. */
   .nav-tab {
-    @apply px-3 py-1.5 text-sm font-medium transition-all duration-150 whitespace-nowrap;
+    @apply px-3 py-1.5 text-sm font-medium whitespace-nowrap;
     border-bottom: 2px solid transparent;
   }
   .nav-tab:hover { border-bottom-color: color-mix(in srgb, currentColor 35%, transparent); }
 
-  /* ─── Tabs ────────────────────────────────────────────────────── */
+  /* ─── Tabs: underlined, like a printed index ───────────────────
+     Wrap tabs in .tab-group for the shared hairline. The active tab is
+     marked with a gold underline and the heading colour, no filled pill. */
 
-  .tab-btn { @apply px-5 py-2 text-sm font-medium rounded-xl transition-all duration-150 border; border-color: transparent; }
+  .tab-group {
+    @apply inline-flex flex-wrap items-end gap-1 sm:gap-4;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+  .tab-btn {
+    @apply inline-flex items-center gap-1.5 px-3 pt-2 pb-2.5 text-xs font-semibold uppercase;
+    letter-spacing: 0.14em;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
   .tab-btn.active {
-    /* Frosted active tab: translucent tint + dark text, matching the buttons. */
-    background: color-mix(in srgb, var(--color-primary) 20%, transparent);
-    color: var(--color-text);
-    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    color: var(--color-heading);
+    border-bottom-color: var(--color-accent);
   }
   .tab-btn:not(.active) { color: var(--color-text-muted); }
   .tab-btn:not(.active):hover {
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    border-color: var(--color-border);
+    color: var(--color-heading);
+    border-bottom-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+
+  /* ─── Chips (filters, categories) ─────────────────────────────── */
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 text-xs px-4 py-1.5 rounded-full font-medium whitespace-nowrap;
+    background: color-mix(in srgb, var(--color-card-bg) 80%, transparent);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+  .chip:hover { color: var(--color-heading); border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); }
+  .chip.active {
+    background: color-mix(in srgb, var(--color-accent) 14%, var(--color-card-bg));
+    color: var(--color-heading);
+    border-color: var(--color-accent);
+  }
+
+  /* ─── Hover pop for chips, tabs and the top menu ──────────────────
+     Same feel as the glossy buttons: on hover the item lifts, grows a
+     touch, glows softly and a band of light sweeps across. At rest they
+     look exactly as before. The menu glows in its own text colour, so it
+     works both white-on-photo and dark-on-solid. */
+
+  .chip, .tab-btn, .nav-tab {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: transform 0.25s cubic-bezier(.2,.8,.3,1.4), box-shadow 0.25s ease,
+                background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+  }
+  .tab-btn, .nav-tab { border-radius: 0.5rem 0.5rem 0 0; }
+  .chip::after, .tab-btn::after, .nav-tab::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -70%; width: 50%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: -1;
+    transition: left 0.6s ease;
+  }
+  .chip:hover::after, .tab-btn:hover::after, .nav-tab:hover::after { left: 130%; }
+
+  .chip:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent),
+      0 8px 18px -6px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+  .tab-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    text-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+  .nav-tab:hover {
+    opacity: 1 !important; /* inactive links are dimmed inline; brighten fully */
+    transform: translateY(-1px) scale(1.06);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    text-shadow: 0 0 12px color-mix(in srgb, currentColor 55%, transparent);
+  }
+
+  /* Tabs that sit edge to edge in a frame (e.g. the notebook pages): the
+     cell lights up in place and only the label pops, so nothing is clipped. */
+  .pop-tab {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, text-shadow 0.2s ease;
+  }
+  .pop-tab > span {
+    display: inline-block;
+    transition: transform 0.25s cubic-bezier(.2,.8,.3,1.4);
+  }
+  .pop-tab::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -70%; width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: -1;
+    transition: left 0.6s ease;
+  }
+  .pop-tab:hover::after { left: 130%; }
+  .pop-tab:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-card-bg)) !important;
+    color: var(--color-heading) !important;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: inset 0 -12px 18px -12px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+  .pop-tab:hover > span { transform: translateY(-2px) scale(1.08); }
+
+  /* Rows in the public Guides dropdown: the row lights up in place and the
+     label nudges along, with the same light sweep. */
+  .guide-link {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background-color 0.2s ease, box-shadow 0.25s ease;
+  }
+  .guide-link > span { transition: transform 0.25s cubic-bezier(.2,.8,.3,1.4); }
+  .guide-link::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -70%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: -1;
+    transition: left 0.6s ease;
+  }
+  .guide-link:hover::after { left: 130%; }
+  .guide-link:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-card-bg));
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .guide-link:hover > span { transform: translateX(4px); }
+
+  /* Footer links: small text that brightens and lifts with a soft glow. */
+  .footer-link {
+    display: inline-block;
+    transition: transform 0.25s cubic-bezier(.2,.8,.3,1.4), color 0.2s ease, text-shadow 0.2s ease;
+  }
+  .footer-link:hover {
+    color: var(--color-heading);
+    transform: translateY(-1px) scale(1.06);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-link:hover > span, .footer-link:hover { transform: none; }
+    .guide-link::after { display: none; }
+    .pop-tab:hover > span { transform: none; }
+    .pop-tab::after { display: none; }
+    .chip:hover, .tab-btn:hover, .nav-tab:hover { transform: none; }
+    .chip::after, .tab-btn::after, .nav-tab::after { display: none; }
+  }
+
+  /* ─── Panel: a soft framed strip for tools and helper rows ────── */
+
+  .panel {
+    @apply rounded-2xl px-5 py-4;
+    background: color-mix(in srgb, var(--color-card-bg) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .panel-label {
+    @apply text-xs font-semibold uppercase;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+  }
+
+  /* Round icon button, e.g. the search button inside an input */
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-full transition-all duration-200;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 55%, #fff), var(--color-primary) 55%, color-mix(in srgb, var(--color-primary) 85%, #000));
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 10px -3px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+  .icon-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--color-primary) 65%, transparent);
   }
 
   /* ─── Stat Card ───────────────────────────────────────────────── */
@@ -261,6 +492,44 @@
   .stat-card { @apply card flex flex-col gap-1 p-5; }
 
   /* ─── Hero Overlay ────────────────────────────────────────────── */
+
+  /* ─── Page hero (PageHero.jsx) ──────────────────────────────────
+     The hero is masked to fade to nothing at the bottom, so it dissolves
+     into the page with no edge, whatever sits behind it. The veil is light:
+     a short dark band at the very top keeps the white navbar text readable,
+     and a pale glow in the theme background colour sits behind the heading
+     so theme-coloured text reads well over any photo. */
+  .page-hero {
+    --hero-gold: color-mix(in srgb, var(--color-accent) 78%, #3a2a10);
+    --hero-soft: color-mix(in srgb, var(--color-heading) 75%, var(--color-text));
+    --hero-halo: 0 0 2px color-mix(in srgb, var(--color-bg) 70%, transparent),
+                 0 0 14px color-mix(in srgb, var(--color-bg) 90%, transparent),
+                 0 0 32px color-mix(in srgb, var(--color-bg) 70%, transparent);
+  }
+  .page-hero-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  }
+  .hero-overlay-soft {
+    background:
+      linear-gradient(to bottom, rgba(30,20,25,0.38) 0px, rgba(30,20,25,0) 120px),
+      radial-gradient(ellipse 50% 48% at 50% 54%,
+        color-mix(in srgb, var(--color-bg) 72%, transparent) 0%,
+        color-mix(in srgb, var(--color-bg) 35%, transparent) 65%,
+        transparent 100%),
+      color-mix(in srgb, var(--color-bg) 16%, transparent);
+  }
+  /* Text and boxes on the hero, in theme colours */
+  .hero-ink    { color: var(--color-heading); text-shadow: var(--hero-halo); }
+  .hero-soft   { color: var(--hero-soft);     text-shadow: var(--hero-halo); }
+  .hero-glass {
+    background: color-mix(in srgb, var(--color-card-bg) 62%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    color: var(--color-heading);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 24px -10px color-mix(in srgb, var(--color-heading) 45%, transparent);
+  }
 
   .hero-overlay {
     background: linear-gradient(

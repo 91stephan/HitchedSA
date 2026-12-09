@@ -99,7 +99,7 @@ export default function Notebook() {
             <button
               key={i}
               onClick={() => setActivePage(i)}
-              className="flex-1 py-2.5 text-sm font-medium transition-all border-r last:border-r-0"
+              className="pop-tab flex-1 py-2.5 text-sm font-medium border-r last:border-r-0"
               style={{
                 borderColor: 'var(--color-border)',
                 background: activePage === i ? 'var(--color-card-bg)' : 'transparent',
@@ -107,7 +107,7 @@ export default function Notebook() {
                 borderBottom: activePage === i ? `2px solid var(--color-accent)` : '2px solid transparent',
               }}
             >
-              {name}
+              <span>{name}</span>
             </button>
           ))}
         </div>

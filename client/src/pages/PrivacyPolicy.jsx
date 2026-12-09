@@ -1,9 +1,15 @@
+import PageHero from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import PageHeading from '../components/PageHeading'
 
 export default function PrivacyPolicy() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-16 animate-fade-in">
-      <PageHeading title="Privacy" script="policy" subtitle="Last updated: July 2026" />
+    <>
+    <PageBackdrop src="/images/venue-types/heritage.jpg" />
+    <PageHero image="/images/venue-types/heritage.jpg">
+      <PageHeading onPhoto title="Privacy" script="policy" subtitle="Last updated: July 2026" className="mb-0" />
+    </PageHero>
+    <div className="max-w-3xl mx-auto px-4 pb-16 animate-fade-in">
       <p className="text-sm mb-3" style={{ color: 'var(--color-text-muted)' }}>
         This Privacy Policy describes how HitchedSA ("we", "us", or "our") collects, uses, and protects your personal information in accordance with the Protection of Personal Information Act 4 of 2013 (POPIA) and applicable South African law.
       </p>
@@ -106,5 +112,6 @@ export default function PrivacyPolicy() {
         </section>
       </div>
     </div>
+    </>
   )
 }

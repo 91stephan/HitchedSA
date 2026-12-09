@@ -3,6 +3,8 @@ import AdBanner from '../components/AdBanner'
 import Icon from '../components/Icon'
 import { useMeta } from '../hooks/useMeta'
 import { PROVINCE_LIST } from '../content/provinces'
+import PageHero, { HeroText } from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import { ARTICLE_LIST } from '../content/articles'
 
 const GUIDES = [
@@ -72,23 +74,22 @@ export default function Articles() {
   })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12 animate-fade-in">
+    <>
+    <PageBackdrop src="/images/articles/wedding-flowers-south-africa.jpg" />
+    <PageHero image="/images/articles/wedding-flowers-south-africa.jpg" minHeight={420}>
+      <HeroText
+        kicker="Guides & Articles"
+        title="Wedding Guides for South African Couples"
+        subtitle="Practical, local, and free: budgets in rand, load shedding contingencies, seasonal advice for every province, and the honest prices venues actually charge."
+      />
+    </PageHero>
+    <div className="max-w-5xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
       />
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-primary)' }}>
-        Guides & Articles
-      </p>
-      <h1 className="font-display text-4xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        Wedding Guides for South African Couples
-      </h1>
-      <p className="text-base mb-10 max-w-2xl" style={{ color: 'var(--color-text-muted)' }}>
-        Practical, local, and free: budgets in rand, load shedding contingencies, seasonal
-        advice for every province, and the honest prices venues actually charge.
-      </p>
 
       <h2 className="font-display text-xl font-bold mb-4" style={{ color: 'var(--color-heading)' }}>
         Planning Guides
@@ -157,5 +158,6 @@ export default function Articles() {
         </Link>
       </div>
     </div>
+    </>
   )
 }

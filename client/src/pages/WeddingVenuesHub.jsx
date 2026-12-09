@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import AdBanner from '../components/AdBanner'
 import { useMeta } from '../hooks/useMeta'
 import { PROVINCE_LIST } from '../content/provinces'
+import PageHero, { HeroText } from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 import Icon from '../components/Icon'
 
 const SCHEMA = {
@@ -23,24 +25,22 @@ export default function WeddingVenuesHub() {
   })
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 animate-fade-in">
+    <>
+    <PageBackdrop src="/images/provinces/western-cape.jpg" />
+    <PageHero image="/images/provinces/western-cape.jpg" minHeight={420}>
+      <HeroText
+        kicker="Wedding Venues"
+        title="South African Wedding Venues by Province"
+        subtitle="Every province has its own wedding character: Winelands estates in the Cape, garden chapels around Johannesburg, warm-ocean beaches in KZN. Pick your province for an in-depth guide to areas, prices, seasons and booking."
+      />
+    </PageHero>
+    <div className="max-w-4xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
       />
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-primary)' }}>
-        Wedding Venues
-      </p>
-      <h1 className="font-display text-4xl font-bold mb-3" style={{ color: 'var(--color-heading)' }}>
-        South African Wedding Venues by Province
-      </h1>
-      <p className="text-base mb-10 max-w-2xl" style={{ color: 'var(--color-text-muted)' }}>
-        Every province has its own wedding character: Winelands estates in the Cape, garden
-        chapels around Johannesburg, warm-ocean beaches in KZN. Pick your province for an
-        in-depth guide to areas, prices, seasons and booking.
-      </p>
 
       {/* Province guides */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
@@ -164,5 +164,6 @@ export default function WeddingVenuesHub() {
         <AdBanner slot="venues-hub-bottom" size="leaderboard" />
       </div>
     </div>
+    </>
   )
 }

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import AdBanner from '../components/AdBanner'
 import ShareButtons from '../components/ShareButtons'
 import { useMeta } from '../hooks/useMeta'
+import PageHero, { HeroText } from '../components/PageHero'
 import Icon from '../components/Icon'
 
 const SCHEMA = {
@@ -61,26 +62,16 @@ export default function WeddingGuide() {
       <style>{'section[id]{scroll-margin-top:88px}'}</style>
 
       {/* Hero */}
-      <div className="relative overflow-hidden" style={{ minHeight: 380 }}>
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${HERO_IMAGE}')` }} />
-        <div className="absolute inset-0 hero-overlay" />
-        <div className="relative z-10 max-w-4xl mx-auto px-4 py-24 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-4" style={{ color: 'rgba(255,255,255,0.85)' }}>
-            The Complete Guide
-          </p>
-          <h1 className="font-display text-3xl md:text-5xl font-bold text-white mb-4 leading-tight" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.45)' }}>
-            The Complete South African Wedding Planning Guide
-          </h1>
-          <p className="text-white/85 text-base md:text-lg max-w-2xl mx-auto mb-5 font-display italic" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.4)' }}>
-            Everything you need to plan a beautiful, stress-free wedding in South Africa, from setting your budget to walking down the aisle.
-          </p>
-          <p className="text-xs uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.7)' }}>
-            Updated July 2026 · 15 min read
-          </p>
-        </div>
-      </div>
+      <PageHero image={HERO_IMAGE} minHeight={440}>
+        <HeroText
+          kicker="The Complete Guide"
+          title="The Complete South African Wedding Planning Guide"
+          subtitle="Everything you need to plan a beautiful, stress-free wedding in South Africa, from setting your budget to walking down the aisle."
+          meta="Updated July 2026 · 15 min read"
+        />
+      </PageHero>
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
+      <div className="max-w-4xl mx-auto px-4 pb-12">
         <div className="mb-10">
           <ShareButtons
             title="Complete South African Wedding Planning Guide | HitchedSA"
