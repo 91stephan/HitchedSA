@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
-import BudgetIllustration from '../components/illustrations/BudgetIllustration'
+import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
 
@@ -32,14 +32,8 @@ export default function Budget() {
   return (
     <>
     <PageBackdrop src="/images/articles/wedding-cost-south-africa.jpg" />
-    <div className="max-w-5xl mx-auto px-4 py-8 animate-fade-in">
-      <div className="flex items-center gap-6 mb-6">
-        <BudgetIllustration size={100} />
-        <div>
-          <h1 className="section-title mb-1">Budget Tracker</h1>
-          <p className="section-subtitle mb-0">Plan and track every rand of your wedding spend</p>
-        </div>
-      </div>
+    <PageHero image="/images/articles/wedding-cost-south-africa.jpg" title="Budget" script="tracker" subtitle="Plan and track every rand of your wedding spend" />
+    <div className="max-w-5xl mx-auto px-4 pb-8 animate-fade-in">
 
       {/* Total Budget */}
       <div className="card mb-6">

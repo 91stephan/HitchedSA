@@ -38,6 +38,8 @@ const FAQ_SCHEMA = {
   })),
 }
 
+import PageHeading from '../components/PageHeading'
+
 export default function Contact() {
   useMeta({
     title: 'Contact HitchedSA',
@@ -50,8 +52,7 @@ export default function Contact() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
       />
-      <h1 className="section-title">Contact Us</h1>
-      <p className="section-subtitle mb-10">We'd love to hear from you</p>
+      <PageHeading title="Contact" script="us" subtitle="We'd love to hear from you" className="mb-10" />
 
       <div className="space-y-6">
         <div className="card">

@@ -9,24 +9,29 @@
 //   shortlist  which saved shortlist to offer as a quick pick ('venue' or
 //              'supplier').
 //   timeLabel  optional extra time field, e.g. the ceremony time for the venue.
+//   image      the card photo. It shows in black and white until the piece is
+//              chosen, then colours in.
+
+const RINGS_IMAGE = 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=70'
+const CUSTOM_IMAGE = '/images/articles/wedding-flowers-south-africa.jpg'
 
 export const PIECES = [
-  { key: 'venue',        label: 'Venue',               icon: 'building',  taskWords: ['venue', 'venues'],               budgetId: 'venue',       shortlist: 'venue',    timeLabel: 'Ceremony time' },
-  { key: 'officiant',    label: 'Marriage Officer',    icon: 'book',      taskWords: ['officiant', 'marriage officer'], budgetId: 'other' },
-  { key: 'photographer', label: 'Photographer',        icon: 'camera',    taskWords: ['photographer', 'photographers'], budgetId: 'photography', shortlist: 'supplier' },
-  { key: 'videographer', label: 'Videographer',        icon: 'camera',    taskWords: ['videographer'],                  budgetId: 'photography', shortlist: 'supplier' },
-  { key: 'catering',     label: 'Catering',            icon: 'utensils',  taskWords: ['caterer', 'menu'],               budgetId: 'catering',    shortlist: 'supplier' },
-  { key: 'dj',           label: 'DJ or Band',          icon: 'music',     taskWords: ['dj', 'band'],                    budgetId: 'dj',          shortlist: 'supplier' },
-  { key: 'florist',      label: 'Florist',             icon: 'flower',    taskWords: ['florist'],                       budgetId: 'flowers',     shortlist: 'supplier' },
-  { key: 'decor',        label: 'Décor & Styling',     icon: 'sparkles',  taskWords: ['theme', 'decor', 'décor'],       budgetId: 'decor',       shortlist: 'supplier' },
-  { key: 'cake',         label: 'Cake',                icon: 'cake',      taskWords: ['cake', 'dessert'],               budgetId: 'cake',        shortlist: 'supplier' },
-  { key: 'dress',        label: 'Dress',               icon: 'dress',     taskWords: ['dress', 'dresses'],              budgetId: 'dress',       shortlist: 'supplier' },
-  { key: 'attire',       label: 'Suits & Attire',      icon: 'user',      taskWords: ['suit', 'suits'],                 budgetId: 'dress' },
-  { key: 'beauty',       label: 'Hair & Makeup',       icon: 'star',      taskWords: ['makeup', 'hair'],                budgetId: 'other',       shortlist: 'supplier' },
-  { key: 'transport',    label: 'Transport',           icon: 'car',       taskWords: ['transport'],                     budgetId: 'transport',   shortlist: 'supplier' },
-  { key: 'rings',        label: 'Rings',               icon: 'gem',       taskWords: ['rings'],                         budgetId: 'other' },
-  { key: 'stationery',   label: 'Invitations',         icon: 'mail',      taskWords: ['invitations', 'save-the-dates'], budgetId: 'other' },
-  { key: 'honeymoon',    label: 'Honeymoon',           icon: 'globe',     taskWords: ['honeymoon'],                     budgetId: 'other' },
+  { key: 'venue',        label: 'Venue',               icon: 'building',  taskWords: ['venue', 'venues'],               budgetId: 'venue',       shortlist: 'venue',    timeLabel: 'Ceremony time', image: '/images/venue-types/wine-farm.jpg' },
+  { key: 'officiant',    label: 'Marriage Officer',    icon: 'book',      taskWords: ['officiant', 'marriage officer'], budgetId: 'other',       image: '/images/articles/legal-requirements-marriage-south-africa.jpg' },
+  { key: 'photographer', label: 'Photographer',        icon: 'camera',    taskWords: ['photographer', 'photographers'], budgetId: 'photography', shortlist: 'supplier', image: '/images/articles/wedding-photographer-south-africa.jpg' },
+  { key: 'videographer', label: 'Videographer',        icon: 'camera',    taskWords: ['videographer'],                  budgetId: 'photography', shortlist: 'supplier', image: '/images/suppliers/photographers.jpg' },
+  { key: 'catering',     label: 'Catering',            icon: 'utensils',  taskWords: ['caterer', 'menu'],               budgetId: 'catering',    shortlist: 'supplier', image: '/images/suppliers/caterers.jpg' },
+  { key: 'dj',           label: 'DJ or Band',          icon: 'music',     taskWords: ['dj', 'band'],                    budgetId: 'dj',          shortlist: 'supplier', image: '/images/suppliers/djs.jpg' },
+  { key: 'florist',      label: 'Florist',             icon: 'flower',    taskWords: ['florist'],                       budgetId: 'flowers',     shortlist: 'supplier', image: '/images/suppliers/florists.jpg' },
+  { key: 'decor',        label: 'Décor & Styling',     icon: 'sparkles',  taskWords: ['theme', 'decor', 'décor'],       budgetId: 'decor',       shortlist: 'supplier', image: '/images/suppliers/decor.jpg' },
+  { key: 'cake',         label: 'Cake',                icon: 'cake',      taskWords: ['cake', 'dessert'],               budgetId: 'cake',        shortlist: 'supplier', image: '/images/suppliers/cakes.jpg' },
+  { key: 'dress',        label: 'Dress',               icon: 'dress',     taskWords: ['dress', 'dresses'],              budgetId: 'dress',       shortlist: 'supplier', image: '/images/articles/wedding-dresses-south-africa.jpg' },
+  { key: 'attire',       label: 'Suits & Attire',      icon: 'user',      taskWords: ['suit', 'suits'],                 budgetId: 'dress',       image: '/images/articles/lobola-traditional-weddings-guide.jpg' },
+  { key: 'beauty',       label: 'Hair & Makeup',       icon: 'star',      taskWords: ['makeup', 'hair'],                budgetId: 'other',       shortlist: 'supplier', image: '/images/suppliers/makeup.jpg' },
+  { key: 'transport',    label: 'Transport',           icon: 'car',       taskWords: ['transport'],                     budgetId: 'transport',   shortlist: 'supplier', image: '/images/suppliers/cars.jpg' },
+  { key: 'rings',        label: 'Rings',               icon: 'gem',       taskWords: ['rings'],                         budgetId: 'other',       image: RINGS_IMAGE },
+  { key: 'stationery',   label: 'Invitations',         icon: 'mail',      taskWords: ['invitations', 'save-the-dates'], budgetId: 'other',       image: '/images/articles/small-wedding-ideas-south-africa.jpg' },
+  { key: 'honeymoon',    label: 'Honeymoon',           icon: 'globe',     taskWords: ['honeymoon'],                     budgetId: 'other',       image: '/images/venue-types/beach.jpg' },
 ]
 
 export const STATUSES = {
@@ -49,7 +54,7 @@ export function normaliseBuilder(raw) {
 // Every piece the couple sees: the standard ones plus any they added.
 export function allPieces(builder) {
   const custom = (builder?.custom || []).map((c) => ({
-    key: c.key, label: c.label, icon: 'sparkles', taskWords: [], custom: true,
+    key: c.key, label: c.label, icon: 'sparkles', taskWords: [], custom: true, image: CUSTOM_IMAGE,
   }))
   return [...PIECES, ...custom]
 }

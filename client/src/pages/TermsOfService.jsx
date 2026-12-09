@@ -1,8 +1,9 @@
+import PageHeading from '../components/PageHeading'
+
 export default function TermsOfService() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-16 animate-fade-in">
-      <h1 className="section-title">Terms of Service</h1>
-      <p className="section-subtitle mb-2">Last updated: July 2026</p>
+      <PageHeading title="Terms of" script="service" subtitle="Last updated: July 2026" />
       <p className="text-sm mb-10" style={{ color: 'var(--color-text-muted)' }}>
         HitchedSA is an independently operated South African wedding planning service ("the platform", "we", "us"). By using HitchedSA, you agree to these Terms of Service. Please read them carefully before creating an account.
       </p>

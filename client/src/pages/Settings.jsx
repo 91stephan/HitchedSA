@@ -7,7 +7,8 @@ import { useAuth } from '../context/AuthContext'
 import ThemePreviewCard from '../components/ThemePreviewCard'
 import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
-import WeddingRingsIllustration from '../components/illustrations/WeddingRingsIllustration'
+import PageHero from '../components/PageHero'
+import PageBackdrop from '../components/PageBackdrop'
 
 export default function Settings() {
   const {
@@ -89,14 +90,10 @@ export default function Settings() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in">
-      <div className="flex items-center gap-5 mb-6">
-        <WeddingRingsIllustration size={90} />
-        <div>
-          <h1 className="section-title mb-1">Settings</h1>
-          <p className="section-subtitle mb-0">Customise your HitchedSA experience</p>
-        </div>
-      </div>
+    <>
+    <PageBackdrop src="/images/venue-types/heritage.jpg" />
+    <PageHero image="/images/venue-types/heritage.jpg" title="Your" script="settings" subtitle="Customise your HitchedSA experience" />
+    <div className="max-w-3xl mx-auto px-4 pb-8 animate-fade-in">
 
       {/* Theme Switcher */}
       <div className="card mb-6">
@@ -261,5 +258,6 @@ export default function Settings() {
         </p>
       </div>
     </div>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMeta } from '../hooks/useMeta'
 import Icon from '../components/Icon'
+import PageHeading from '../components/PageHeading'
 
 export default function About() {
   useMeta({
@@ -10,8 +11,7 @@ export default function About() {
   })
   return (
     <div className="max-w-3xl mx-auto px-4 py-16 animate-fade-in">
-      <h1 className="section-title">About HitchedSA</h1>
-      <p className="section-subtitle mb-10">South Africa's free wedding planning platform</p>
+      <PageHeading title="About" script="HitchedSA" subtitle="South Africa's free wedding planning platform" className="mb-10" />
 
       <div className="space-y-8" style={{ color: 'var(--color-text)' }}>
         <section className="card">

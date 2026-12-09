@@ -13,6 +13,7 @@ import GuestIllustration from '../components/illustrations/GuestIllustration'
 import BudgetIllustration from '../components/illustrations/BudgetIllustration'
 import ChecklistIllustration from '../components/illustrations/ChecklistIllustration'
 import PageBackdrop from '../components/PageBackdrop'
+import PageHero from '../components/PageHero'
 import { allPieces } from '../content/weddingPieces'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1920&q=80'
@@ -340,16 +341,7 @@ export default function Dashboard() {
     <div>
       <PageBackdrop src="/images/venue-types/garden.jpg" />
       {/* ── Hero Banner ──────────────────────────────────────────── */}
-      <div className="relative overflow-hidden" style={{ minHeight: weddingDate ? 420 : 320 }}>
-        {/* Background image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${HERO_IMAGE}')` }}
-        />
-        <div className="absolute inset-0 hero-overlay" />
-
-        {/* Hero content */}
-        <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 py-16">
+      <PageHero image={HERO_IMAGE} minHeight={440}>
           <p className="font-vibes text-5xl md:text-6xl mb-2 text-white drop-shadow-lg" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}>
             {partnerTitle}
           </p>
@@ -380,11 +372,10 @@ export default function Dashboard() {
               </button>
             </div>
           )}
-        </div>
-      </div>
+      </PageHero>
 
       {/* ── Main content ─────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 py-10 animate-fade-in">
+      <div className="max-w-6xl mx-auto px-4 pb-10 animate-fade-in">
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">

@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
-import FloralDivider from '../components/FloralDivider'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
-import WeddingRingsIllustration from '../components/illustrations/WeddingRingsIllustration'
+import PageHeading from '../components/PageHeading'
+import PageHero from '../components/PageHero'
+import WeddingMindMap from '../components/WeddingMindMap'
 import {
   allPieces, STATUSES, taskMatchesPiece, bookingTaskFor,
 } from '../content/weddingPieces'
@@ -41,17 +42,48 @@ function cardStyle(status) {
   return { background: 'var(--color-card-bg)', border: '1.5px dashed var(--color-border)' }
 }
 
+// Photo treatment per status: grey until chosen, colouring in as it is booked.
+const PHOTO_FILTER = {
+  open:        'grayscale(1) brightness(0.95)',
+  considering: 'grayscale(0.45)',
+  booked:      'none',
+}
+
 function StatusBadge({ status }) {
   const styles = {
     booked:      { background: 'var(--color-primary)', color: 'var(--color-button-text)' },
-    considering: { background: 'color-mix(in srgb, var(--color-accent) 30%, transparent)', color: 'var(--color-text)' },
-    open:        { background: 'var(--color-surface)', color: 'var(--color-text-muted)' },
+    considering: { background: 'rgba(255,255,255,0.92)', color: 'var(--color-text)' },
+    open:        { background: 'rgba(0,0,0,0.45)', color: '#fff', backdropFilter: 'blur(4px)' },
   }
   return (
     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0" style={styles[status]}>
       {status === 'booked' && <Icon name="check" size={11} />}
       {STATUSES[status].label}
     </span>
+  )
+}
+
+const FROSTED_BUTTON = {
+  background: 'rgba(255,255,255,0.2)',
+  border: '1.5px solid rgba(255,255,255,0.6)',
+  color: '#fff',
+  backdropFilter: 'blur(8px)',
+}
+
+// A frosted number box in the hero, matching the dashboard countdown.
+function HeroStat({ value, label }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div
+        className="h-20 px-3 rounded-2xl flex items-center justify-center text-3xl font-bold font-display shadow-lg"
+        style={{ minWidth: '5rem', background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.35)', color: '#fff' }}
+      >
+        {value}
+      </div>
+      <span className="text-xs mt-2 font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.75)' }}>
+        {label}
+      </span>
+    </div>
   )
 }
 
@@ -64,36 +96,55 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
   const price = Number(item?.price) || 0
 
   return (
-    <div id={`piece-${piece.key}`} className="rounded-2xl p-4 flex flex-col transition-all scroll-mt-24" style={cardStyle(status)}>
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={{
-            background: status === 'booked' ? 'var(--color-card-bg)' : 'var(--color-surface)',
-            color: status === 'open' ? 'var(--color-text-muted)' : 'var(--color-primary)',
-          }}
-        >
-          <Icon name={piece.icon} size={20} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>
-            {piece.label}
+    <div
+      id={`piece-${piece.key}`}
+      className="group rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 scroll-mt-24"
+      style={{
+        background: 'var(--color-card-bg)',
+        border: status === 'booked' ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
+        boxShadow: status === 'booked' ? '0 10px 28px rgba(0,0,0,0.14)' : '0 4px 16px rgba(0,0,0,0.07)',
+      }}
+    >
+      {/* Photo: black and white until chosen, then it colours in */}
+      <button
+        type="button"
+        onClick={onEdit}
+        className="relative h-36 w-full overflow-hidden text-left"
+        aria-label={`${chosen ? 'Edit' : 'Add'} ${piece.label}`}
+      >
+        <img
+          src={piece.image}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
+          style={{ filter: PHOTO_FILTER[status], opacity: status === 'open' ? 0.85 : 1 }}
+        />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.1) 55%, rgba(0,0,0,0) 100%)' }} />
+        <div className="absolute top-3 right-3"><StatusBadge status={status} /></div>
+        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'rgba(255,255,255,0.22)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.4)', color: '#fff' }}
+            >
+              <Icon name={piece.icon} size={16} />
+            </span>
+            <span className="font-display text-lg font-semibold text-white truncate" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>
+              {piece.label}
+            </span>
           </div>
-          <StatusBadge status={status} />
+          <span
+            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: 'rgba(255,255,255,0.92)', color: 'var(--color-primary)' }}
+          >
+            <Icon name={chosen ? 'edit' : 'plus'} size={15} />
+          </span>
         </div>
-        <button
-          onClick={onEdit}
-          className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: 'var(--color-card-bg)', color: 'var(--color-primary)', border: '1px solid var(--color-border)' }}
-          aria-label={`Edit ${piece.label}`}
-        >
-          <Icon name={chosen ? 'edit' : 'plus'} size={15} />
-        </button>
-      </div>
+      </button>
 
       {/* Who was chosen */}
-      <div className="mt-3 flex-1">
+      <div className="p-4 flex-1 flex flex-col">
+      <div className="flex-1">
         {chosen ? (
           <>
             <div className="font-display text-lg font-semibold leading-tight" style={{ color: 'var(--color-text)' }}>
@@ -149,11 +200,13 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
         ) : (
           <button
             onClick={onEdit}
-            className="w-full text-left text-sm py-2"
+            className="w-full text-left text-sm"
             style={{ color: 'var(--color-text-muted)' }}
           >
-            {status === 'considering' ? 'Considering, no name added yet.' : 'Not chosen yet.'}{' '}
-            <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>Add who you chose</span>
+            {status === 'considering' ? 'Considering, no name added yet.' : 'Not chosen yet.'}
+            <span className="block mt-1 font-semibold" style={{ color: 'var(--color-primary)' }}>
+              Add who you chose
+            </span>
           </button>
         )}
       </div>
@@ -185,6 +238,7 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
           </ul>
         </div>
       )}
+      </div>
     </div>
   )
 }
@@ -369,11 +423,20 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
 export default function WeddingBuilder() {
   const {
     partners, weddingDate, setWeddingDate, setVenueLocation,
-    checklist, setChecklist, budget,
+    checklist, setChecklist, budget, budgetTotal, guests,
     venueShortlist, supplierShortlist,
     weddingBuilder, setWeddingBuilder,
   } = useApp()
   const { hash } = useLocation()
+
+  // Cards or mind map, remembered on this device.
+  const [view, setViewState] = useState(() => {
+    try { return localStorage.getItem('builderView') === 'map' ? 'map' : 'cards' } catch { return 'cards' }
+  })
+  const setView = (v) => {
+    setViewState(v)
+    try { localStorage.setItem('builderView', v) } catch { /* private mode */ }
+  }
 
   const [editingKey, setEditingKey] = useState(null)
   const [showAdd, setShowAdd] = useState(false)
@@ -383,8 +446,12 @@ export default function WeddingBuilder() {
   const items = weddingBuilder.items || {}
   const bookedCount = pieces.filter((p) => items[p.key]?.status === 'booked').length
   const consideringCount = pieces.filter((p) => items[p.key]?.status === 'considering').length
+  const openCount = pieces.length - bookedCount - consideringCount
   const pct = pieces.length ? Math.round((bookedCount / pieces.length) * 100) : 0
   const venue = items.venue
+  const daysToGo = weddingDate
+    ? Math.max(0, Math.ceil((new Date(weddingDate).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000))
+    : null
 
   // Arriving from a checklist link (/wedding#piece-dj) scrolls to that card.
   useEffect(() => {
@@ -448,73 +515,96 @@ export default function WeddingBuilder() {
 
   return (
     <>
-      <PageBackdrop src="/images/suppliers/decor.jpg" />
-      <div className="max-w-6xl mx-auto px-4 py-8 animate-fade-in">
-        {/* Heading */}
-        <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-          <div className="flex items-center gap-5">
-            <WeddingRingsIllustration size={90} />
-            <div>
-              <h1 className="section-title mb-1">Wedding Builder</h1>
-              <p className="section-subtitle mb-0">
-                Fill in each piece as you choose it. Your wedding colours in as you go.
-              </p>
-            </div>
-          </div>
-          <button className="btn-primary text-sm shrink-0" onClick={() => setShowAdd(true)}>
-            + Add Something Else
-          </button>
-        </div>
+      <PageBackdrop src="/images/venue-types/garden.jpg" />
 
-        {/* The wedding at a glance */}
-        <div className="card mb-6">
-          <div className="grid gap-5 md:grid-cols-[1.4fr_1fr] items-center">
-            <div>
-              <div className="font-vibes text-4xl leading-tight" style={{ color: 'var(--color-heading)' }}>{coupleTitle}</div>
-              <div className="mt-2 space-y-1.5 text-sm" style={{ color: 'var(--color-text)' }}>
-                <div className="flex items-center gap-2">
-                  <Icon name="calendar" size={15} />
-                  {weddingDate ? formatDate(weddingDate) : <span style={{ color: 'var(--color-text-muted)' }}>No date set yet</span>}
-                  {venue?.time && <span>at {venue.time}</span>}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Icon name="building" size={15} />
-                  {venue?.name
-                    ? <span><strong>{venue.name}</strong>{venue.status !== 'booked' && <span style={{ color: 'var(--color-text-muted)' }}> (considering)</span>}</span>
-                    : <span style={{ color: 'var(--color-text-muted)' }}>No venue chosen yet</span>}
-                </div>
-              </div>
-              <button className="text-xs font-semibold mt-3 inline-flex items-center gap-1" style={{ color: 'var(--color-primary)' }} onClick={() => setEditingKey('venue')}>
-                <Icon name="edit" size={13} /> {venue?.name ? 'Edit venue and date' : 'Add your venue and date'}
+      {/* ── Hero ─────────────────────────────────────────────────── */}
+      <PageHero image="/images/suppliers/decor.jpg" minHeight={440}>
+          <p className="text-white/80 text-xs mb-1 font-semibold tracking-[0.3em] uppercase">Wedding Builder</p>
+          <p className="font-vibes text-5xl md:text-6xl mb-2 text-white" style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}>
+            {coupleTitle}
+          </p>
+          <p className="text-white/85 text-sm font-medium tracking-wide uppercase">
+            {weddingDate ? formatDate(weddingDate) : 'No date set yet'}
+            {venue?.time ? ` at ${venue.time}` : ''}
+          </p>
+          <p className="text-white/85 text-sm mt-1 mb-8 inline-flex items-center gap-1.5">
+            <Icon name="building" size={14} />
+            {venue?.name
+              ? <span>{venue.name}{venue.status !== 'booked' ? ' (considering)' : ''}</span>
+              : 'No venue chosen yet'}
+          </p>
+
+          {/* Progress in frosted boxes, like the dashboard countdown */}
+          <div className="flex justify-center gap-4 flex-wrap">
+            <HeroStat value={bookedCount} label="Booked" />
+            <HeroStat value={consideringCount} label="Considering" />
+            <HeroStat value={openCount} label="To choose" />
+            {daysToGo !== null && <HeroStat value={daysToGo} label="Days to go" />}
+          </div>
+
+          <div className="w-full max-w-md mt-7">
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.25)' }}>
+              <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: '#fff' }} />
+            </div>
+            <p className="text-white/80 text-xs mt-2">Your wedding is {pct}% coloured in</p>
+          </div>
+
+          <div className="flex gap-3 mt-6 flex-wrap justify-center">
+            <button onClick={() => setEditingKey('venue')} className="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 active:scale-95 inline-flex items-center gap-1.5" style={FROSTED_BUTTON}>
+              <Icon name="edit" size={14} /> {venue?.name ? 'Edit venue and date' : 'Add venue and date'}
+            </button>
+            <button onClick={() => setShowAdd(true)} className="px-5 py-2.5 rounded-xl font-semibold text-sm transition-all hover:scale-105 active:scale-95 inline-flex items-center gap-1.5" style={FROSTED_BUTTON}>
+              <Icon name="plus" size={14} /> Add something else
+            </button>
+          </div>
+      </PageHero>
+
+      <div className="max-w-6xl mx-auto px-4 pb-10 animate-fade-in">
+        <PageHeading
+          size="sm"
+          title={view === 'map' ? 'Your wedding' : 'The pieces'}
+          script={view === 'map' ? 'at a glance' : 'of your day'}
+          subtitle={view === 'map'
+            ? 'Everything in your planner on one page. It updates by itself as you plan.'
+            : 'Each photo stays black and white until you choose someone, then it colours in.'}
+          actions={
+          <div className="inline-flex rounded-xl p-1" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
+            {[{ key: 'cards', label: 'Cards' }, { key: 'map', label: 'Mind map' }].map((v) => (
+              <button
+                key={v.key}
+                onClick={() => setView(v.key)}
+                className="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all"
+                style={view === v.key
+                  ? { background: 'var(--color-primary)', color: 'var(--color-button-text)' }
+                  : { color: 'var(--color-text-muted)' }}
+              >
+                {v.label}
               </button>
-            </div>
-            <div>
-              <div className="flex justify-between items-baseline mb-2">
-                <span className="text-sm font-semibold" style={{ color: 'var(--color-accent)' }}>Booked so far</span>
-                <span className="font-display text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>{bookedCount} of {pieces.length}</span>
-              </div>
-              <div className="progress-bar-track mb-3">
-                <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
-              </div>
-              <div className="flex flex-wrap gap-3 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
-                {['booked', 'considering', 'open'].map((s) => (
-                  <span key={s} className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded" style={cardStyle(s)} />
-                    {STATUSES[s].label}
-                    {s === 'booked' && ` (${bookedCount})`}
-                    {s === 'considering' && ` (${consideringCount})`}
-                  </span>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
-        </div>
+          }
+        />
 
-        <AdBanner slot="builder-top" size="leaderboard" />
+        <AdBanner slot="builder-top" size="leaderboard" className="mb-6" />
 
-        <FloralDivider />
-
-        {/* The pieces */}
+        {view === 'map' ? (
+          <>
+            <WeddingMindMap
+              partners={partners}
+              weddingDate={weddingDate}
+              weddingBuilder={weddingBuilder}
+              checklist={checklist}
+              guests={guests}
+              budget={budget}
+              budgetTotal={budgetTotal}
+            />
+            <div className="flex flex-wrap justify-center gap-5 mt-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: 'var(--color-primary)' }} /> Booked or done</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '2px solid var(--color-primary)', background: 'radial-gradient(circle, var(--color-primary) 35%, transparent 40%)' }} /> Considering</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '1.5px dashed var(--color-text-muted)' }} /> Still to do</span>
+            </div>
+          </>
+        ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pieces.map((piece) => (
             <PieceCard
@@ -529,6 +619,7 @@ export default function WeddingBuilder() {
             />
           ))}
         </div>
+        )}
 
         <p className="text-xs text-center mt-8" style={{ color: 'var(--color-text-muted)' }}>
           Tasks under each piece come from your <Link to="/checklist" className="underline">checklist</Link>. Ticking them here ticks them there too.

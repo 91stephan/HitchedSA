@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
+import PageHero from '../components/PageHero'
 
 const LS_KEY = 'hitchedsa_notebook'
 const LS_FONT = 'hitchedsa_notebook_font'
@@ -63,9 +64,8 @@ export default function Notebook() {
   return (
     <>
     <PageBackdrop src="/images/suppliers/florists.jpg" />
-    <div className="max-w-4xl mx-auto px-4 py-8 animate-fade-in">
-      <h1 className="section-title">Notebook</h1>
-      <p className="section-subtitle">Your private space for wedding notes, ideas and reminders</p>
+    <PageHero image="/images/suppliers/florists.jpg" title="Wedding" script="notebook" subtitle="Your private space for wedding notes, ideas and reminders" />
+    <div className="max-w-4xl mx-auto px-4 pb-8 animate-fade-in">
 
       <AdBanner size="leaderboard" className="mb-6" />
 

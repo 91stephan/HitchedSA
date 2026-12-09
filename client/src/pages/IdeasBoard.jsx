@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import IdeasIllustration from '../components/illustrations/IdeasIllustration'
+import PageHero from '../components/PageHero'
 import Modal from '../components/Modal'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
@@ -611,16 +612,12 @@ export default function IdeasBoard() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/wine-farm.jpg" />
-    <div className="max-w-7xl mx-auto px-4 py-8 animate-fade-in">
+    <PageHero image="/images/venue-types/wine-farm.jpg" title="Ideas" script="board" subtitle="Discover and save your wedding inspiration" />
+    <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <Toast visible={toast.visible} message={toast.message} />
 
       {/* ── Page header + tab switcher ───────────────────────────── */}
-      <div className="flex items-end justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h1 className="section-title mb-1">Ideas Board</h1>
-          <p className="section-subtitle mb-0">Discover and save your wedding inspiration</p>
-        </div>
-        {/* Main tabs */}
+      <div className="flex justify-center mb-6">
         <div
           className="flex rounded-xl p-1 shrink-0"
           style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}

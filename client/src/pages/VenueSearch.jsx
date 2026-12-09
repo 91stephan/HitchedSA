@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import VenueCard from '../components/VenueCard'
 import VenueIllustration from '../components/illustrations/VenueIllustration'
+import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import Modal from '../components/Modal'
 import UpgradeModal from '../components/UpgradeModal'
@@ -157,13 +158,11 @@ export default function VenueSearch() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/beach.jpg" />
-    <div className="max-w-7xl mx-auto px-4 py-8 animate-fade-in">
+    <PageHero image="/images/venue-types/beach.jpg" title="Find your" script="venue" subtitle="Find the perfect South African wedding venue" />
+    <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <Celebration show={showCelebration} onDone={() => setShowCelebration(false)} />
 
       <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
-
-      <h1 className="section-title">Venue Search</h1>
-      <p className="section-subtitle">Find the perfect South African wedding venue</p>
 
       <div className="flex gap-2 mb-6">
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>

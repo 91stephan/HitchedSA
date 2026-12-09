@@ -5,7 +5,7 @@ import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
 import AdBanner from '../components/AdBanner'
-import SeatingIllustration from '../components/illustrations/SeatingIllustration'
+import PageHero from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1920&q=80'
@@ -418,27 +418,9 @@ export default function SeatingPlanner() {
     <div>
       <PageBackdrop src="/images/suppliers/caterers.jpg" />
       {/* ── Hero Banner ───────────────────────────────────────────── */}
-      <div className="relative overflow-hidden no-print" style={{ minHeight: 260 }}>
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${HERO_IMAGE}')` }}
-        />
-        <div className="absolute inset-0 hero-overlay" />
-        <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 py-12">
-          <div className="mb-3 opacity-90"><SeatingIllustration size={120} /></div>
-          <p
-            className="font-vibes text-6xl md:text-7xl text-white drop-shadow-lg mb-3"
-            style={{ textShadow: '0 2px 16px rgba(0,0,0,0.4)' }}
-          >
-            Seating Planner
-          </p>
-          <p className="text-white/80 font-display italic text-base">
-            Arrange your tables and assign your guests with ease
-          </p>
-        </div>
-      </div>
+      <PageHero image={HERO_IMAGE} title="Seating" script="planner" subtitle="Arrange your tables and assign your guests with ease" />
 
-      <div className="max-w-screen-xl mx-auto px-4 py-8 animate-fade-in">
+      <div className="max-w-screen-xl mx-auto px-4 pb-8 animate-fade-in">
 
         {/* ── Summary bar ───────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-2 no-print">

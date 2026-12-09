@@ -1,8 +1,9 @@
+import PageHeading from '../components/PageHeading'
+
 export default function PrivacyPolicy() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-16 animate-fade-in">
-      <h1 className="section-title">Privacy Policy</h1>
-      <p className="section-subtitle mb-2">Last updated: July 2026</p>
+      <PageHeading title="Privacy" script="policy" subtitle="Last updated: July 2026" />
       <p className="text-sm mb-3" style={{ color: 'var(--color-text-muted)' }}>
         This Privacy Policy describes how HitchedSA ("we", "us", or "our") collects, uses, and protects your personal information in accordance with the Protection of Personal Information Act 4 of 2013 (POPIA) and applicable South African law.
       </p>

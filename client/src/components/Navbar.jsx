@@ -19,9 +19,12 @@ const NAV_ITEMS = [
   { path: '/settings',  label: 'Settings'  },
 ]
 
-// Only these pages have a full-bleed hero image directly under the navbar.
-// All other pages use solid navbar immediately (no transparent phase).
-const HERO_PATHS = ['/dashboard']
+// These pages open with a full-bleed photo hero (PageHero) under the navbar,
+// so the navbar starts transparent. All other pages get a solid navbar.
+const HERO_PATHS = [
+  '/dashboard', '/wedding', '/guests', '/seating', '/venues', '/suppliers',
+  '/ideas', '/notebook', '/budget', '/checklist', '/settings',
+]
 
 export default function Navbar() {
   const { partners } = useApp()

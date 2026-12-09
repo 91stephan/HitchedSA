@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import SupplierCard from '../components/SupplierCard'
 import SupplierIllustration from '../components/illustrations/SupplierIllustration'
+import PageHero from '../components/PageHero'
 import Icon from '../components/Icon'
 import AdBanner from '../components/AdBanner'
 import FloralDivider from '../components/FloralDivider'
@@ -195,12 +196,10 @@ export default function Suppliers() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/bush.jpg" />
-    <div className="max-w-7xl mx-auto px-4 py-8 animate-fade-in">
+    <PageHero image="/images/venue-types/bush.jpg" title="Wedding" script="suppliers" subtitle="Discover South Africa's finest wedding suppliers" />
+    <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <ListingModal open={showListingModal} onClose={() => setShowListingModal(false)} />
       <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
-
-      <h1 className="section-title">Suppliers</h1>
-      <p className="section-subtitle">Discover South Africa's finest wedding suppliers</p>
 
       {/* Main tabs */}
       <div className="flex gap-2 mb-6">

@@ -5,7 +5,7 @@ import { piecesForTask } from '../content/weddingPieces'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
-import ChecklistIllustration from '../components/illustrations/ChecklistIllustration'
+import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
 
@@ -172,18 +172,15 @@ export default function Checklist() {
   return (
     <>
     <PageBackdrop src="/images/suppliers/decor.jpg" />
-    <div className="max-w-4xl mx-auto px-4 py-8 animate-fade-in">
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-5">
-          <ChecklistIllustration size={100} />
-          <div>
-            <h1 className="section-title mb-1">Wedding Checklist</h1>
-            <p className="section-subtitle mb-0">
-              {weddingDate ? 'Tasks grouped by how far out from your wedding day' : 'Tasks grouped by planning phase'}
-            </p>
-          </div>
-        </div>
-        <button className="btn-primary text-sm shrink-0 ml-4" onClick={() => setShowAddModal(true)}>
+    <PageHero
+      image="/images/suppliers/decor.jpg"
+      title="Wedding"
+      script="checklist"
+      subtitle={weddingDate ? 'Tasks grouped by how far out from your wedding day' : 'Tasks grouped by planning phase'}
+    />
+    <div className="max-w-4xl mx-auto px-4 pb-8 animate-fade-in">
+      <div className="flex justify-center mb-6">
+        <button className="btn-primary text-sm" onClick={() => setShowAddModal(true)}>
           + Custom Task
         </button>
       </div>

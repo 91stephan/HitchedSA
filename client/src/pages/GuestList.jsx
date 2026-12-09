@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import GuestIllustration from '../components/illustrations/GuestIllustration'
+import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import Modal from '../components/Modal'
 import PageBackdrop from '../components/PageBackdrop'
@@ -161,20 +162,15 @@ export default function GuestList() {
   return (
     <>
     <PageBackdrop src="/images/articles/small-wedding-ideas-south-africa.jpg" />
-    <div className="max-w-6xl mx-auto px-4 py-8 animate-fade-in">
-      <div className="flex items-start justify-between mb-2" ref={formRef}>
-        <div>
-          <h1 className="section-title">Guest List</h1>
-          <p className="section-subtitle">Manage your wedding guests and RSVPs</p>
-        </div>
-        <div className="flex gap-2 shrink-0">
+    <PageHero image="/images/articles/small-wedding-ideas-south-africa.jpg" title="Guest" script="list" subtitle="Manage your wedding guests and RSVPs" />
+    <div className="max-w-6xl mx-auto px-4 pb-8 animate-fade-in">
+      <div ref={formRef} className="flex flex-wrap items-center justify-center gap-2 mb-6 scroll-mt-24">
           <button className="btn-outline text-sm inline-flex items-center gap-1.5" onClick={() => setShowImport(true)}>
             <Icon name="upload" size={16} /> Import
           </button>
           <button className="btn-primary text-sm inline-flex items-center gap-1.5" onClick={() => { setShowForm((s) => !s); setEditId(null); setForm(EMPTY_FORM) }}>
             {showForm && !editId ? <><Icon name="close" size={16} /> Close</> : <><Icon name="plus" size={16} /> Add Guest</>}
           </button>
-        </div>
       </div>
 
       {/* Summary Bar */}

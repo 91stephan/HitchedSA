@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import WeddingRingsIllustration from '../components/illustrations/WeddingRingsIllustration'
+import { Sprig } from '../components/PageHeading'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80'
 
@@ -53,7 +53,7 @@ export default function Auth() {
       <div className="relative z-10 w-full max-w-md px-4 py-10 flex flex-col items-center animate-fade-in">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="mb-3"><WeddingRingsIllustration size={120} /></div>
+          <Sprig color="rgba(255,255,255,0.9)" width={170} className="mx-auto mb-3" />
           <h1 className="font-vibes text-6xl mb-2 drop-shadow-lg" style={{ color: '#fff', textShadow: '0 2px 20px rgba(0,0,0,0.4)' }}>
             HitchedSA
           </h1>

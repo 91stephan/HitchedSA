@@ -46,7 +46,7 @@ function LoadingScreen() {
 }
 
 // Wraps authenticated app pages - handles auth guard + navbar
-function ProtectedRoute({ children, padTop = true }) {
+function ProtectedRoute({ children }) {
   const { user } = useAuth()
   const { firstLaunchDone, profileReady } = useApp()
   if (!user) return <Navigate to="/" replace />
@@ -58,7 +58,8 @@ function ProtectedRoute({ children, padTop = true }) {
   return (
     <>
       <Navbar />
-      <div className={padTop ? 'pt-16' : ''}>{children}</div>
+      {/* No top padding: every planner page opens with a PageHero under the transparent navbar */}
+      {children}
     </>
   )
 }
@@ -121,7 +122,7 @@ function AppRoutes() {
       <Route path="/" element={<PublicLayout><Landing /></PublicLayout>} />
 
       {/* ── Protected app routes ─────────────────────────────────────────── */}
-      <Route path="/dashboard" element={<ProtectedRoute padTop={false}><Dashboard /></ProtectedRoute>} />
+      <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/venues"    element={<ProtectedRoute><VenueSearch /></ProtectedRoute>} />
       <Route path="/suppliers" element={<ProtectedRoute><Suppliers /></ProtectedRoute>} />
       <Route path="/ideas"     element={<ProtectedRoute><IdeasBoard /></ProtectedRoute>} />
