@@ -7,6 +7,7 @@ import LogoRingIllustration from './illustrations/LogoRingIllustration'
 
 const NAV_ITEMS = [
   { path: '/dashboard', label: 'Dashboard' },
+  { path: '/wedding',   label: 'My Wedding' },
   { path: '/guests',    label: 'Guests'    },
   { path: '/seating',   label: 'Seating'   },
   { path: '/venues',    label: 'Venues'    },

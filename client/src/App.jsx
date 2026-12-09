@@ -29,6 +29,7 @@ import GuestList from './pages/GuestList'
 import SeatingPlanner from './pages/SeatingPlanner'
 import Budget from './pages/Budget'
 import Checklist from './pages/Checklist'
+import WeddingBuilder from './pages/WeddingBuilder'
 import Settings from './pages/Settings'
 import Notebook from './pages/Notebook'
 import Admin from './pages/Admin'
@@ -128,6 +129,7 @@ function AppRoutes() {
       <Route path="/seating"   element={<ProtectedRoute><SeatingPlanner /></ProtectedRoute>} />
       <Route path="/budget"    element={<ProtectedRoute><Budget /></ProtectedRoute>} />
       <Route path="/checklist" element={<ProtectedRoute><Checklist /></ProtectedRoute>} />
+      <Route path="/wedding"   element={<ProtectedRoute><WeddingBuilder /></ProtectedRoute>} />
       <Route path="/notebook"  element={<ProtectedRoute><Notebook /></ProtectedRoute>} />
       <Route path="/settings"  element={<ProtectedRoute><Settings /></ProtectedRoute>} />
 

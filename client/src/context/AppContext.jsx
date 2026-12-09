@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef } f
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import SaveStatus from '../components/SaveStatus'
+import { EMPTY_BUILDER, normaliseBuilder } from '../content/weddingPieces'
 
 const AppContext = createContext(null)
 
@@ -176,7 +177,9 @@ export function AppProvider({ children }) {
   // Queue a table sync. Writes to the same table are serialised so a burst of
   // edits can't race the delete/insert; the aggregate status flips to 'saved'
   // only once every queued write for every table has settled.
-  const queueSync = useCallback((table, userId, rows) => {
+  // queueWrite runs any write (key = which chain to serialise on) with retries
+  // and save-status tracking; queueSync is the table delete/insert case.
+  const queueWrite = useCallback((key, writeFn) => {
     // Never push before a successful load, or we could overwrite real cloud
     // data with empty/default local state after a failed load.
     if (!dataLoadedRef.current) return Promise.resolve()
@@ -184,12 +187,12 @@ export function AppProvider({ children }) {
     syncInFlight.current += 1
     setSyncStatus('saving')
 
-    const prev = syncChains.current[table] || Promise.resolve()
+    const prev = syncChains.current[key] || Promise.resolve()
     const next = prev
       .catch(() => {})
-      .then(() => withRetry(() => syncTable(table, userId, rows)))
+      .then(() => withRetry(writeFn))
       .catch((err) => {
-        console.error('[HitchedSA] sync failed for', table, err)
+        console.error('[HitchedSA] sync failed for', key, err)
         syncErrored.current = true
       })
       .finally(() => {
@@ -198,9 +201,24 @@ export function AppProvider({ children }) {
           setSyncStatus(syncErrored.current ? 'error' : 'saved')
         }
       })
-    syncChains.current[table] = next
+    syncChains.current[key] = next
     return next
   }, [])
+
+  const queueSync = useCallback(
+    (table, userId, rows) => queueWrite(table, () => syncTable(table, userId, rows)),
+    [queueWrite]
+  )
+
+  // The Wedding Builder lives in one jsonb column on the profile row, saved
+  // with a plain UPDATE (the profile policy already allows it).
+  const queueBuilderSave = useCallback(
+    (userId, data) => queueWrite('wedding_builder', async () => {
+      const { error } = await supabase.from('profiles').update({ wedding_builder: data }).eq('id', userId)
+      if (error) throw error
+    }),
+    [queueWrite]
+  )
 
   const [partners,         setPartnersState]        = useState({ partner1: '', partner2: '' })
   const [weddingDate,      setWeddingDateState]      = useState(null)
@@ -213,6 +231,8 @@ export function AppProvider({ children }) {
   const [venueShortlist,   setVenueShortlistState]   = useState(() => lsLoad(LS_VENUE_SHORTLIST, []))
   const [supplierShortlist,setSupplierShortlistState]= useState(() => lsLoad(LS_SUPPLIER_SHORTLIST, []))
   const [venueLocation,    setVenueLocationState]    = useState('')
+  const [weddingBuilder,   setWeddingBuilderState]   = useState(EMPTY_BUILDER)
+  const weddingBuilderRef   = useRef(EMPTY_BUILDER)
 
   // Refs so callbacks always have latest values without being recreated
   const guestsRef           = useRef([])
@@ -260,6 +280,9 @@ export function AppProvider({ children }) {
         setWeddingDateState(p.wedding_date || null)
         setBudgetTotalState(Number(p.budget_total) || 200000)
         setVenueLocationState(p.venue_location || '')
+        const wb = normaliseBuilder(p.wedding_builder)
+        setWeddingBuilderState(wb)
+        weddingBuilderRef.current = wb
         setFirstLaunchDone(!!(p1 && p2))
       }
 
@@ -405,6 +428,13 @@ export function AppProvider({ children }) {
     lsSave(LS_SUPPLIER_SHORTLIST, next)
   }, [])
 
+  const setWeddingBuilder = useCallback((val) => {
+    const next = typeof val === 'function' ? val(weddingBuilderRef.current) : val
+    setWeddingBuilderState(next)
+    weddingBuilderRef.current = next
+    if (user) queueBuilderSave(user.id, next)
+  }, [user, queueBuilderSave])
+
   // ── Retry after a failed save/load ────────────────────────────────────────
 
   const retrySync = useCallback(() => {
@@ -415,11 +445,12 @@ export function AppProvider({ children }) {
       queueSync('budget_categories', user.id, budgetRef.current.map(b => budgetToDb(b, user.id)))
       queueSync('checklist_items',   user.id, checklistRef.current.map((c, i) => checklistToDb(c, user.id, i)))
       queueSync('ideas',             user.id, ideasRef.current.map(i => ideaToDb(i, user.id)))
+      queueBuilderSave(user.id, weddingBuilderRef.current)
     } else {
       // The initial load failed: try loading again.
       loadAllData(user.id)
     }
-  }, [user, queueSync])
+  }, [user, queueSync, queueBuilderSave])
 
   // ── Clear all data ────────────────────────────────────────────────────────
 
@@ -434,6 +465,8 @@ export function AppProvider({ children }) {
       supabase.from('profiles').update({
         partner1: '', partner2: '', wedding_date: null, budget_total: 200000, venue_location: '',
       }).eq('id', user.id),
+      // Separate update so a missing column can never block the reset above.
+      supabase.from('profiles').update({ wedding_builder: EMPTY_BUILDER }).eq('id', user.id),
     ])
     window.location.reload()
   }, [user])
@@ -471,6 +504,7 @@ export function AppProvider({ children }) {
       venueShortlist,    setVenueShortlist,
       supplierShortlist, setSupplierShortlist,
       venueLocation,     setVenueLocation,
+      weddingBuilder,    setWeddingBuilder,
       syncStatus,        retrySync,
       clearAllData,
       guestCount, confirmedCount, pendingCount, declinedCount,

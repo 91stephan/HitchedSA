@@ -10,6 +10,7 @@ Disallow: /guests
 Disallow: /seating
 Disallow: /budget
 Disallow: /checklist
+Disallow: /wedding$
 Disallow: /notebook
 Disallow: /settings
 Disallow: /admin

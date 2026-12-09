@@ -13,6 +13,7 @@ import GuestIllustration from '../components/illustrations/GuestIllustration'
 import BudgetIllustration from '../components/illustrations/BudgetIllustration'
 import ChecklistIllustration from '../components/illustrations/ChecklistIllustration'
 import PageBackdrop from '../components/PageBackdrop'
+import { allPieces } from '../content/weddingPieces'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1920&q=80'
 
@@ -310,8 +311,17 @@ export default function Dashboard() {
     guestCount, confirmedCount,
     totalSpent, budgetTotal, budgetProgress,
     checklistProgress, checklistDone, checklistTotal,
+    weddingBuilder,
   } = useApp()
   const navigate = useNavigate()
+
+  const builderItems = weddingBuilder.items || {}
+  const builderPieces = allPieces(weddingBuilder)
+  const bookedPieces = builderPieces.filter((p) => builderItems[p.key]?.status === 'booked').length
+  const venuePiece = builderItems.venue
+  // Older accounts booked a venue on the Venues page before the builder
+  // existed: that set a date and location but no venue name.
+  const venueBooked = venuePiece?.status === 'booked' || (!venuePiece && !!weddingDate && !!venueLocation)
 
   const formattedDate = weddingDate
     ? new Date(weddingDate).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -381,7 +391,13 @@ export default function Dashboard() {
           <QuickStatCard illustration={<GuestIllustration size={36} />} label="Guests" value={guestCount} sub={`${confirmedCount} confirmed`} to="/guests" />
           <QuickStatCard illustration={<BudgetIllustration size={36} />} label="Budget Used" value={budgetUsedFormatted} sub={isOverBudget ? `R${overBy.toLocaleString('en-ZA')} over budget` : `of ${budgetTotalFormatted}`} to="/budget" valueColor={isOverBudget ? 'var(--color-danger)' : undefined} />
           <QuickStatCard illustration={<ChecklistIllustration size={36} />} label="Checklist" value={`${checklistProgress}%`} sub={`${checklistDone} of ${checklistTotal} done`} to="/checklist" />
-          <QuickStatCard illustration={<VenueIllustration size={36} />} label="Venue" value={weddingDate ? <Icon name="check" size={30} /> : '–'} sub={weddingDate ? 'Booked' : 'Not set'} to="/venues" />
+          <QuickStatCard
+            illustration={<VenueIllustration size={36} />}
+            label="Wedding Builder"
+            value={`${bookedPieces}/${builderPieces.length}`}
+            sub={venueBooked ? (venuePiece?.name ? `Venue: ${venuePiece.name}` : 'Venue booked') : 'Venue not booked yet'}
+            to="/wedding"
+          />
         </div>
 
         <AdBanner slot="dashboard-top" size="leaderboard" className="mb-6" />
@@ -413,6 +429,7 @@ export default function Dashboard() {
           Quick Access
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+          <QuickLink illustration={<WeddingRingsIllustration size={56} />} label="Wedding Builder" description="See who you chose: venue, DJ, décor and more" to="/wedding" />
           <QuickLink illustration={<VenueIllustration size={56} />} label="Venue Search" description="Find and shortlist South African venues" to="/venues" />
           <QuickLink illustration={<SupplierIllustration size={56} />} label="Suppliers" description="Photographers, florists, DJs & more" to="/suppliers" />
           <QuickLink illustration={<IdeasIllustration size={56} />} label="Ideas Board" description="Save inspiration and mood boards" to="/ideas" />

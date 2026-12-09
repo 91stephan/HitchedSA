@@ -9,6 +9,7 @@ create table if not exists profiles (
   theme         text    not null default 'blossom',
   venue_location text   not null default '',
   budget_total  numeric not null default 200000,
+  wedding_builder jsonb not null default '{}'::jsonb,
   created_at    timestamptz not null default now()
 );
 

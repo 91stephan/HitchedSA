@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { piecesForTask } from '../content/weddingPieces'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 import FloralDivider from '../components/FloralDivider'
@@ -28,7 +30,28 @@ const TIME_GROUPS = [
   { key: '1', label: '1 Month Out', icon: 'hourglass', phases: ['week'], months: [0, 1] },
 ]
 
-function ChecklistItem({ task, onToggle, onUpdateNotes, onUpdateDueDate, onDelete }) {
+// Shows which supplier was chosen for the piece a task belongs to, linking to
+// that card on the Wedding Builder.
+function PieceLink({ piece, item }) {
+  const chosen = item && item.status !== 'open' && item.name
+  return (
+    <Link
+      to={`/wedding#piece-${piece.key}`}
+      className="text-[11px] font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 max-w-[45%] hover:underline"
+      style={
+        item?.status === 'booked'
+          ? { background: 'linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light))', color: 'var(--color-text)' }
+          : { background: 'var(--color-surface)', color: chosen ? 'var(--color-text)' : 'var(--color-text-muted)' }
+      }
+      title={chosen ? `${piece.label}: ${item.name}` : `Add your ${piece.label.toLowerCase()} on the Wedding Builder`}
+    >
+      <Icon name={item?.status === 'booked' ? 'check' : piece.icon} size={11} />
+      <span className="truncate">{chosen ? item.name : `Add ${piece.label.toLowerCase()}`}</span>
+    </Link>
+  )
+}
+
+function ChecklistItem({ task, pieces, builderItems, onToggle, onUpdateNotes, onUpdateDueDate, onDelete }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -58,6 +81,9 @@ function ChecklistItem({ task, onToggle, onUpdateNotes, onUpdateDueDate, onDelet
         >
           {task.label}
         </span>
+        {pieces.slice(0, 1).map((p) => (
+          <PieceLink key={p.key} piece={p} item={builderItems[p.key]} />
+        ))}
         {task.dueDate && (
           <span className="text-xs shrink-0 inline-flex items-center gap-1" style={{ color: 'var(--color-text-muted)' }}>
             <Icon name="calendar" size={12} /> {new Date(task.dueDate).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' })}
@@ -103,7 +129,7 @@ function ChecklistItem({ task, onToggle, onUpdateNotes, onUpdateDueDate, onDelet
 }
 
 export default function Checklist() {
-  const { checklist, setChecklist, weddingDate, checklistProgress, checklistDone } = useApp()
+  const { checklist, setChecklist, weddingDate, checklistProgress, checklistDone, weddingBuilder } = useApp()
   const [showAddModal, setShowAddModal] = useState(false)
   const [newTaskLabel, setNewTaskLabel] = useState('')
   const [newTaskPhase, setNewTaskPhase] = useState('early')
@@ -214,6 +240,8 @@ export default function Checklist() {
                   <ChecklistItem
                     key={task.id}
                     task={task}
+                    pieces={piecesForTask(task.label, weddingBuilder)}
+                    builderItems={weddingBuilder.items || {}}
                     onToggle={toggleTask}
                     onUpdateNotes={updateNotes}
                     onUpdateDueDate={updateDueDate}

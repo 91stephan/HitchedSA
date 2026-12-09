@@ -48,7 +48,7 @@ function mapPlace(place) {
 }
 
 export default function VenueSearch() {
-  const { venueShortlist, setVenueShortlist, setWeddingDate, weddingDate, setVenueLocation } = useApp()
+  const { venueShortlist, setVenueShortlist, setWeddingDate, weddingDate, setVenueLocation, setWeddingBuilder } = useApp()
   const [tab, setTab] = useState('search')
   const [location, setLocation] = useState('')
   const [keywords, setKeywords] = useState('')
@@ -127,6 +127,29 @@ export default function VenueSearch() {
     if (!bookingDate) return
     setWeddingDate(bookingDate)
     setVenueLocation(bookingVenue?.location || '')
+    // Record which venue was booked on the Wedding Builder, keeping any
+    // details the couple already typed there for the same venue.
+    if (bookingVenue) {
+      setWeddingBuilder((prev) => {
+        const existing = prev.items?.venue
+        const sameVenue = existing?.name && existing.name === bookingVenue.name
+        return {
+          ...prev,
+          items: {
+            ...prev.items,
+            venue: {
+              ...(sameVenue ? existing : {}),
+              status: 'booked',
+              name: bookingVenue.name,
+              location: bookingVenue.location || existing?.location || '',
+              phone: bookingVenue.contact || (sameVenue ? existing.phone : '') || '',
+              website: bookingVenue.website || (sameVenue ? existing.website : '') || '',
+              updatedAt: new Date().toISOString(),
+            },
+          },
+        }
+      })
+    }
     setBookingVenue(null)
     setShowCelebration(true)
   }
