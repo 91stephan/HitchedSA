@@ -16,6 +16,14 @@ import { createClient } from '@supabase/supabase-js'
 
 const FREE_WEEKLY_LIMIT = 5
 
+// Anti-abuse hard ceiling that applies to EVERY signed-in user, even when the
+// paywall is off and searches are otherwise unlimited. A normal couple never
+// comes close to this; it exists so a malicious or scripted account cannot run
+// up the Google Places bill (a single venue search can trigger ~21 paid Google
+// calls). Tune via the SEARCH_ABUSE_WEEKLY_CAP env var. This is a backstop:
+// the real stop-loss is a hard billing cap in Google Cloud (see SECURITY.md).
+const ABUSE_WEEKLY_CAP = Number(process.env.SEARCH_ABUSE_WEEKLY_CAP) || 250
+
 // Paywall temporarily disabled while the site is in AdSense review, so every
 // signed-in user gets unlimited searches and never sees an upgrade prompt.
 // Flip this back to true to re-enable the free weekly quota and Pro upsell.
@@ -132,6 +140,15 @@ export default async (req) => {
     return json({ error: 'limit', plan, remaining: 0, limit: FREE_WEEKLY_LIMIT }, 429)
   }
 
+  // 3b. Anti-abuse ceiling. Applies to everyone, including unlimited/Pro and
+  //     while the paywall is off, so no single account can burn the Google bill.
+  if (used >= ABUSE_WEEKLY_CAP) {
+    return json(
+      { error: 'limit', message: 'Weekly search limit reached. Please try again next week.', plan, remaining: 0, limit: FREE_WEEKLY_LIMIT },
+      429
+    )
+  }
+
   // 4. Call Google Places with the server-only key.
   let places = []
   try {
@@ -166,18 +183,17 @@ export default async (req) => {
     )
   }
 
-  // 6. Count this search against the free quota (only when the paywall is on).
-  let newRemaining = remaining
-  if (!unlimited) {
-    const nextCount = used + 1
-    await admin
-      .from('search_usage')
-      .upsert(
-        { user_id: uid, week_start: weekStart, count: nextCount, updated_at: new Date().toISOString() },
-        { onConflict: 'user_id,week_start' }
-      )
-    newRemaining = Math.max(0, FREE_WEEKLY_LIMIT - nextCount)
-  }
+  // 6. Always count the search. When the paywall is on this enforces the free
+  //    weekly quota; when it is off the same counter still backs the anti-abuse
+  //    ceiling above, so even an unlimited account cannot search without bound.
+  const nextCount = used + 1
+  await admin
+    .from('search_usage')
+    .upsert(
+      { user_id: uid, week_start: weekStart, count: nextCount, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,week_start' }
+    )
+  const newRemaining = unlimited ? null : Math.max(0, FREE_WEEKLY_LIMIT - nextCount)
 
   return json({ results: places, plan, remaining: newRemaining, limit: FREE_WEEKLY_LIMIT })
 }

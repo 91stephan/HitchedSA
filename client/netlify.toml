@@ -4,3 +4,26 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# Security headers applied to every response. These are the safe, high-value
+# ones with no functional trade-off:
+#   X-Frame-Options            stops other sites embedding us in an iframe
+#                              (clickjacking). Our own ads iframe INTO the page,
+#                              which SAMEORIGIN does not affect.
+#   X-Content-Type-Options     stops MIME-sniffing.
+#   Referrer-Policy            do not leak full URLs to third parties.
+#   Permissions-Policy         we use none of these device APIs, so deny them.
+#   Strict-Transport-Security  force HTTPS for a year (the site is HTTPS-only).
+#
+# A Content-Security-Policy is the one meaningful header left out on purpose: it
+# must be tested against live AdSense, Google Analytics, Supabase, Pexels and
+# Google photo domains or it silently breaks ads and images. A tested starting
+# template is in SECURITY.md; enable it there once verified.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
