@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from './Icon'
 
@@ -11,9 +11,15 @@ function StarRating({ rating }) {
   )
 }
 
-export default function VenueCard({ venue, onAddShortlist, onCompareToggle, compareSelected, showCompare }) {
+export default function VenueCard({ venue, onAddShortlist, onCompareToggle, compareSelected, showCompare, onImageMissing, children }) {
   const { venueShortlist } = useApp()
   const [imgError, setImgError] = useState(false)
+  // A new image link (e.g. a refreshed photo) gets a fresh chance to load.
+  useEffect(() => { setImgError(false) }, [venue.image])
+  // Tell the page when there is no usable picture, so it can fetch a new one.
+  useEffect(() => {
+    if (onImageMissing && (!venue.image || imgError)) onImageMissing(venue)
+  }, [venue.image, imgError]) // eslint-disable-line react-hooks/exhaustive-deps
   const isShortlisted = venueShortlist.some((v) => v.id === venue.id)
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${venue.mapsQuery}`
 
@@ -132,6 +138,7 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
           </button>
         </div>
       </div>
+      {children}
     </div>
   )
 }

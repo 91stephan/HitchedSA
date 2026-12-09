@@ -14,7 +14,10 @@ const SCHEMA = {
   author: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
   publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
   url: 'https://hitchedsa.co.za/wedding-venues-guide',
-  dateModified: '2025-05-01',
+  image: 'https://hitchedsa.co.za/images/venue-types/wine-farm.jpg',
+  inLanguage: 'en-ZA',
+  datePublished: '2026-05-13',
+  dateModified: '2026-07-28',
 }
 
 const VENUE_TYPES = [

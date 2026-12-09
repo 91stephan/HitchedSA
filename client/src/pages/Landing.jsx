@@ -28,6 +28,62 @@ const STEPS = [
   { num: '3', title: 'Plan everything in one place', desc: 'Budget, guests, suppliers, checklist, seating, ideas: every tool you need, all connected, all synced to the cloud.' },
 ]
 
+// Short, direct answers to the questions couples actually search for. Shown on
+// the page and mirrored in FAQPage schema so search and AI answer engines can
+// quote them. Keep both in sync by editing only this list.
+const FAQ = [
+  {
+    q: 'Is HitchedSA really free?',
+    a: 'Yes. Every planning tool is free for couples, with no subscription, no premium tier and no credit card needed. The site is funded by the ads you see while you use it.',
+  },
+  {
+    q: 'What can I plan with HitchedSA?',
+    a: 'Venue and supplier search across South Africa, a budget tracker in rand, a guest list with RSVPs, dietary needs and family groups, a month-by-month checklist, a seating planner, a mood board and a wedding notebook, all in one account.',
+  },
+  {
+    q: 'Which areas does the venue search cover?',
+    a: 'All nine provinces, from Cape Town and the Winelands to Johannesburg, Pretoria, Durban, the Garden Route and the Lowveld. Results come from Google Maps, so you see real venues with ratings, photos and contact details.',
+  },
+  {
+    q: 'Can my partner or family see our plans?',
+    a: 'Yes. You can create a view-only link in Settings so your partner or a parent can follow along without being able to change anything.',
+  },
+  {
+    q: 'Does it work on my phone?',
+    a: 'Yes. HitchedSA runs in any modern browser on phone, tablet or laptop, and your plans sync to the cloud so they are the same on every device.',
+  },
+  {
+    q: 'How far ahead should we start planning a South African wedding?',
+    a: 'Most couples start 12 to 18 months before the date. Popular venues, especially wine farms in the Western Cape for summer Saturdays, often book out a year or more ahead, so lock in the venue first.',
+  },
+]
+
+const SCHEMA = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'HitchedSA',
+    url: 'https://hitchedsa.co.za/',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Any (web browser)',
+    inLanguage: 'en-ZA',
+    areaServed: { '@type': 'Country', name: 'South Africa' },
+    description:
+      'Free wedding planner for South African couples: venue and supplier search, budget tracker in rand, guest list, checklist, seating planner and mood board.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'ZAR' },
+    featureList: FEATURES.map((f) => f.title),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+]
+
 export default function Landing() {
   useMeta({
     title: 'Free South African Wedding Planner',
@@ -211,6 +267,27 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        {/* FAQ: plain question-and-answer text for searchers and AI answer engines */}
+        <section className="mb-20 max-w-3xl mx-auto">
+          <PageHeading size="sm" title="Questions" script="couples ask" />
+          <div className="card divide-y" style={{ borderColor: 'var(--color-border)' }}>
+            {FAQ.map(({ q, a }) => (
+              <div key={q} className="py-4 first:pt-0 last:pb-0">
+                <h3 className="font-display text-base font-semibold mb-1.5" style={{ color: 'var(--color-heading)' }}>
+                  {q}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+                  {a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
+        />
 
         {/* Wedding stories from couples who planned with HitchedSA */}
         <Testimonials />

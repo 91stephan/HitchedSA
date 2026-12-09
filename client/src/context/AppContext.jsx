@@ -132,7 +132,11 @@ async function syncTable(table, userId, rows) {
 
 // ─── Row mappers ────────────────────────────────────────────────────────────
 
-const guestToDb = (g, userId) => ({
+// group_name is only sent once the column is known to exist in the database
+// (see SUPABASE_MIGRATION_guest_groups.sql). Sending a missing column would
+// make every guest save fail.
+const guestToDb = (g, userId, withGroup = false) => ({
+  ...(withGroup ? { group_name: (g.group || '').trim() } : {}),
   id:         g.id,
   user_id:    userId,
   name:       g.name       || '',
@@ -157,6 +161,7 @@ const guestFromDb = (r) => ({
   table:     r.table_id    || '',
   plusOne:   r.plus_one,
   ageGroup:  r.age_group   || 'adult',
+  group:     r.group_name  || '',
   createdAt: r.created_at,
 })
 
@@ -316,6 +321,8 @@ export function AppProvider({ children }) {
   const [weddingDate,      setWeddingDateState]      = useState(null)
   const [firstLaunchDone,  setFirstLaunchDone]       = useState(false)
   const [guests,           setGuestsState]           = useState([])
+  const guestGroupColRef = useRef(false)
+  const [guestGroupsReady, setGuestGroupsReady] = useState(false)
   const [budget,           setBudgetState]           = useState(getDefaultBudget())
   const [budgetTotal,      setBudgetTotalState]      = useState(200000)
   const [checklist,        setChecklistState]        = useState(getDefaultChecklist())
@@ -584,6 +591,16 @@ export function AppProvider({ children }) {
       dataIdRef.current = dataId
       const extrasToUpload = applyExtras(profileRes.data, dataId, readOnly)
 
+      // Does the guests table have the family/group column yet?
+      let hasGroupCol = false
+      if (guestsRes.data?.length) hasGroupCol = Object.prototype.hasOwnProperty.call(guestsRes.data[0], 'group_name')
+      else {
+        const probe = await supabase.from('guests').select('group_name').limit(1)
+        hasGroupCol = !probe.error
+      }
+      guestGroupColRef.current = hasGroupCol
+      setGuestGroupsReady(hasGroupCol)
+
       if (guestsRes.data?.length) {
         const mapped = guestsRes.data.map(guestFromDb)
         setGuestsState(mapped)
@@ -691,7 +708,7 @@ export function AppProvider({ children }) {
     const next = typeof val === 'function' ? val(guestsRef.current) : val
     setGuestsState(next)
     guestsRef.current = next
-    if (user) queueSync('guests', user.id, next.map(g => guestToDb(g, user.id)))
+    if (user) queueSync('guests', user.id, next.map(g => guestToDb(g, user.id, guestGroupColRef.current)))
   }, [user, queueSync])
 
   const setBudget = useCallback((val) => {
@@ -745,7 +762,7 @@ export function AppProvider({ children }) {
     if (!user) return
     if (dataLoadedRef.current && !readOnlyRef.current) {
       // A save failed after a good load: re-push the current local state.
-      queueSync('guests',            user.id, guestsRef.current.map(g => guestToDb(g, user.id)))
+      queueSync('guests',            user.id, guestsRef.current.map(g => guestToDb(g, user.id, guestGroupColRef.current)))
       queueSync('budget_categories', user.id, budgetRef.current.map(b => budgetToDb(b, user.id)))
       queueSync('checklist_items',   user.id, checklistRef.current.map((c, i) => checklistToDb(c, user.id, i)))
       queueSync('ideas',             user.id, ideasRef.current.map(i => ideaToDb(i, user.id)))
@@ -827,7 +844,7 @@ export function AppProvider({ children }) {
       weddingDate,       setWeddingDate,
       firstLaunchDone,   completeFirstLaunch,
       profileReady,
-      guests,            setGuests,
+      guests,            setGuests, guestGroupsReady,
       budget,            setBudget,
       budgetTotal,       setBudgetTotal,
       checklist,         setChecklist,

@@ -18,7 +18,10 @@ function buildSchema(a) {
       author: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
       publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
       url: `https://hitchedsa.co.za/articles/${a.slug}`,
-      dateModified: '2026-07-23',
+      image: `https://hitchedsa.co.za/images/articles/${a.slug}.jpg`,
+      inLanguage: 'en-ZA',
+      datePublished: '2026-07-27',
+      dateModified: '2026-07-28',
     },
     {
       '@context': 'https://schema.org',

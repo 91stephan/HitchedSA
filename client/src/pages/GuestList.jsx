@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, Fragment } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import GuestIllustration from '../components/illustrations/GuestIllustration'
@@ -26,12 +26,16 @@ const SORT_OPTIONS = [
   { value: 'rsvp',    label: 'RSVP Status' },
   { value: 'table',   label: 'Table Number' },
   { value: 'age',     label: 'Age Group' },
+  { value: 'group',   label: 'Family / group' },
 ]
 
-const EMPTY_FORM = { name: '', email: '', phone: '', rsvp: 'pending', dietary: 'None', table: '', ageGroup: 'adult' }
+const NO_GROUP = '__none__'
+const groupKey = (g) => (g.group || '').trim().toLowerCase()
+
+const EMPTY_FORM = { name: '', email: '', phone: '', rsvp: 'pending', dietary: 'None', table: '', ageGroup: 'adult', group: '' }
 
 // Parse pasted or uploaded rows into guest objects. Column order matches the
-// CSV export: Name, Email, Phone, RSVP, Dietary, Table, Age Group. Only Name is
+// CSV export: Name, Email, Phone, RSVP, Dietary, Table, Age Group, Group. Only Name is
 // required; a single-column line is treated as just a name.
 function parseGuests(text) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
@@ -54,14 +58,15 @@ function parseGuests(text) {
       dietary: cols[4] || 'None',
       table:   cols[5] || '',
       ageGroup,
+      group:   cols[7] || '',
     })
   }
   return out
 }
 
 function exportCSV(guests) {
-  const headers = ['Name', 'Email', 'Phone', 'RSVP', 'Dietary', 'Table', 'Age Group']
-  const rows = guests.map((g) => [g.name, g.email, g.phone, g.rsvp, g.dietary, g.table, g.ageGroup === 'child' ? 'Child (under 12)' : 'Adult'])
+  const headers = ['Name', 'Email', 'Phone', 'RSVP', 'Dietary', 'Table', 'Age Group', 'Group']
+  const rows = guests.map((g) => [g.name, g.email, g.phone, g.rsvp, g.dietary, g.table, g.ageGroup === 'child' ? 'Child (under 12)' : 'Adult', g.group || ''])
   const csv = [headers, ...rows].map((r) => r.map((c) => `"${c ?? ''}"`).join(',')).join('\n')
   const blob = new Blob([csv], { type: 'text/csv' })
   const url = URL.createObjectURL(blob)
@@ -73,12 +78,14 @@ function exportCSV(guests) {
 }
 
 export default function GuestList() {
-  const { guests, setGuests, guestCount, confirmedCount, pendingCount, declinedCount } = useApp()
+  const { guests, setGuests, guestCount, confirmedCount, pendingCount, declinedCount, guestGroupsReady } = useApp()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [editId, setEditId] = useState(null)
   const [sortBy, setSortBy] = useState('name')
   const [filterRsvp, setFilterRsvp] = useState('all')
+  const [filterGroup, setFilterGroup] = useState('all')
+  const [bulkGroup, setBulkGroup] = useState('')
   const [selectedIds, setSelectedIds] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [showImport, setShowImport] = useState(false)
@@ -121,10 +128,10 @@ export default function GuestList() {
     const e = validate()
     if (Object.keys(e).length) { setErrors(e); return }
     if (editId) {
-      setGuests((prev) => prev.map((g) => g.id === editId ? { ...form, id: editId } : g))
+      setGuests((prev) => prev.map((g) => g.id === editId ? { ...g, ...form, group: form.group.trim(), id: editId } : g))
       setEditId(null)
     } else {
-      setGuests((prev) => [...prev, { ...form, id: `guest_${Date.now()}` }])
+      setGuests((prev) => [...prev, { ...form, group: form.group.trim(), id: `guest_${Date.now()}` }])
     }
     setForm(EMPTY_FORM)
     setErrors({})
@@ -136,6 +143,7 @@ export default function GuestList() {
       name: guest.name, email: guest.email, phone: guest.phone,
       rsvp: guest.rsvp, dietary: guest.dietary, table: guest.table || '',
       ageGroup: guest.ageGroup || 'adult',
+      group: guest.group || '',
     })
     setEditId(guest.id)
     setShowForm(true)
@@ -149,9 +157,37 @@ export default function GuestList() {
   const clearSelection = () => setSelectedIds([])
   const deleteSelected = () => { setGuests((prev) => prev.filter((g) => !selectedIds.includes(g.id))); setSelectedIds([]) }
 
+  // Family / group names in use, spelled the way they were first typed.
+  const groupNames = []
+  const seenGroups = new Set()
+  for (const g of guests) {
+    const k = groupKey(g)
+    if (k && !seenGroups.has(k)) { seenGroups.add(k); groupNames.push(g.group.trim()) }
+  }
+  groupNames.sort((a, b) => a.localeCompare(b))
+  const hasUngrouped = guests.some((g) => !groupKey(g))
+
+  const setGroupForSelected = () => {
+    const name = bulkGroup.trim()
+    setGuests((prev) => prev.map((g) => selectedIds.includes(g.id) ? { ...g, group: name } : g))
+    setBulkGroup('')
+  }
+
   const sortedFiltered = [...guests]
     .filter((g) => filterRsvp === 'all' || g.rsvp === filterRsvp)
+    .filter((g) => filterGroup === 'all'
+      || (filterGroup === NO_GROUP ? !groupKey(g) : groupKey(g) === filterGroup))
     .sort((a, b) => {
+      if (sortBy === 'group') {
+        // Families together (A to Z), people without a group last.
+        const ga = groupKey(a), gb = groupKey(b)
+        if (ga !== gb) {
+          if (!ga) return 1
+          if (!gb) return -1
+          return ga.localeCompare(gb)
+        }
+        return a.name.localeCompare(b.name)
+      }
       if (sortBy === 'name')  return a.name.localeCompare(b.name)
       if (sortBy === 'rsvp')  return a.rsvp.localeCompare(b.rsvp)
       if (sortBy === 'table') return (Number(a.table) || 0) - (Number(b.table) || 0)
@@ -237,6 +273,16 @@ export default function GuestList() {
                 {DIETARY_OPTIONS.map((o) => <option key={o}>{o}</option>)}
               </select>
             </div>
+            {guestGroupsReady && (
+              <div>
+                <label className="label">Family / group</label>
+                <input className="input-field" list="guest-groups" placeholder="e.g. Dlamini family" value={form.group}
+                  onChange={(e) => setForm((f) => ({ ...f, group: e.target.value }))} />
+                <datalist id="guest-groups">
+                  {groupNames.map((n) => <option key={n} value={n} />)}
+                </datalist>
+              </div>
+            )}
             <div>
               <label className="label">Table Number</label>
               <input className="input-field" type="number" placeholder="e.g. 5" value={form.table}
@@ -260,13 +306,25 @@ export default function GuestList() {
             </button>
           ))}
         </div>
-        <div className="ml-auto flex gap-2 items-center">
+        <div className="ml-auto flex gap-2 items-center flex-wrap">
+          {guestGroupsReady && (groupNames.length > 0) && (
+            <select
+              className="input-field text-xs py-1.5 w-auto"
+              value={filterGroup}
+              onChange={(e) => setFilterGroup(e.target.value)}
+              aria-label="Show family or group"
+            >
+              <option value="all">All families / groups</option>
+              {groupNames.map((n) => <option key={n} value={n.toLowerCase()}>{n}</option>)}
+              {hasUngrouped && <option value={NO_GROUP}>No group yet</option>}
+            </select>
+          )}
           <select
             className="input-field text-xs py-1.5 w-auto"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
-            {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {SORT_OPTIONS.filter((o) => o.value !== 'group' || guestGroupsReady).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
           <button
             className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
@@ -280,12 +338,30 @@ export default function GuestList() {
       {/* Bulk actions */}
       {selectedIds.length > 0 && (
         <div
-          className="flex items-center gap-3 p-3 rounded-lg mb-4 text-sm"
+          className="flex flex-wrap items-center gap-3 p-3 rounded-lg mb-4 text-sm"
           style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
         >
           <span style={{ color: 'var(--color-text)' }}>{selectedIds.length} selected</span>
           <button className="btn-ghost text-xs px-3 py-1" onClick={clearSelection}>Clear</button>
           <button className="btn-ghost text-xs px-3 py-1" onClick={selectAll}>Select All</button>
+          {guestGroupsReady && (
+            <span className="inline-flex items-center gap-1.5">
+              <input
+                className="input-field text-xs py-1 w-40"
+                list="guest-groups-bulk"
+                placeholder="Family / group"
+                value={bulkGroup}
+                onChange={(e) => setBulkGroup(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && setGroupForSelected()}
+              />
+              <datalist id="guest-groups-bulk">
+                {groupNames.map((n) => <option key={n} value={n} />)}
+              </datalist>
+              <button className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5" onClick={setGroupForSelected}>
+                <Icon name="users" size={14} /> {bulkGroup.trim() ? 'Set group' : 'Remove group'}
+              </button>
+            </span>
+          )}
           <a
             href={`mailto:?subject=You're Invited!&body=We'd love you to join us on our special day. Please RSVP at: https://hitchedsa.co.za`}
             className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
@@ -330,16 +406,41 @@ export default function GuestList() {
               </tr>
             </thead>
             <tbody>
-              {sortedFiltered.map((guest) => (
+              {sortedFiltered.map((guest, i) => {
+                const k = groupKey(guest)
+                const startsGroup = sortBy === 'group' && guestGroupsReady && (i === 0 || groupKey(sortedFiltered[i - 1]) !== k)
+                const members = startsGroup ? sortedFiltered.filter((g) => groupKey(g) === k) : []
+                const confirmed = members.filter((g) => g.rsvp === 'confirmed').length
+                return (
+                <Fragment key={guest.id}>
+                {startsGroup && (
+                  <tr style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)' }}>
+                    <td colSpan={8} className="py-2 px-4">
+                      <span className="inline-flex items-center gap-2 font-semibold text-sm" style={{ color: 'var(--color-heading)' }}>
+                        <Icon name="users" size={15} style={{ color: 'var(--color-primary)' }} />
+                        {k ? guest.group.trim() : 'No group yet'}
+                        <span className="text-xs font-normal" style={{ color: 'var(--color-text-muted)' }}>
+                          {members.length} {members.length === 1 ? 'guest' : 'guests'}, {confirmed} confirmed
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                )}
                 <tr
-                  key={guest.id}
                   style={{ borderBottom: '1px solid var(--color-border)', background: selectedIds.includes(guest.id) ? 'var(--color-surface)' : undefined }}
                 >
                   <td className="py-2.5 px-4">
                     <input type="checkbox" checked={selectedIds.includes(guest.id)}
                       onChange={() => toggleSelect(guest.id)} style={{ accentColor: 'var(--color-primary)' }} />
                   </td>
-                  <td className="py-2.5 px-4 font-medium" style={{ color: 'var(--color-text)' }}>{guest.name}</td>
+                  <td className="py-2.5 px-4 font-medium" style={{ color: 'var(--color-text)' }}>
+                    {guest.name}
+                    {guestGroupsReady && guest.group && sortBy !== 'group' && (
+                      <div className="text-xs font-normal inline-flex items-center gap-1 mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+                        <Icon name="users" size={12} /> {guest.group}
+                      </div>
+                    )}
+                  </td>
                   <td className="py-2.5 px-4 hidden sm:table-cell">
                     <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{guest.email}</div>
                     <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{guest.phone}</div>
@@ -368,7 +469,9 @@ export default function GuestList() {
                     <button onClick={() => deleteGuest(guest.id)} className="text-xs px-2 py-1 rounded inline-flex items-center" style={{ color: 'var(--color-danger)' }}><Icon name="close" size={14} /></button>
                   </td>
                 </tr>
-              ))}
+                </Fragment>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -386,10 +489,10 @@ export default function GuestList() {
             style={{ background: 'var(--color-surface)', color: 'var(--color-text-muted)' }}
           >
             <p className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>Format (only the name is required):</p>
-            <code style={{ color: 'var(--color-text)' }}>Name, Email, Phone, RSVP, Dietary, Table, Age Group</code>
+            <code style={{ color: 'var(--color-text)' }}>Name, Email, Phone, RSVP, Dietary, Table, Age Group, Group</code>
             <p className="mt-2">Example:</p>
             <code style={{ color: 'var(--color-text)' }}>Nandi Dlamini, nandi@mail.com, 082 123 4567, confirmed, Vegetarian, 5, adult</code>
-            <p className="mt-2">A file exported from HitchedSA works as-is. RSVP accepts pending, confirmed or declined. Age Group accepts adult or child.</p>
+            <p className="mt-2">A file exported from HitchedSA works as-is. RSVP accepts pending, confirmed or declined. Age Group accepts adult or child. Group is the family name, for example Dlamini family.</p>
           </div>
 
           <div>

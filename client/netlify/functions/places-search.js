@@ -204,6 +204,50 @@ export default async (req) => {
     return json({ results })
   }
 
+  // Fresh photos for saved venues. Google's photo links expire, so a venue
+  // saved a while ago loses its picture. Looked up by place id, at most 12 at a
+  // time, and counted against the same weekly lookup cap (one per venue).
+  if (action === 'photos') {
+    const ids = [...new Set((Array.isArray(body.placeIds) ? body.placeIds : [])
+      .map((x) => String(x || ''))
+      .filter((x) => /^[A-Za-z0-9_-]{10,300}$/.test(x)))].slice(0, 12)
+    if (!ids.length) return json({ photos: {} })
+
+    const bucket = lookupBucket(weekStart)
+    const { data: lookupRow } = await admin
+      .from('search_usage')
+      .select('count')
+      .eq('user_id', uid)
+      .eq('week_start', bucket)
+      .maybeSingle()
+    const lookupsUsed = lookupRow?.count || 0
+    if (lookupsUsed + ids.length > LOOKUP_WEEKLY_CAP) {
+      return json({ error: 'limit', message: 'Weekly lookup limit reached. Please try again next week.' }, 429)
+    }
+
+    const photos = {}
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const r = await fetch(`https://places.googleapis.com/v1/places/${id}`, {
+          headers: { 'X-Goog-Api-Key': GOOGLE_KEY, 'X-Goog-FieldMask': 'photos' },
+        })
+        if (!r.ok) return
+        const p = await r.json()
+        const name = p.photos?.[0]?.name
+        photos[id] = name ? await resolvePhoto(name, GOOGLE_KEY) : null
+      } catch { /* leave this one out */ }
+    }))
+
+    await admin
+      .from('search_usage')
+      .upsert(
+        { user_id: uid, week_start: bucket, count: lookupsUsed + ids.length, updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,week_start' }
+      )
+
+    return json({ photos })
+  }
+
   if (action !== 'search') return json({ message: 'Unknown action.' }, 400)
 
   const type = body.type === 'supplier' ? 'supplier' : 'venue'

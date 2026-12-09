@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect } from 'react'
+import { Fragment, useState, useEffect, useRef, useCallback } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import VenueCard from '../components/VenueCard'
@@ -8,7 +8,7 @@ import AdBanner from '../components/AdBanner'
 import Modal from '../components/Modal'
 import UpgradeModal from '../components/UpgradeModal'
 import Celebration from '../components/Celebration'
-import { runSearch, fetchSearchStatus, SEARCH_LIMIT } from '../lib/placesApi'
+import { runSearch, fetchSearchStatus, refreshPlacePhotos, SEARCH_LIMIT } from '../lib/placesApi'
 import PageBackdrop from '../components/PageBackdrop'
 
 const QUICK_LOCATIONS = [
@@ -43,7 +43,7 @@ function mapPlace(place) {
 
 export default function VenueSearch() {
   const {
-    venueShortlist, setVenueShortlist, shortlistNotes, setShortlistNotes, shortlistRatings, setShortlistRatings,
+    venueShortlist, setVenueShortlist, readOnly, shortlistNotes, setShortlistNotes, shortlistRatings, setShortlistRatings,
     setWeddingDate, weddingDate, setVenueLocation, setWeddingBuilder } = useApp()
   const [tab, setTab] = useState('search')
   const [location, setLocation] = useState('')
@@ -61,6 +61,35 @@ export default function VenueSearch() {
   const [plan, setPlan] = useState('free')
   const [remaining, setRemaining] = useState(null)
   const [showUpgrade, setShowUpgrade] = useState(false)
+
+  // Google photo links expire, so saved venues can lose their picture. When a
+  // shortlist card has no working image, ask for a fresh one (each venue at
+  // most once per visit) and keep it on the shortlist so it is saved.
+  const photoTried = useRef(new Set())
+  const photoQueue = useRef(new Set())
+  const photoTimer = useRef(null)
+  const [freshPhotos, setFreshPhotos] = useState({})
+  const requestPhoto = useCallback((venue) => {
+    if (!venue?.id || photoTried.current.has(venue.id)) return
+    photoTried.current.add(venue.id)
+    photoQueue.current.add(venue.id)
+    clearTimeout(photoTimer.current)
+    photoTimer.current = setTimeout(async () => {
+      const ids = [...photoQueue.current].slice(0, 12)
+      photoQueue.current.clear()
+      try {
+        const photos = await refreshPlacePhotos(ids)
+        const found = Object.fromEntries(Object.entries(photos).filter(([, url]) => url))
+        if (!Object.keys(found).length) return
+        setFreshPhotos((prev) => ({ ...prev, ...found }))
+        // Viewing a partner's wedding is view only: show the photo, save nothing.
+        if (!readOnly) {
+          setVenueShortlist((prev) => prev.map((v) => (found[v.id] ? { ...v, image: found[v.id] } : v)))
+        }
+      } catch { /* keep the placeholder */ }
+    }, 400)
+  }, [readOnly, setVenueShortlist])
+  useEffect(() => () => clearTimeout(photoTimer.current), [])
 
   useEffect(() => {
     let active = true
@@ -361,15 +390,16 @@ export default function VenueSearch() {
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {venueShortlist.map((venue) => (
-                  <div key={venue.id} className="flex flex-col gap-3">
                     <VenueCard
-                      venue={venue}
+                      key={venue.id}
+                      venue={freshPhotos[venue.id] ? { ...venue, image: freshPhotos[venue.id] } : venue}
+                      onImageMissing={requestPhoto}
                       onAddShortlist={addToShortlist}
                       onCompareToggle={toggleCompare}
                       compareSelected={compareList.some((v) => v.id === venue.id)}
                       showCompare
-                    />
-                    <div className="card py-3 px-4 space-y-3">
+                    >
+                    <div className="px-5 pb-5 pt-4 space-y-3" style={{ borderTop: '1px solid var(--color-border)' }}>
                       <div>
                         <label className="label text-xs">Your Rating</label>
                         <div className="flex gap-1">
@@ -402,7 +432,7 @@ export default function VenueSearch() {
                         <Icon name="calendar" size={16} /> Book This Venue
                       </button>
                     </div>
-                  </div>
+                  </VenueCard>
                 ))}
               </div>
             </>

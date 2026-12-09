@@ -18,6 +18,18 @@ const { render, ROUTES } = await import(
 
 const template = readFileSync(join(distDir, 'index.html'), 'utf8')
 
+// App shell for every URL that is not a prerendered public page (the signed-in
+// app, partner join links and unknown URLs). Served by the /* rewrite in
+// _redirects. Marked noindex so search engines never index a blank shell or a
+// mistyped URL as if it were a real page.
+writeFileSync(
+  join(distDir, 'app.html'),
+  template.replace(
+    /<title>[^<]*<\/title>/,
+    (t) => `${t}\n    <meta name="robots" content="noindex, follow" />`
+  )
+)
+
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 // Default social-share card for pages without their own image (homepage, guides).
@@ -35,6 +47,9 @@ const HOME_STRUCTURED_DATA = [
     name: 'HitchedSA',
     url: 'https://hitchedsa.co.za',
     logo: 'https://hitchedsa.co.za/favicon.svg',
+    email: '21rssolutions@gmail.com',
+    areaServed: { '@type': 'Country', name: 'South Africa' },
+    knowsAbout: ['wedding planning', 'South African wedding venues', 'wedding budgets', 'wedding suppliers'],
     description:
       'A free, all-in-one wedding planning platform built for South African couples: venue search, budget tracker, guest list, checklist, seating planner and more.',
   },
@@ -43,6 +58,8 @@ const HOME_STRUCTURED_DATA = [
     '@type': 'WebSite',
     name: 'HitchedSA',
     url: 'https://hitchedsa.co.za',
+    inLanguage: 'en-ZA',
+    publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
   },
 ]
 
@@ -66,13 +83,19 @@ for (const { path, title, description, image } of ROUTES) {
   const appHtml = render(path)
   const canonical = `https://hitchedsa.co.za${path === '/' ? '/' : path}`
   const ogImage = image ? `https://hitchedsa.co.za${image}` : DEFAULT_OG_IMAGE
+  const isArticle =
+    path.startsWith('/articles/') ||
+    path.startsWith('/wedding-venues/') ||
+    path === '/wedding-guide' ||
+    path === '/wedding-venues-guide'
 
   const headTags = [
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${isArticle ? 'article' : 'website'}" />`,
+    `<meta property="og:locale" content="en_ZA" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:site_name" content="HitchedSA" />`,
     `<meta property="og:image" content="${esc(ogImage)}" />`,
@@ -113,5 +136,38 @@ const sitemap =
   `${sitemapUrls.join('\n')}\n` +
   `</urlset>\n`
 writeFileSync(join(distDir, 'sitemap.xml'), sitemap)
+
+// llms.txt: a plain-text map of the site for AI answer engines (ChatGPT,
+// Perplexity, Gemini, Claude). Built from ROUTES so it lists every public page.
+const clean = (t) => t.replace(/ \| HitchedSA$/, '')
+const link = (r) => `- [${clean(r.title)}](https://hitchedsa.co.za${r.path}): ${r.description}`
+const group = (test) => ROUTES.filter((r) => test(r.path)).map(link).join('\n')
+const llms = `# HitchedSA
+
+> HitchedSA is a free online wedding planner built for South African couples. It combines venue and supplier search across all nine provinces (powered by Google Maps), a budget tracker in rand, a guest list with RSVPs and family groups, a wedding checklist, a seating planner, a mood board and a notebook in one account. It is free for couples, with no subscription or credit card, and is funded by advertising.
+
+Key facts:
+- Website: https://hitchedsa.co.za
+- Audience: couples planning a wedding in South Africa
+- Price: free for couples (ZAR 0)
+- Works in any web browser on phone, tablet or laptop, with plans synced to the cloud
+- Contact: 21rssolutions@gmail.com
+
+## Planning guides
+${group((p) => ['/wedding-guide', '/wedding-venues-guide'].includes(p))}
+
+## Wedding venues by province
+${group((p) => p === '/wedding-venues' || p.startsWith('/wedding-venues/'))}
+
+## Articles
+${group((p) => p === '/articles' || p.startsWith('/articles/'))}
+
+## About the planner
+${group((p) => ['/', '/demo', '/about', '/contact'].includes(p))}
+
+## Optional
+${group((p) => ['/privacy', '/terms'].includes(p))}
+`
+writeFileSync(join(distDir, 'llms.txt'), llms)
 console.log(`\n✓ prerendered ${count} public routes`)
 console.log(`✓ generated sitemap.xml with ${sitemapUrls.length} urls`)

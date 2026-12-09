@@ -56,6 +56,12 @@ export async function lookupPlace(textQuery, local = true) {
   return data.results || []
 }
 
+// Fresh photo links for saved venues, as { [placeId]: url | null }.
+export async function refreshPlacePhotos(placeIds) {
+  const data = await call({ action: 'photos', placeIds })
+  return data.photos || {}
+}
+
 // Lightweight plan + remaining lookup, no search performed.
 export function fetchSearchStatus() {
   return call({ action: 'status' })

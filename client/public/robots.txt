@@ -14,5 +14,7 @@ Disallow: /wedding$
 Disallow: /notebook
 Disallow: /settings
 Disallow: /admin
+Disallow: /join/
+Disallow: /app.html
 
 Sitemap: https://hitchedsa.co.za/sitemap.xml

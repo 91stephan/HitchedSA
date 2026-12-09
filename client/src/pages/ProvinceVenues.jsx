@@ -28,7 +28,10 @@ function buildSchema(p) {
       author: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
       publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
       url: `https://hitchedsa.co.za/wedding-venues/${p.slug}`,
-      dateModified: '2026-07-23',
+      image: `https://hitchedsa.co.za${p.image}`,
+      inLanguage: 'en-ZA',
+      datePublished: '2026-07-23',
+      dateModified: '2026-07-28',
     },
     {
       '@context': 'https://schema.org',

@@ -13,6 +13,9 @@ const SCHEMA = {
   author: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
   publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
   url: 'https://hitchedsa.co.za/wedding-guide',
+  image: 'https://hitchedsa.co.za/images/provinces/western-cape.jpg',
+  inLanguage: 'en-ZA',
+  datePublished: '2026-05-13',
   dateModified: '2026-07-28',
 }
 
