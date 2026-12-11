@@ -8,6 +8,7 @@ import FloralDivider from '../components/FloralDivider'
 import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 // Time-based groups (when date is set)
 function getMonthsOut(weddingDate) {
@@ -17,23 +18,25 @@ function getMonthsOut(weddingDate) {
 }
 
 const PHASE_GROUPS = {
-  early: { label: 'Early Planning', icon: 'seedling', color: 'var(--color-success)' },
-  serious: { label: 'Getting Serious', icon: 'clipboard', color: 'var(--color-accent)' },
-  final: { label: 'Final Stretch', icon: 'flagFinish', color: 'var(--color-primary)' },
-  week: { label: 'Wedding Week', icon: 'rings', color: 'var(--color-danger)' },
+  early: { label: tx('Early Planning'), icon: 'seedling', color: 'var(--color-success)' },
+  serious: { label: tx('Getting Serious'), icon: 'clipboard', color: 'var(--color-accent)' },
+  final: { label: tx('Final Stretch'), icon: 'flagFinish', color: 'var(--color-primary)' },
+  week: { label: tx('Wedding Week'), icon: 'rings', color: 'var(--color-danger)' },
 }
 
 const TIME_GROUPS = [
-  { key: '12', label: '12 Months Out', icon: 'calendar', phases: ['early'], months: [9, Infinity] },
-  { key: '6', label: '6 Months Out', icon: 'calendar', phases: ['serious'], months: [3, 9] },
-  { key: '3', label: '3 Months Out', icon: 'calendar', phases: ['final'], months: [1, 3] },
-  { key: '1', label: '1 Month Out', icon: 'hourglass', phases: ['week'], months: [0, 1] },
+  { key: '12', label: tx('12 Months Out'), icon: 'calendar', phases: ['early'], months: [9, Infinity] },
+  { key: '6', label: tx('6 Months Out'), icon: 'calendar', phases: ['serious'], months: [3, 9] },
+  { key: '3', label: tx('3 Months Out'), icon: 'calendar', phases: ['final'], months: [1, 3] },
+  { key: '1', label: tx('1 Month Out'), icon: 'hourglass', phases: ['week'], months: [0, 1] },
 ]
 
 // Shows which supplier was chosen for the piece a task belongs to, linking to
 // that card on the Wedding Builder.
 function PieceLink({ piece, item }) {
+  const t = useT()
   const chosen = item && item.status !== 'open' && item.name
+  const pieceLabel = t(piece.label)
   return (
     <Link
       to={`/wedding#piece-${piece.key}`}
@@ -43,16 +46,17 @@ function PieceLink({ piece, item }) {
           ? { background: 'linear-gradient(135deg, var(--color-primary-light), var(--color-accent-light))', color: 'var(--color-text)' }
           : { background: 'var(--color-surface)', color: chosen ? 'var(--color-text)' : 'var(--color-text-muted)' }
       }
-      title={chosen ? `${piece.label}: ${item.name}` : `Add your ${piece.label.toLowerCase()} on the Wedding Builder`}
+      title={chosen ? `${pieceLabel}: ${item.name}` : t('Add your {piece} on the Wedding Builder', { piece: pieceLabel.toLowerCase() })}
     >
       <Icon name={item?.status === 'booked' ? 'check' : piece.icon} size={11} />
-      <span className="truncate">{chosen ? item.name : `Add ${piece.label.toLowerCase()}`}</span>
+      <span className="truncate">{chosen ? item.name : t('Add {piece}', { piece: pieceLabel.toLowerCase() })}</span>
     </Link>
   )
 }
 
 function ChecklistItem({ task, pieces, builderItems, onToggle, onUpdateNotes, onUpdateDueDate, onDelete }) {
   const [expanded, setExpanded] = useState(false)
+  const t = useT()
 
   return (
     <div
@@ -79,7 +83,7 @@ function ChecklistItem({ task, pieces, builderItems, onToggle, onUpdateNotes, on
           }}
           onClick={() => setExpanded((e) => !e)}
         >
-          {task.label}
+          {t(task.label)}
         </span>
         {pieces.slice(0, 1).map((p) => (
           <PieceLink key={p.key} piece={p} item={builderItems[p.key]} />
@@ -104,17 +108,17 @@ function ChecklistItem({ task, pieces, builderItems, onToggle, onUpdateNotes, on
       {expanded && (
         <div className="mt-3 pl-8 space-y-2 animate-fade-in">
           <div>
-            <label className="label text-xs">Notes</label>
+            <label className="label text-xs">{t('Notes')}</label>
             <textarea
               className="input-field text-xs"
               rows={2}
-              placeholder="Add notes or details..."
+              placeholder={t('Add notes or details...')}
               value={task.notes}
               onChange={(e) => onUpdateNotes(task.id, e.target.value)}
             />
           </div>
           <div>
-            <label className="label text-xs">Due Date</label>
+            <label className="label text-xs">{t('Due Date')}</label>
             <input
               type="date"
               className="input-field text-xs"
@@ -130,6 +134,7 @@ function ChecklistItem({ task, pieces, builderItems, onToggle, onUpdateNotes, on
 
 export default function Checklist() {
   const { checklist, setChecklist, weddingDate, checklistProgress, checklistDone, weddingBuilder } = useApp()
+  const t = useT()
   const [showAddModal, setShowAddModal] = useState(false)
   const [newTaskLabel, setNewTaskLabel] = useState('')
   const [newTaskPhase, setNewTaskPhase] = useState('early')
@@ -137,13 +142,13 @@ export default function Checklist() {
 
   const monthsOut = getMonthsOut(weddingDate)
 
-  const toggleTask = (id) => setChecklist((prev) => prev.map((t) => t.id === id ? { ...t, done: !t.done } : t))
-  const updateNotes = (id, notes) => setChecklist((prev) => prev.map((t) => t.id === id ? { ...t, notes } : t))
-  const updateDueDate = (id, dueDate) => setChecklist((prev) => prev.map((t) => t.id === id ? { ...t, dueDate } : t))
-  const deleteTask = (id) => setChecklist((prev) => prev.filter((t) => t.id !== id))
+  const toggleTask = (id) => setChecklist((prev) => prev.map((task) => task.id === id ? { ...task, done: !task.done } : task))
+  const updateNotes = (id, notes) => setChecklist((prev) => prev.map((task) => task.id === id ? { ...task, notes } : task))
+  const updateDueDate = (id, dueDate) => setChecklist((prev) => prev.map((task) => task.id === id ? { ...task, dueDate } : task))
+  const deleteTask = (id) => setChecklist((prev) => prev.filter((task) => task.id !== id))
 
   const addCustomTask = () => {
-    if (!newTaskLabel.trim()) { setAddError('Task label is required'); return }
+    if (!newTaskLabel.trim()) { setAddError(tx('Task label is required')); return }
     setChecklist((prev) => [...prev, {
       id: `task_custom_${Date.now()}`,
       label: newTaskLabel.trim(),
@@ -159,14 +164,14 @@ export default function Checklist() {
   const groups = weddingDate
     ? TIME_GROUPS.map((g) => ({
         ...g,
-        tasks: checklist.filter((t) => g.phases.includes(t.phase)),
+        tasks: checklist.filter((task) => g.phases.includes(task.phase)),
       }))
     : Object.entries(PHASE_GROUPS).map(([key, meta]) => ({
         key,
         label: meta.label,
         icon: meta.icon,
         color: meta.color,
-        tasks: checklist.filter((t) => t.phase === key),
+        tasks: checklist.filter((task) => task.phase === key),
       }))
 
   return (
@@ -174,14 +179,14 @@ export default function Checklist() {
     <PageBackdrop src="/images/suppliers/decor.jpg" />
     <PageHero
       image="/images/suppliers/decor.jpg"
-      title="Wedding"
-      script="checklist"
-      subtitle={weddingDate ? 'Tasks grouped by how far out from your wedding day' : 'Tasks grouped by planning phase'}
+      title={t('Wedding')}
+      script={t('checklist')}
+      subtitle={weddingDate ? t('Tasks grouped by how far out from your wedding day') : t('Tasks grouped by planning phase')}
     />
     <div className="max-w-4xl mx-auto px-4 pb-8 animate-fade-in">
       <div className="flex justify-center mb-6">
         <button className="btn-primary text-sm" onClick={() => setShowAddModal(true)}>
-          + Custom Task
+          {t('+ Custom Task')}
         </button>
       </div>
 
@@ -189,7 +194,7 @@ export default function Checklist() {
       <div className="card mb-6">
         <div className="flex justify-between items-center mb-3">
           <h2 className="font-display text-base font-semibold" style={{ color: 'var(--color-accent)' }}>
-            Overall Progress
+            {t('Overall Progress')}
           </h2>
           <span className="font-display text-2xl font-bold" style={{ color: 'var(--color-primary)' }}>
             {checklistProgress}%
@@ -199,7 +204,7 @@ export default function Checklist() {
           <div className="progress-bar-fill" style={{ width: `${checklistProgress}%` }} />
         </div>
         <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-          {checklistDone} of {checklist.length} tasks completed
+          {t('{done} of {total} tasks completed', { done: checklistDone, total: checklist.length })}
         </p>
       </div>
 
@@ -211,7 +216,7 @@ export default function Checklist() {
       <div className="space-y-6">
         {groups.map((group) => {
           const donePct = group.tasks.length > 0
-            ? Math.round((group.tasks.filter((t) => t.done).length / group.tasks.length) * 100)
+            ? Math.round((group.tasks.filter((task) => task.done).length / group.tasks.length) * 100)
             : 0
           return (
             <div key={group.key}>
@@ -221,16 +226,16 @@ export default function Checklist() {
                   style={{ color: group.color || 'var(--color-text)' }}
                 >
                   <Icon name={group.icon} size={16} />
-                  <span>{group.label}</span>
+                  <span>{t(group.label)}</span>
                 </h2>
                 <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                  {group.tasks.filter((t) => t.done).length}/{group.tasks.length} done · {donePct}%
+                  {t('{done}/{total} done · {pct}%', { done: group.tasks.filter((task) => task.done).length, total: group.tasks.length, pct: donePct })}
                 </span>
               </div>
 
               {group.tasks.length === 0 ? (
                 <div className="text-xs p-3 rounded-lg" style={{ background: 'var(--color-surface)', color: 'var(--color-text-muted)' }}>
-                  No tasks in this phase yet.
+                  {t('No tasks in this phase yet.')}
                 </div>
               ) : (
                 group.tasks.map((task) => (
@@ -252,30 +257,30 @@ export default function Checklist() {
       </div>
 
       {/* Add Custom Task Modal */}
-      <Modal open={showAddModal} onClose={() => { setShowAddModal(false); setAddError('') }} title="Add Custom Task">
+      <Modal open={showAddModal} onClose={() => { setShowAddModal(false); setAddError('') }} title={t('Add Custom Task')}>
         <div className="space-y-4">
           <div>
-            <label className="label">Task Description *</label>
+            <label className="label">{t('Task Description *')}</label>
             <input
               className="input-field"
-              placeholder="e.g. Taste test cake flavours"
+              placeholder={t('e.g. Taste test cake flavours')}
               value={newTaskLabel}
               onChange={(e) => { setNewTaskLabel(e.target.value); setAddError('') }}
               onKeyDown={(e) => e.key === 'Enter' && addCustomTask()}
             />
-            {addError && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{addError}</p>}
+            {addError && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{t(addError)}</p>}
           </div>
           <div>
-            <label className="label">Planning Phase</label>
+            <label className="label">{t('Planning Phase')}</label>
             <select className="input-field" value={newTaskPhase} onChange={(e) => setNewTaskPhase(e.target.value)}>
               {Object.entries(PHASE_GROUPS).map(([key, meta]) => (
-                <option key={key} value={key}>{meta.label}</option>
+                <option key={key} value={key}>{t(meta.label)}</option>
               ))}
             </select>
           </div>
           <div className="flex gap-3">
-            <button className="btn-outline flex-1" onClick={() => setShowAddModal(false)}>Cancel</button>
-            <button className="btn-primary flex-1" onClick={addCustomTask}>Add Task</button>
+            <button className="btn-outline flex-1" onClick={() => setShowAddModal(false)}>{t('Cancel')}</button>
+            <button className="btn-primary flex-1" onClick={addCustomTask}>{t('Add Task')}</button>
           </div>
         </div>
       </Modal>

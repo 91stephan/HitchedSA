@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { allPieces } from '../content/weddingPieces'
+import { useT, tx } from '../i18n/I18nContext'
 
 // A hand-drawn style mind map of the whole wedding. It is display only and is
 // built fresh from the planner data every render, so it is always up to date.
@@ -17,10 +18,10 @@ const INK = {
 }
 
 const PHASES = [
-  { key: 'early',   label: 'Early Planning',  color: INK.green },
-  { key: 'serious', label: 'Getting Serious', color: INK.orange },
-  { key: 'final',   label: 'Final Stretch',   color: INK.purple },
-  { key: 'week',    label: 'Wedding Week',    color: INK.red },
+  { key: 'early',   label: tx('Early Planning'), color: INK.green },
+  { key: 'serious', label: tx('Getting Serious'), color: INK.orange },
+  { key: 'final',   label: tx('Final Stretch'), color: INK.purple },
+  { key: 'week',    label: tx('Wedding Week'), color: INK.red },
 ]
 
 const TEAM_KEYS  = ['officiant', 'photographer', 'videographer', 'catering', 'dj', 'beauty', 'transport']
@@ -45,22 +46,22 @@ const fmtDate = (d) =>
 
 const statusState = (status) => (status === 'booked' ? 'done' : status === 'considering' ? 'part' : 'todo')
 
-function pieceLeaf(piece, item) {
+function pieceLeaf(piece, item, t) {
   const status = item?.status || 'open'
   const name = status !== 'open' && item?.name ? item.name : ''
   return {
-    text: name ? `${piece.label}: ${name}` : piece.label,
+    text: name ? t('{piece}: {name}', { piece: t(piece.label), name }) : t(piece.label),
     state: statusState(status),
   }
 }
 
 // Shorten a long list so one branch never swamps the page.
-function capLeaves(leaves) {
+function capLeaves(leaves, t) {
   if (leaves.length <= MAX_LEAVES) return leaves
-  return [...leaves.slice(0, MAX_LEAVES - 1), { text: `+ ${leaves.length - MAX_LEAVES + 1} more`, state: 'info' }]
+  return [...leaves.slice(0, MAX_LEAVES - 1), { text: t('+ {count} more', { count: leaves.length - MAX_LEAVES + 1 }), state: 'info' }]
 }
 
-function buildBranches({ weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal }) {
+function buildBranches({ weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal }, t) {
   const items = weddingBuilder.items || {}
   const pieces = allPieces(weddingBuilder)
   const byKey = Object.fromEntries(pieces.map((p) => [p.key, p]))
@@ -70,64 +71,64 @@ function buildBranches({ weddingBuilder, weddingDate, checklist, guests, budget,
   const venueLeaves = [
     venue?.name && venue.status !== 'open'
       ? { text: venue.name, state: statusState(venue.status) }
-      : { text: 'Venue not chosen yet', state: 'todo' },
-    weddingDate ? { text: fmtDate(weddingDate), state: 'done' } : { text: 'No date set yet', state: 'todo' },
+      : { text: t('Venue not chosen yet'), state: 'todo' },
+    weddingDate ? { text: fmtDate(weddingDate), state: 'done' } : { text: t('No date set yet'), state: 'todo' },
   ]
-  if (venue?.time) venueLeaves.push({ text: `Ceremony at ${venue.time}`, state: 'info' })
+  if (venue?.time) venueLeaves.push({ text: t('Ceremony at {time}', { time: venue.time }), state: 'info' })
   if (venue?.location) venueLeaves.push({ text: venue.location, state: 'info' })
 
   const custom = pieces.filter((p) => p.custom)
-  const teamLeaves  = TEAM_KEYS.map((k) => pieceLeaf(byKey[k], items[k]))
-  const styleLeaves = [...STYLE_KEYS.map((k) => byKey[k]), ...custom].map((p) => pieceLeaf(p, items[p.key]))
+  const teamLeaves  = TEAM_KEYS.map((k) => pieceLeaf(byKey[k], items[k], t))
+  const styleLeaves = [...STYLE_KEYS.map((k) => byKey[k]), ...custom].map((p) => pieceLeaf(p, items[p.key], t))
 
   const confirmed = guests.filter((g) => g.rsvp === 'confirmed').length
   const declined  = guests.filter((g) => g.rsvp === 'declined').length
   const pending   = guests.length - confirmed - declined
   const guestLeaves = guests.length
     ? [
-        { text: `${guests.length} invited`, state: 'info' },
-        { text: `${confirmed} confirmed`, state: confirmed ? 'done' : 'todo' },
-        { text: `${pending} still to reply`, state: pending ? 'part' : 'done' },
-        { text: `${declined} declined`, state: 'info' },
+        { text: t('{count} invited', { count: guests.length }), state: 'info' },
+        { text: t('{count} confirmed', { count: confirmed }), state: confirmed ? 'done' : 'todo' },
+        { text: t('{count} still to reply', { count: pending }), state: pending ? 'part' : 'done' },
+        { text: t('{count} declined', { count: declined }), state: 'info' },
       ]
-    : [{ text: 'No guests added yet', state: 'todo' }]
+    : [{ text: t('No guests added yet'), state: 'todo' }]
 
   const spent = budget.reduce((s, b) => s + (Number(b.spent) || 0), 0)
   const left = (Number(budgetTotal) || 0) - spent
   const deposits = budget.filter((b) => b.depositPaid).length
   const budgetLeaves = [
-    { text: `Budget ${rand(budgetTotal)}`, state: 'info' },
-    { text: `Spent ${rand(spent)}`, state: spent ? 'done' : 'todo' },
+    { text: t('Budget {amount}', { amount: rand(budgetTotal) }), state: 'info' },
+    { text: t('Spent {amount}', { amount: rand(spent) }), state: spent ? 'done' : 'todo' },
     left >= 0
-      ? { text: `${rand(left)} left`, state: 'info' }
-      : { text: `Over by ${rand(-left)}`, state: 'over' },
-    { text: `${deposits} deposit${deposits === 1 ? '' : 's'} paid`, state: deposits ? 'done' : 'todo' },
+      ? { text: t('{amount} left', { amount: rand(left) }), state: 'info' }
+      : { text: t('Over by {amount}', { amount: rand(-left) }), state: 'over' },
+    { text: deposits === 1 ? t('1 deposit paid') : t('{count} deposits paid', { count: deposits }), state: deposits ? 'done' : 'todo' },
   ]
 
   const right = [
-    { label: 'Venue & Date',   color: INK.pink,   leaves: venueLeaves },
-    { label: 'The Team',       color: INK.blue,   leaves: teamLeaves },
-    { label: 'Style & Extras', color: INK.plum,   leaves: capLeaves(styleLeaves) },
-    { label: 'Guests',         color: INK.teal,   leaves: guestLeaves },
-    { label: 'Budget',         color: INK.gold,   leaves: budgetLeaves },
+    { label: t('Venue & Date'), color: INK.pink,   leaves: venueLeaves },
+    { label: t('The Team'), color: INK.blue,   leaves: teamLeaves },
+    { label: t('Style & Extras'), color: INK.plum,   leaves: capLeaves(styleLeaves, t) },
+    { label: t('Guests'), color: INK.teal,   leaves: guestLeaves },
+    { label: t('Budget'), color: INK.gold,   leaves: budgetLeaves },
   ]
 
   // Left side: the checklist, one branch per planning phase
   const known = PHASES.map((p) => p.key)
   const phases = [...PHASES]
-  if (checklist.some((t) => !known.includes(t.phase))) {
-    phases.push({ key: '__other', label: 'Other Tasks', color: INK.blue })
+  if (checklist.some((task) => !known.includes(task.phase))) {
+    phases.push({ key: '__other', label: tx('Other Tasks'), color: INK.blue })
   }
   const left_ = phases.map((p) => {
-    const tasks = checklist.filter((t) => (p.key === '__other' ? !known.includes(t.phase) : t.phase === p.key))
-    const done = tasks.filter((t) => t.done).length
+    const tasks = checklist.filter((task) => (p.key === '__other' ? !known.includes(task.phase) : task.phase === p.key))
+    const done = tasks.filter((task) => task.done).length
     return {
-      label: p.label,
+      label: t(p.label),
       sub: tasks.length ? `${done}/${tasks.length}` : '',
       color: p.color,
       leaves: tasks.length
-        ? capLeaves(tasks.map((t) => ({ text: t.label, state: t.done ? 'done' : 'todo' })))
-        : [{ text: 'No tasks here', state: 'info' }],
+        ? capLeaves(tasks.map((task) => ({ text: t(task.label), state: task.done ? 'done' : 'todo' })), t)
+        : [{ text: t('No tasks here'), state: 'info' }],
     }
   })
 
@@ -206,6 +207,7 @@ function Marker({ x, state, color }) {
 }
 
 function Branch({ b, cy }) {
+  const t = useT()
   const d = b.dir
   const fs = 30
   const labelW = b.label.length * fs * 0.42 + 28
@@ -242,7 +244,7 @@ function Branch({ b, cy }) {
       </g>
       {b.sub && (
         <text x={lx} y={b.y + 38} textAnchor="middle" fontFamily={HAND} fontSize="18" fill={b.color} fontWeight="700">
-          {b.sub} done
+          {t('{progress} done', { progress: b.sub })}
         </text>
       )}
 
@@ -268,19 +270,20 @@ function Branch({ b, cy }) {
 }
 
 export default function WeddingMindMap({ partners, weddingDate, weddingBuilder, checklist, guests, budget, budgetTotal }) {
+  const t = useT()
   const { right, left, height } = useMemo(() => {
-    const { right, left } = buildBranches({ weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal })
+    const { right, left } = buildBranches({ weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal }, t)
     const height = Math.max(sideHeight(right), sideHeight(left), 520) + PAD * 2
     return { right: layoutSide(right, height, 1), left: layoutSide(left, height, -1), height }
-  }, [weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal])
+  }, [weddingBuilder, weddingDate, checklist, guests, budget, budgetTotal, t])
 
   const cy = height / 2
-  const names = partners?.partner1 && partners?.partner2 ? `${partners.partner1} & ${partners.partner2}` : 'Our Wedding'
+  const names = partners?.partner1 && partners?.partner2 ? `${partners.partner1} & ${partners.partner2}` : t('Our Wedding')
   const nameSize = names.length > 20 ? 40 : 50
 
   return (
     <div className="rounded-2xl overflow-x-auto" style={{ background: '#fffdf8', border: '1px solid #eee6da', boxShadow: '0 4px 16px rgba(0,0,0,0.07)' }}>
-      <svg viewBox={`0 0 ${W} ${height}`} className="w-full h-auto block" style={{ minWidth: 980 }} role="img" aria-label="Mind map of your wedding plans">
+      <svg viewBox={`0 0 ${W} ${height}`} className="w-full h-auto block" style={{ minWidth: 980 }} role="img" aria-label={t('Mind map of your wedding plans')}>
         {/* Doodles */}
         <Heart x={70} y={60} s={1.1} color={INK.pink} rotate={-12} />
         <Heart x={W - 80} y={70} s={0.9} color={INK.purple} rotate={10} />
@@ -300,7 +303,7 @@ export default function WeddingMindMap({ partners, weddingDate, weddingBuilder, 
         </text>
         <path d={`M${CX - 120},${cy + 22} q30,-10 60,0 t60,0 t60,0 t60,0`} stroke={INK.gold} strokeWidth="2.5" fill="none" strokeLinecap="round" />
         <text x={CX} y={cy + 52} textAnchor="middle" fontFamily={HAND} fontSize="22" fill="#6b6b6b">
-          {weddingDate ? fmtDate(weddingDate) : 'Date to be decided'}
+          {weddingDate ? fmtDate(weddingDate) : t('Date to be decided')}
         </text>
       </svg>
     </div>

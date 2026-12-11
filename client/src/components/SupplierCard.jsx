@@ -1,5 +1,6 @@
 import { useApp } from '../context/AppContext'
 import Icon from './Icon'
+import { useT } from '../i18n/I18nContext'
 
 function StarRating({ rating }) {
   return (
@@ -12,6 +13,7 @@ function StarRating({ rating }) {
 
 export default function SupplierCard({ supplier, categoryImage }) {
   const { supplierShortlist, setSupplierShortlist } = useApp()
+  const t = useT()
   const isShortlisted = supplierShortlist.some((s) => s.id === supplier.id)
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${supplier.mapsQuery}`
@@ -57,7 +59,7 @@ export default function SupplierCard({ supplier, categoryImage }) {
       )}
 
       <div className="mb-4">
-        <span className="tag" style={{ background: 'var(--color-primary-light)' }}>{supplier.priceRange}</span>
+        <span className="tag" style={{ background: 'var(--color-primary-light)' }}>{t(supplier.priceRange)}</span>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -67,7 +69,7 @@ export default function SupplierCard({ supplier, categoryImage }) {
           rel="noopener noreferrer"
           className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
         >
-          <Icon name="map" size={14} /> Maps
+          <Icon name="map" size={14} /> {t('Maps')}
         </a>
         {supplier.contact && (
           <a
@@ -88,7 +90,7 @@ export default function SupplierCard({ supplier, categoryImage }) {
           }}
         >
           <Icon name="heart" size={14} filled={isShortlisted} />
-          {isShortlisted ? 'Saved' : 'Shortlist'}
+          {isShortlisted ? t('Saved') : t('Shortlist')}
         </button>
       </div>
     </div>

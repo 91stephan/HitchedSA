@@ -15,6 +15,8 @@ Disallow: /notebook
 Disallow: /settings
 Disallow: /admin
 Disallow: /join/
+Disallow: /rsvp/
+Disallow: /invitations
 Disallow: /app.html
 
 Sitemap: https://hitchedsa.co.za/sitemap.xml

@@ -15,6 +15,7 @@ import ChecklistIllustration from '../components/illustrations/ChecklistIllustra
 import PageBackdrop from '../components/PageBackdrop'
 import PageHero from '../components/PageHero'
 import { allPieces } from '../content/weddingPieces'
+import { useT } from '../i18n/I18nContext'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1920&q=80'
 
@@ -38,16 +39,16 @@ function skyFor(id) {
 }
 
 // Turn a day's forecast into one line of plain planning advice.
-function weddingVerdict(d) {
+function weddingVerdict(d, t) {
   if (!d) return null
   const rain = d.pop != null ? Math.round(d.pop * 100) : 0
   const stormy = d.conditionId >= 200 && d.conditionId < 600
-  if (stormy || rain >= 60) return 'Rain looks likely. Line up a wet-weather backup so the day runs smoothly.'
-  if (rain >= 30) return `About a ${rain}% chance of rain. Worth keeping a plan B ready, just in case.`
-  if (d.hi != null && d.hi >= 30) return 'A warm one is on the cards. Plan for shade and plenty of water for your guests.'
-  if (d.lo != null && d.lo <= 10) return 'Cooler conditions expected. Heaters or blankets will keep the evening comfortable.'
-  if (d.conditionId === 800 && d.temp >= 16 && d.temp <= 28) return 'Beautiful conditions for an outdoor celebration.'
-  return 'Mild, settled conditions look set for your day.'
+  if (stormy || rain >= 60) return t('Rain looks likely. Line up a wet-weather backup so the day runs smoothly.')
+  if (rain >= 30) return t('About a {rain}% chance of rain. Worth keeping a plan B ready, just in case.', { rain })
+  if (d.hi != null && d.hi >= 30) return t('A warm one is on the cards. Plan for shade and plenty of water for your guests.')
+  if (d.lo != null && d.lo <= 10) return t('Cooler conditions expected. Heaters or blankets will keep the evening comfortable.')
+  if (d.conditionId === 800 && d.temp >= 16 && d.temp <= 28) return t('Beautiful conditions for an outdoor celebration.')
+  return t('Mild, settled conditions look set for your day.')
 }
 
 function WeatherStat({ icon, label, value }) {
@@ -76,6 +77,7 @@ function ForecastDay({ day, label, highlight }) {
 }
 
 function WeatherWidget({ venueLocation, weddingDate }) {
+  const t = useT()
   const [data, setData] = useState(null) // { cityName, days: [...] }
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -138,12 +140,12 @@ function WeatherWidget({ venueLocation, weddingDate }) {
       <div className="card p-8 text-center" style={{ background: 'var(--color-surface)', border: '1px dashed var(--color-border)' }}>
         <div className="flex justify-center mb-3"><Icon name="cloudSun" size={44} style={{ color: 'var(--color-primary)' }} /></div>
         <p className="font-display text-base font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
-          Wedding Day Weather
+          {t('Wedding Day Weather')}
         </p>
         <p className="text-sm mb-4 max-w-xs mx-auto" style={{ color: 'var(--color-text-muted)' }}>
-          Add your venue location to see the forecast for your wedding.
+          {t('Add your venue location to see the forecast for your wedding.')}
         </p>
-        <Link to="/venues" className="btn-primary text-sm inline-block">Add venue location</Link>
+        <Link to="/venues" className="btn-primary text-sm inline-block">{t('Add venue location')}</Link>
       </div>
     )
   }
@@ -153,7 +155,7 @@ function WeatherWidget({ venueLocation, weddingDate }) {
       <div className="card p-8 text-center" style={{ background: 'var(--color-surface)' }}>
         <div className="flex justify-center mb-2 animate-pulse"><Icon name="cloudSun" size={28} style={{ color: 'var(--color-primary)' }} /></div>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Checking the skies over {city}...
+          {t('Checking the skies over {city}...', { city })}
         </p>
       </div>
     )
@@ -164,7 +166,7 @@ function WeatherWidget({ venueLocation, weddingDate }) {
       <div className="card p-6 text-center" style={{ background: 'var(--color-surface)', border: '1px dashed var(--color-border)' }}>
         <div className="flex justify-center mb-3 opacity-40"><Icon name="cloud" size={40} /></div>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Could not load weather for "{city}". Check your location or try again later.
+          {t('Could not load weather for "{city}". Check your location or try again later.', { city })}
         </p>
       </div>
     )
@@ -176,17 +178,17 @@ function WeatherWidget({ venueLocation, weddingDate }) {
   const headline = weddingDay || days[0]
   const sky = skyFor(headline.conditionId)
   const isWeddingHeadline = !!weddingDay
-  const verdict = isWeddingHeadline ? weddingVerdict(headline) : null
+  const verdict = isWeddingHeadline ? weddingVerdict(headline, t) : null
   const daysUntil = weddingDate
     ? Math.ceil((new Date(weddingDate + 'T12:00:00') - new Date()) / 864e5)
     : null
   const weddingBeyondRange = !isSample && weddingDate && !weddingDay && daysUntil != null && daysUntil >= 0
   const when = isWeddingHeadline
-    ? (daysUntil <= 0 ? 'Today' : daysUntil === 1 ? 'Tomorrow' : `In ${daysUntil} days`)
+    ? (daysUntil <= 0 ? t('Today') : daysUntil === 1 ? t('Tomorrow') : t('In {count} days', { count: daysUntil }))
     : null
 
   const labelFor = (dateStr) =>
-    dateStr === todayStr ? 'Today' : new Date(dateStr + 'T12:00:00').toLocaleDateString('en-ZA', { weekday: 'short' })
+    dateStr === todayStr ? t('Today') : new Date(dateStr + 'T12:00:00').toLocaleDateString('en-ZA', { weekday: 'short' })
 
   return (
     <div className="card p-0 overflow-hidden" style={{ background: 'var(--color-surface)' }}>
@@ -196,11 +198,11 @@ function WeatherWidget({ venueLocation, weddingDate }) {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-display font-semibold text-base" style={{ color: 'var(--color-heading)' }}>
-                {isSample ? 'Weather This Week' : isWeddingHeadline ? 'Wedding Day Forecast' : 'This Week at Your Venue'}
+                {isSample ? t('Weather This Week') : isWeddingHeadline ? t('Wedding Day Forecast') : t('This Week at Your Venue')}
               </h3>
               {isSample && (
                 <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded" style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}>
-                  Preview
+                  {t('Preview')}
                 </span>
               )}
             </div>
@@ -218,7 +220,7 @@ function WeatherWidget({ venueLocation, weddingDate }) {
           <div className="pb-1">
             <div className="text-sm capitalize" style={{ color: 'var(--color-text)' }}>{headline.description}</div>
             <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              High {headline.hi}° · Low {headline.lo}° · feels {headline.feelsLike}°
+              {t('High {hi}° · Low {lo}° · feels {feels}°', { hi: headline.hi, lo: headline.lo, feels: headline.feelsLike })}
             </div>
           </div>
         </div>
@@ -226,19 +228,19 @@ function WeatherWidget({ venueLocation, weddingDate }) {
 
       {/* Stat row for the headline day */}
       <div className="grid grid-cols-3" style={{ borderTop: '1px solid var(--color-border)' }}>
-        <WeatherStat icon="rain" label="Chance of rain" value={`${Math.round((headline.pop || 0) * 100)}%`} />
+        <WeatherStat icon="rain" label={t('Chance of rain')} value={`${Math.round((headline.pop || 0) * 100)}%`} />
         <div style={{ borderLeft: '1px solid var(--color-border)' }}>
-          <WeatherStat icon="droplet" label="Humidity" value={`${headline.humidity}%`} />
+          <WeatherStat icon="droplet" label={t('Humidity')} value={`${headline.humidity}%`} />
         </div>
         <div style={{ borderLeft: '1px solid var(--color-border)' }}>
-          <WeatherStat icon="wind" label="Wind" value={`${headline.windSpeed} km/h`} />
+          <WeatherStat icon="wind" label={t('Wind')} value={`${headline.windSpeed} km/h`} />
         </div>
       </div>
 
       {/* This-week outlook strip */}
       <div className="px-4 pt-4 pb-3" style={{ borderTop: '1px solid var(--color-border)' }}>
         <div className="text-[11px] font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--color-text-muted)' }}>
-          This week
+          {t('This week')}
         </div>
         <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
           {days.map((d) => (
@@ -250,9 +252,9 @@ function WeatherWidget({ venueLocation, weddingDate }) {
       {/* Sample prompt, wedding-day advice, or a note that the forecast is still coming */}
       {isSample ? (
         <div className="px-5 py-3 text-xs text-center" style={{ background: 'var(--color-primary-light)', color: 'var(--color-text-muted)' }}>
-          Showing {data.cityName} as a preview.{' '}
-          <Link to="/venues" className="font-semibold" style={{ color: 'var(--color-primary)' }}>Add your venue</Link>
-          {' '}to see your own wedding-day forecast.
+          {t('Showing {city} as a preview.', { city: data.cityName })}{' '}
+          <Link to="/venues" className="font-semibold" style={{ color: 'var(--color-primary)' }}>{t('Add your venue')}</Link>
+          {' '}{t('to see your own wedding-day forecast.')}
         </div>
       ) : verdict ? (
         <div className="px-5 py-3 text-sm flex items-start gap-2" style={{ background: 'var(--color-primary-light)', color: 'var(--color-text)' }}>
@@ -261,7 +263,7 @@ function WeatherWidget({ venueLocation, weddingDate }) {
         </div>
       ) : weddingBeyondRange ? (
         <div className="px-5 py-3 text-xs text-center" style={{ background: 'var(--color-primary-light)', color: 'var(--color-text-muted)' }}>
-          Your wedding is {daysUntil} days away. The wedding-day forecast appears here within 5 days of the date.
+          {t('Your wedding is {count} days away. The wedding-day forecast appears here within 5 days of the date.', { count: daysUntil })}
         </div>
       ) : null}
     </div>
@@ -315,6 +317,7 @@ export default function Dashboard() {
     weddingBuilder,
   } = useApp()
   const navigate = useNavigate()
+  const t = useT()
 
   const builderItems = weddingBuilder.items || {}
   const builderPieces = allPieces(weddingBuilder)
@@ -330,7 +333,7 @@ export default function Dashboard() {
 
   const partnerTitle = partners.partner1 && partners.partner2
     ? `${partners.partner1} & ${partners.partner2}`
-    : 'Your Wedding'
+    : t('Your Wedding')
 
   const budgetUsedFormatted = `R${totalSpent.toLocaleString('en-ZA')}`
   const budgetTotalFormatted = `R${budgetTotal.toLocaleString('en-ZA')}`
@@ -356,13 +359,13 @@ export default function Dashboard() {
           ) : (
             <div className="mt-4">
               <p className="hero-soft text-lg font-display italic mb-6 inline-flex items-center justify-center gap-1.5">
-                Still planning the perfect day <Icon name="sparkles" size={18} />
+                {t('Still planning the perfect day')} <Icon name="sparkles" size={18} />
               </p>
               <button
                 onClick={() => navigate('/venues')}
                 className="btn-primary"
               >
-                Find Your Venue
+                {t('Find Your Venue')}
               </button>
             </div>
           )}
@@ -373,14 +376,14 @@ export default function Dashboard() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <QuickStatCard illustration={<GuestIllustration size={36} />} label="Guests" value={guestCount} sub={`${confirmedCount} confirmed`} to="/guests" />
-          <QuickStatCard illustration={<BudgetIllustration size={36} />} label="Budget Used" value={budgetUsedFormatted} sub={isOverBudget ? `R${overBy.toLocaleString('en-ZA')} over budget` : `of ${budgetTotalFormatted}`} to="/budget" valueColor={isOverBudget ? 'var(--color-danger)' : undefined} />
-          <QuickStatCard illustration={<ChecklistIllustration size={36} />} label="Checklist" value={`${checklistProgress}%`} sub={`${checklistDone} of ${checklistTotal} done`} to="/checklist" />
+          <QuickStatCard illustration={<GuestIllustration size={36} />} label={t('Guests')} value={guestCount} sub={t('{count} confirmed', { count: confirmedCount })} to="/guests" />
+          <QuickStatCard illustration={<BudgetIllustration size={36} />} label={t('Budget Used')} value={budgetUsedFormatted} sub={isOverBudget ? t('{amount} over budget', { amount: `R${overBy.toLocaleString('en-ZA')}` }) : t('of {amount}', { amount: budgetTotalFormatted })} to="/budget" valueColor={isOverBudget ? 'var(--color-danger)' : undefined} />
+          <QuickStatCard illustration={<ChecklistIllustration size={36} />} label={t('Checklist')} value={`${checklistProgress}%`} sub={t('{done} of {total} done', { done: checklistDone, total: checklistTotal })} to="/checklist" />
           <QuickStatCard
             illustration={<VenueIllustration size={36} />}
-            label="Wedding Builder"
+            label={t('Wedding Builder')}
             value={`${bookedPieces}/${builderPieces.length}`}
-            sub={venueBooked ? (venuePiece?.name ? `Venue: ${venuePiece.name}` : 'Venue booked') : 'Venue not booked yet'}
+            sub={venueBooked ? (venuePiece?.name ? t('Venue: {name}', { name: venuePiece.name }) : t('Venue booked')) : t('Venue not booked yet')}
             to="/wedding"
           />
         </div>
@@ -392,8 +395,8 @@ export default function Dashboard() {
         {/* Budget progress */}
         <div className="card mb-10">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="font-display text-lg font-semibold" style={{ color: 'var(--color-accent)' }}>Budget Overview</h2>
-            <Link to="/budget" className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>View Details →</Link>
+            <h2 className="font-display text-lg font-semibold" style={{ color: 'var(--color-accent)' }}>{t('Budget Overview')}</h2>
+            <Link to="/budget" className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>{t('View Details →')}</Link>
           </div>
           <div className="progress-bar-track mb-3">
             <div
@@ -403,24 +406,24 @@ export default function Dashboard() {
           </div>
           <div className="flex justify-between text-xs" style={{ color: 'var(--color-text-muted)' }}>
             <span style={isOverBudget ? { color: 'var(--color-danger)', fontWeight: 600 } : undefined}>
-              {budgetUsedFormatted} spent{isOverBudget ? ' (over budget)' : ''}
+              {isOverBudget ? t('{amount} spent (over budget)', { amount: budgetUsedFormatted }) : t('{amount} spent', { amount: budgetUsedFormatted })}
             </span>
-            <span>{budgetTotalFormatted} total budget</span>
+            <span>{t('{amount} total budget', { amount: budgetTotalFormatted })}</span>
           </div>
         </div>
 
         {/* Quick Links */}
         <h2 className="font-display text-2xl font-bold mb-6" style={{ color: 'var(--color-heading)' }}>
-          Quick Access
+          {t('Quick Access')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-          <QuickLink illustration={<WeddingRingsIllustration size={56} />} label="Wedding Builder" description="See who you chose: venue, DJ, décor and more" to="/wedding" />
-          <QuickLink illustration={<VenueIllustration size={56} />} label="Venue Search" description="Find and shortlist South African venues" to="/venues" />
-          <QuickLink illustration={<SupplierIllustration size={56} />} label="Suppliers" description="Photographers, florists, DJs & more" to="/suppliers" />
-          <QuickLink illustration={<IdeasIllustration size={56} />} label="Ideas Board" description="Save inspiration and mood boards" to="/ideas" />
-          <QuickLink illustration={<GuestIllustration size={56} />} label="Guest List" description="Manage RSVPs and dietary requirements" to="/guests" />
-          <QuickLink illustration={<BudgetIllustration size={56} />} label="Budget Tracker" description="Allocate and track your wedding spend" to="/budget" />
-          <QuickLink illustration={<ChecklistIllustration size={56} />} label="Checklist" description="Never miss an important task" to="/checklist" />
+          <QuickLink illustration={<WeddingRingsIllustration size={56} />} label={t('Wedding Builder')} description={t('See who you chose: venue, DJ, décor and more')} to="/wedding" />
+          <QuickLink illustration={<VenueIllustration size={56} />} label={t('Venue Search')} description={t('Find and shortlist South African venues')} to="/venues" />
+          <QuickLink illustration={<SupplierIllustration size={56} />} label={t('Suppliers')} description={t('Photographers, florists, DJs & more')} to="/suppliers" />
+          <QuickLink illustration={<IdeasIllustration size={56} />} label={t('Ideas Board')} description={t('Save inspiration and mood boards')} to="/ideas" />
+          <QuickLink illustration={<GuestIllustration size={56} />} label={t('Guest List')} description={t('Manage RSVPs and dietary requirements')} to="/guests" />
+          <QuickLink illustration={<BudgetIllustration size={56} />} label={t('Budget Tracker')} description={t('Allocate and track your wedding spend')} to="/budget" />
+          <QuickLink illustration={<ChecklistIllustration size={56} />} label={t('Checklist')} description={t('Never miss an important task')} to="/checklist" />
         </div>
 
         <AdBanner slot="dashboard-mid" size="leaderboard" className="mb-6" />

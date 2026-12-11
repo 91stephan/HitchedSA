@@ -743,7 +743,7 @@ export const ARTICLES = {
           },
           {
             "type": "p",
-            "text": "To register, both spouses visit Home Affairs together with their IDs and at least one witness from each family who can confirm the marriage took place. Important for existing couples: the Minister of Home Affairs has set a deadline of 31 August 2026 for registering customary marriages concluded after 15 November 2000 that were never registered. If that's you or a family member, make the trip now. A monogamous customary marriage is also in community of property by default; an antenuptial contract signed before the marriage works the same way here."
+            "text": "To register, both spouses visit Home Affairs together with their IDs and at least one witness from each family who can confirm the marriage took place. For older marriages that were never registered: a special registration window for customary marriages concluded after 15 November 2000 ran until 31 August 2026. If that applies to you or a family member, ask Home Affairs or an attorney about late registration. A monogamous customary marriage is also in community of property by default; an antenuptial contract signed before the marriage works the same way here."
           }
         ]
       },
@@ -795,7 +795,7 @@ export const ARTICLES = {
       },
       {
         "q": "Is a customary marriage valid if it was never registered at Home Affairs?",
-        "a": "Yes. A customary marriage properly negotiated and celebrated according to custom is legally valid even if unregistered. But proving it later for inheritance, pensions or divorce is much harder, so registration within three months is required by the Act. Unregistered customary marriages concluded after 15 November 2000 must be registered by 31 August 2026 under the current ministerial deadline."
+        "a": "Yes. A customary marriage properly negotiated and celebrated according to custom is legally valid even if unregistered. But proving it later for inheritance, pensions or divorce is much harder, so registration within three months is required by the Act. A special window for registering older customary marriages closed on 31 August 2026, so for a marriage that was never registered, ask Home Affairs or an attorney about late registration."
       }
     ]
   },
@@ -954,7 +954,7 @@ export const ARTICLES = {
           },
           {
             "type": "p",
-            "text": "The Act asks couples to register the marriage at Home Affairs within three months of the ceremony. Registering doesn't create the marriage (an unregistered monogamous customary marriage is still valid), but the certificate is your proof, and without it spouses (very often women) can struggle to claim inheritance, pension benefits, medical aid and property rights when it matters most. Both spouses go to any Home Affairs office with their IDs, a witness from each family, and proof of the marriage such as the lobola agreement or letter. Home Affairs has also set a deadline of 31 August 2026 for registering older customary marriages concluded after November 2000 that were never registered. If this applies to you or your parents, act now."
+            "text": "The Act asks couples to register the marriage at Home Affairs within three months of the ceremony. Registering doesn't create the marriage (an unregistered monogamous customary marriage is still valid), but the certificate is your proof, and without it spouses (very often women) can struggle to claim inheritance, pension benefits, medical aid and property rights when it matters most. Both spouses go to any Home Affairs office with their IDs, a witness from each family, and proof of the marriage such as the lobola agreement or letter. A special window for registering older customary marriages (concluded after November 2000 but never registered) ran until 31 August 2026. If this applies to you or your parents, ask Home Affairs or an attorney about late registration."
           },
           {
             "type": "p",
@@ -2293,6 +2293,15 @@ export const ARTICLES = {
       }
     ]
   },
+}
+
+// Culture-specific lobola guides live in their own files (lobolaArticles*.js)
+// and join the main list here.
+const extra = import.meta.glob(['./lobolaArticles*.js', './guideArticles*.js'], { eager: true })
+for (const mod of Object.values(extra)) {
+  for (const [name, group] of Object.entries(mod)) {
+    if (name.includes('ARTICLES') && group && !Array.isArray(group)) Object.assign(ARTICLES, group)
+  }
 }
 
 export const ARTICLE_LIST = Object.values(ARTICLES)

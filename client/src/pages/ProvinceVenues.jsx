@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import AdBanner from '../components/AdBanner'
 import ShareButtons from '../components/ShareButtons'
@@ -8,6 +7,8 @@ import { ARTICLES } from '../content/articles'
 import PageHero, { HeroText } from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
 import Icon from '../components/Icon'
+import VenueDirectory, { venueListSchema } from '../components/VenueDirectory'
+import { areaGuides, provinceMetaTitle, provinceVenues, RESEARCHED } from '../content/venueData'
 
 // Curated guides shown on every province page, bridging the venue and article
 // clusters so crawlers and couples move between them.
@@ -18,12 +19,13 @@ const GUIDE_SLUGS = [
   'wedding-photographer-south-africa',
 ]
 
-function buildSchema(p) {
+function buildSchema(p, venues, title, modified) {
   return [
+    venueListSchema(venues, `https://hitchedsa.co.za/wedding-venues/${p.slug}`, `Wedding venues in ${p.inName}`),
     {
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: p.metaTitle,
+      headline: title,
       description: p.metaDescription,
       author: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
       publisher: { '@type': 'Organization', name: 'HitchedSA', url: 'https://hitchedsa.co.za' },
@@ -31,7 +33,7 @@ function buildSchema(p) {
       image: `https://hitchedsa.co.za${p.image}`,
       inLanguage: 'en-ZA',
       datePublished: '2026-07-23',
-      dateModified: '2026-07-28',
+      dateModified: modified,
     },
     {
       '@context': 'https://schema.org',
@@ -59,7 +61,7 @@ export default function ProvinceVenues() {
   const p = PROVINCES[slug]
 
   useMeta({
-    title: p ? p.metaTitle : 'Wedding Venues',
+    title: p ? provinceMetaTitle(p) : 'Wedding Venues',
     description: p ? p.metaDescription : undefined,
     url: p ? `/wedding-venues/${p.slug}` : '/wedding-venues',
     image: p ? p.image : undefined,
@@ -68,6 +70,10 @@ export default function ProvinceVenues() {
   if (!p) return <Navigate to="/wedding-venues" replace />
 
   const others = PROVINCE_LIST.filter((o) => o.slug !== p.slug)
+  const venues = provinceVenues(p.slug)
+  const areas = areaGuides(p.slug)
+  const researched = RESEARCHED.has(p.slug)
+  const updated = researched ? 'December 2026' : p.updated
 
   return (
     <>
@@ -77,14 +83,14 @@ export default function ProvinceVenues() {
         kicker="Wedding Venues by Province"
         title={`Wedding Venues in ${p.inName}`}
         subtitle={`${p.tagline}. Where to look, what it costs, and when to book.`}
-        meta={`Updated ${p.updated} · ${p.readTime}`}
+        meta={`Updated ${updated} · ${p.readTime}`}
       />
     </PageHero>
     <div className="max-w-4xl mx-auto px-4 pb-12 animate-fade-in">
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildSchema(p)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildSchema(p, venues, provinceMetaTitle(p), researched ? '2026-12-11' : '2026-07-28')) }}
       />
 
       {/* Breadcrumb */}
@@ -136,46 +142,43 @@ export default function ProvinceVenues() {
 
         <AdBanner slot={`province-${p.slug}-mid-1`} size="leaderboard" />
 
-        {/* Featured venue listings - researched, real venues per province */}
-        {p.venues.length > 0 && (
+        {/* Area guides: each links to its own page */}
+        {areas.length > 0 && (
           <section>
             <h2 className="font-display text-2xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
-              Featured {p.shortName} Wedding Venues
+              {p.shortName} Wedding Venues by Area
             </h2>
             <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
-              A hand-picked selection of real, operating venues across {p.inName}. Visit their websites for current packages and availability.
+              Full guides to each area: venues, prices, best months and how to get there.
             </p>
-            <div className="space-y-5">
-              {p.venues.map((v, i) => (
-                <Fragment key={v.name}>
-                  <div className="card p-5">
-                    <h3 className="font-display font-semibold text-base mb-1" style={{ color: 'var(--color-heading)' }}>{v.name}</h3>
-                    <p className="text-xs mb-2" style={{ color: 'var(--color-primary)' }}>{v.area} · {v.type}</p>
-                    <p className="text-sm leading-relaxed mb-2" style={{ color: 'var(--color-text-muted)' }}>{v.description}</p>
-                    <div className="flex flex-wrap gap-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                      {v.capacity && <span><strong style={{ color: 'var(--color-text)' }}>Capacity:</strong> {v.capacity}</span>}
-                      {v.priceBand && <span><strong style={{ color: 'var(--color-text)' }}>Price:</strong> {v.priceBand}</span>}
-                      {v.website && (
-                        <a href={v.website} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--color-primary)' }}>
-                          Visit website →
-                        </a>
-                      )}
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(`Look at ${v.name} in ${v.area} for our wedding\nhttps://hitchedsa.co.za/wedding-venues/${p.slug}`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                        style={{ color: '#25D366' }}
-                      >
-                        Share on WhatsApp
-                      </a>
-                    </div>
-                  </div>
-                  {/* In-list ad after the 4th venue card */}
-                  {i === 3 && <AdBanner slot={`province-${p.slug}-venues`} size="leaderboard" />}
-                </Fragment>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {areas.map((a) => (
+                <Link key={a.slug} to={`/wedding-venues/${p.slug}/${a.slug}`} className="card p-5 block hover:shadow-md transition-shadow">
+                  <h3 className="font-display font-semibold text-base mb-1" style={{ color: 'var(--color-heading)' }}>
+                    Wedding venues in {a.name}
+                  </h3>
+                  <p className="text-xs mb-2" style={{ color: 'var(--color-text-muted)' }}>{a.tagline}</p>
+                  <p className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>{a.venues.length} venues →</p>
+                </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* Venue directory: researched, real venues per province */}
+        {venues.length > 0 && (
+          <section id="venues">
+            <h2 className="font-display text-2xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
+              {venues.length} {p.shortName} Wedding Venues
+            </h2>
+            <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
+              Real, operating venues across {p.inName}, checked {updated}. Visit their websites for current packages and availability.
+            </p>
+            <VenueDirectory
+              venues={venues}
+              shareUrl={`https://hitchedsa.co.za/wedding-venues/${p.slug}`}
+              adSlot={`province-${p.slug}-venues`}
+            />
           </section>
         )}
 

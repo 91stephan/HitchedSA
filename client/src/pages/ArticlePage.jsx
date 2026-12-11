@@ -20,8 +20,8 @@ function buildSchema(a) {
       url: `https://hitchedsa.co.za/articles/${a.slug}`,
       image: `https://hitchedsa.co.za/images/articles/${a.slug}.jpg`,
       inLanguage: 'en-ZA',
-      datePublished: '2026-07-27',
-      dateModified: '2026-07-28',
+      datePublished: a.updated === 'December 2026' ? '2026-12-11' : '2026-07-27',
+      dateModified: a.updated === 'December 2026' ? '2026-12-11' : '2026-07-28',
     },
     {
       '@context': 'https://schema.org',
@@ -100,6 +100,13 @@ function Block({ block }) {
       </div>
     )
   }
+  if (block.type === 'h3') {
+    return (
+      <h3 className="font-display text-lg mt-6 mb-2" style={{ color: 'var(--color-heading)' }}>
+        {block.text}
+      </h3>
+    )
+  }
   return null
 }
 
@@ -116,7 +123,13 @@ export default function ArticlePage() {
 
   if (!a) return <Navigate to="/articles" replace />
 
-  const related = ARTICLE_LIST.filter((o) => o.slug !== a.slug).slice(0, 3)
+  // Same-topic guides first (e.g. the other lobola guides), then the rest.
+  const others = ARTICLE_LIST.filter((o) => o.slug !== a.slug)
+  const related = [
+    ...others.filter((o) => o.category === a.category),
+    ...others.filter((o) => o.category !== a.category),
+  ].slice(0, 3)
+  const traditions = a.category === 'Traditions' ? others.filter((o) => o.category === 'Traditions') : []
   const midPoint = Math.floor(a.sections.length / 2)
 
   return (
@@ -157,6 +170,27 @@ export default function ArticlePage() {
           ))}
         </section>
 
+        {/* Lobola guides by culture: links the whole traditions cluster together */}
+        {traditions.length > 0 && (
+          <nav aria-label="Lobola guides by culture" className="card p-5" style={{ background: 'var(--color-surface)' }}>
+            <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--color-primary)' }}>
+              Lobola guides by culture
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {traditions.map((o) => (
+                <Link
+                  key={o.slug}
+                  to={`/articles/${o.slug}`}
+                  className="text-xs px-3 py-1.5 rounded-full border hover:shadow-sm transition-shadow"
+                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)', background: 'var(--color-card, #fff)' }}
+                >
+                  {o.navLabel || o.metaTitle.split(':')[0]}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
+
         <AdBanner slot={`article-${a.slug}-top`} size="leaderboard" />
 
         {/* Sections, with an ad slot midway through */}
@@ -190,6 +224,27 @@ export default function ArticlePage() {
         </section>
 
         <AdBanner slot={`article-${a.slug}-bottom`} size="leaderboard" />
+
+        {/* Sources the guide was researched from */}
+        {a.sources?.length > 0 && (
+          <details className="card p-5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            <summary className="cursor-pointer font-semibold text-sm" style={{ color: 'var(--color-heading)' }}>
+              Sources and further reading ({a.sources.length})
+            </summary>
+            <p className="mt-3 mb-2">
+              Customs differ between families and regions. This guide was researched from the sources below; always follow your own family's elders.
+            </p>
+            <ul className="space-y-1 list-disc pl-5 break-all">
+              {a.sources.map((u) => (
+                <li key={u}>
+                  <a href={u} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline" style={{ color: 'var(--color-primary)' }}>
+                    {u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         {/* Related articles */}
         <section>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
@@ -9,6 +10,7 @@ import PageHeading from '../components/PageHeading'
 import PageHero from '../components/PageHero'
 import WeddingMindMap from '../components/WeddingMindMap'
 import { lookupPlace } from '../lib/placesApi'
+import { useT } from '../i18n/I18nContext'
 import {
   allPieces, STATUSES, taskMatchesPiece, bookingTaskFor,
 } from '../content/weddingPieces'
@@ -72,6 +74,7 @@ const PHOTO_FILTER = {
 }
 
 function StatusBadge({ status }) {
+  const t = useT()
   const styles = {
     booked:      { background: 'var(--color-primary)', color: 'var(--color-button-text)' },
     considering: { background: 'rgba(255,255,255,0.92)', color: 'var(--color-text)' },
@@ -80,7 +83,7 @@ function StatusBadge({ status }) {
   return (
     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0" style={styles[status]}>
       {status === 'booked' && <Icon name="check" size={11} />}
-      {STATUSES[status].label}
+      {t(STATUSES[status].label)}
     </span>
   )
 }
@@ -104,10 +107,38 @@ function HeroStat({ value, label }) {
 
 // ─── One piece of the wedding ────────────────────────────────────────────────
 
-function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggleTask }) {
+// Online RSVP summary on the Invitations piece, from the guest list.
+function RsvpStrip({ guests }) {
+  const t = useT()
+  const { rsvpAccess } = useAuth()
+  const coming = guests.filter((g) => g.rsvp === 'confirmed').length
+  const notComing = guests.filter((g) => g.rsvp === 'declined').length
+  const waiting = guests.length - coming - notComing
+  if (!rsvpAccess) return null
+  return (
+    <div className="mt-3 pt-3" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-border) 80%, transparent)' }}>
+      <span className="text-[11px] font-semibold uppercase tracking-wide inline-flex items-center gap-1 mb-1.5" style={{ color: 'var(--color-text-muted)' }}>
+        <Icon name="mail" size={12} /> {t('Online RSVP')}
+      </span>
+      {guests.length > 0 && (
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs mb-2" style={{ color: 'var(--color-text)' }}>
+          <span><strong style={{ color: 'var(--color-success)' }}>{coming}</strong> {t('Coming')}</span>
+          <span><strong style={{ color: 'var(--color-danger)' }}>{notComing}</strong> {t('Not coming')}</span>
+          <span><strong style={{ color: 'var(--color-warning)' }}>{waiting}</strong> {t('Still to reply')}</span>
+        </div>
+      )}
+      <Link to="/guests?tab=rsvp" className="btn-outline !py-1.5 !px-3 text-xs w-full justify-center">
+        <Icon name="mail" size={13} /> {t('Invitations & RSVP')}
+      </Link>
+    </div>
+  )
+}
+
+function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggleTask, guests }) {
   const status = item?.status || 'open'
   const chosen = status !== 'open' && item?.name
-  const doneCount = tasks.filter((t) => t.done).length
+  const t = useT()
+  const doneCount = tasks.filter((task) => task.done).length
   const price = Number(item?.price) || 0
 
   return (
@@ -125,7 +156,7 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
         type="button"
         onClick={onEdit}
         className="relative h-36 w-full overflow-hidden text-left"
-        aria-label={`${chosen ? 'Edit' : 'Add'} ${piece.label}`}
+        aria-label={chosen ? t('Edit {piece}', { piece: t(piece.label) }) : t('Add {piece}', { piece: t(piece.label) })}
       >
         <img
           src={piece.image}
@@ -145,7 +176,7 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
               <Icon name={piece.icon} size={16} />
             </span>
             <span className="font-display text-lg font-semibold text-white truncate" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>
-              {piece.label}
+              {t(piece.label)}
             </span>
           </div>
           <span
@@ -201,10 +232,10 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
                   {price > 0 && <span className="font-semibold">{formatRand(price)}</span>}
                   {budgetCat && price > 0 && (
                     <span style={{ color: price > (Number(budgetCat.allocated) || 0) ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
-                      (budget {formatRand(budgetCat.allocated || 0)})
+                      {t('(budget {amount})', { amount: formatRand(budgetCat.allocated || 0) })}
                     </span>
                   )}
-                  {item.depositPaid && <span className="tag text-[11px]">Deposit paid</span>}
+                  {item.depositPaid && <span className="tag text-[11px]">{t('Deposit paid')}</span>}
                 </div>
               )}
               {item.notes && (
@@ -218,35 +249,37 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
             className="w-full text-left text-sm"
             style={{ color: 'var(--color-text-muted)' }}
           >
-            {status === 'considering' ? 'Considering, no name added yet.' : 'Not chosen yet.'}
+            {status === 'considering' ? t('Considering, no name added yet.') : t('Not chosen yet.')}
             <span className="block mt-1 font-semibold" style={{ color: 'var(--color-primary)' }}>
-              Add who you chose
+              {t('Add who you chose')}
             </span>
           </button>
         )}
       </div>
+
+      {piece.key === 'stationery' && guests && <RsvpStrip guests={guests} />}
 
       {/* Linked checklist tasks */}
       {tasks.length > 0 && (
         <div className="mt-3 pt-3" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-border) 80%, transparent)' }}>
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wide inline-flex items-center gap-1" style={{ color: 'var(--color-text-muted)' }}>
-              <Icon name="clipboard" size={12} /> Checklist
+              <Icon name="clipboard" size={12} /> {t('Checklist')}
             </span>
-            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>{doneCount}/{tasks.length} done</span>
+            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>{t('{done}/{total} done', { done: doneCount, total: tasks.length })}</span>
           </div>
           <ul className="space-y-1">
-            {tasks.map((t) => (
-              <li key={t.id}>
+            {tasks.map((task) => (
+              <li key={task.id}>
                 <label className="flex items-start gap-2 text-xs cursor-pointer" style={{ color: 'var(--color-text)' }}>
                   <input
                     type="checkbox"
-                    checked={t.done}
-                    onChange={() => onToggleTask(t.id)}
+                    checked={task.done}
+                    onChange={() => onToggleTask(task.id)}
                     className="mt-0.5 w-3.5 h-3.5 shrink-0 cursor-pointer"
                     style={{ accentColor: 'var(--color-primary)' }}
                   />
-                  <span style={{ textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? 0.65 : 1 }}>{t.label}</span>
+                  <span style={{ textDecoration: task.done ? 'line-through' : 'none', opacity: task.done ? 0.65 : 1 }}>{t(task.label)}</span>
                 </label>
               </li>
             ))}
@@ -263,6 +296,7 @@ function PieceCard({ piece, item, tasks, budgetCat, weddingDate, onEdit, onToggl
 // Search Google for the business and fill the form from the chosen match.
 // Only runs when the couple presses Search, never on every keystroke.
 function PlaceFinder({ piece, onPick }) {
+  const t = useT()
   const [q, setQ] = useState('')
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -288,7 +322,7 @@ function PlaceFinder({ piece, onPick }) {
       setResults(found)
     } catch (e) {
       setResults(null)
-      setError(e.message || 'Search failed. Please try again.')
+      setError(e.message || t('Search failed. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -302,18 +336,18 @@ function PlaceFinder({ piece, onPick }) {
 
   return (
     <div className="rounded-2xl p-3" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}>
-      <label className="label">Search to fill this in</label>
+      <label className="label">{t('Search to fill this in')}</label>
       <div className="flex gap-2">
         <input
           className="input-field flex-1"
-          placeholder={abroad ? 'e.g. a lodge, hotel or resort name' : piece.key === 'venue' ? 'Type the venue name' : `Type a name, or e.g. "${hint || piece.label} Stellenbosch"`}
+          placeholder={abroad ? t('e.g. a lodge, hotel or resort name') : piece.key === 'venue' ? t('Type the venue name') : t('Type a name, or e.g. "{example} Stellenbosch"', { example: hint || t(piece.label) })}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search() } }}
         />
         <button type="button" className="btn-primary px-4 shrink-0 inline-flex items-center gap-1.5" onClick={search} disabled={loading || !q.trim()}>
           <Icon name="search" size={14} />
-          {loading ? 'Searching' : 'Search'}
+          {loading ? t('Searching') : t('Search')}
         </button>
       </div>
 
@@ -321,7 +355,7 @@ function PlaceFinder({ piece, onPick }) {
 
       {results && results.length === 0 && (
         <p className="text-xs mt-2" style={{ color: 'var(--color-text-muted)' }}>
-          Nothing found. Try a different spelling or add the town.
+          {t('Nothing found. Try a different spelling or add the town.')}
         </p>
       )}
 
@@ -347,18 +381,20 @@ function PlaceFinder({ piece, onPick }) {
 
       {picked && (
         <p className="text-xs mt-2 inline-flex items-center gap-1" style={{ color: 'var(--color-success)' }}>
-          <Icon name="check" size={12} /> Filled in from {picked}. Check the details, then press Save.
+          <Icon name="check" size={12} /> {t('Filled in from {name}. Check the details, then press Save.', { name: picked })}
         </p>
       )}
 
       {(results?.length > 0 || picked) && (
-        <p className="text-[10px] mt-1.5" style={{ color: 'var(--color-text-muted)' }}>Results from Google</p>
+        <p className="text-[10px] mt-1.5" style={{ color: 'var(--color-text-muted)' }}>{t('Results from Google')}</p>
       )}
     </div>
   )
 }
 
 function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemovePiece, shortlist, bookingTask, weddingDate, setWeddingDate }) {
+  const t = useT()
+  const { rsvpAccess } = useAuth()
   const [form, setForm] = useState(EMPTY_ITEM)
   const [tickBooking, setTickBooking] = useState(true)
   const [date, setDate] = useState(weddingDate || '')
@@ -412,11 +448,21 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={piece.label}>
+    <Modal open={open} onClose={onClose} title={t(piece.label)}>
       <div className="space-y-4">
+        {piece.key === 'stationery' && rsvpAccess && (
+          <div className="rounded-2xl p-4 flex flex-wrap items-center gap-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, var(--color-card-bg))', border: '1px solid var(--color-border)' }}>
+            <p className="text-sm flex-1 min-w-[12rem]" style={{ color: 'var(--color-text)' }}>
+              {t('Send invites by WhatsApp or email and watch the replies come in')}
+            </p>
+            <Link to="/guests?tab=rsvp" className="btn-primary !py-2 text-sm" onClick={onClose}>
+              <Icon name="mail" size={15} /> {t('Invitations & RSVP')}
+            </Link>
+          </div>
+        )}
         {/* Status */}
         <div>
-          <label className="label">Where are you with this?</label>
+          <label className="label">{t('Where are you with this?')}</label>
           <div className="grid grid-cols-3 gap-2">
             {Object.entries(STATUSES).map(([key, s]) => (
               <button
@@ -431,7 +477,7 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
                   color: 'var(--color-text)',
                 }}
               >
-                {s.label}
+                {t(s.label)}
               </button>
             ))}
           </div>
@@ -441,100 +487,105 @@ function EditPieceModal({ piece, item, open, onClose, onSave, onClear, onRemoveP
 
         {shortlist.length > 0 && (
           <div>
-            <label className="label">Pick from your shortlist</label>
+            <label className="label">{t('Pick from your shortlist')}</label>
             <select className="input-field" value="" onChange={(e) => pickFromShortlist(e.target.value)}>
-              <option value="">Choose a saved {piece.shortlist === 'venue' ? 'venue' : 'supplier'}...</option>
+              <option value="">{piece.shortlist === 'venue' ? t('Choose a saved venue...') : t('Choose a saved supplier...')}</option>
               {shortlist.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
         )}
 
         <div>
-          <label className="label">{piece.key === 'venue' ? 'Venue name' : 'Who did you choose?'}</label>
-          <input className="input-field" placeholder={piece.key === 'venue' ? 'e.g. Lourensford Estate' : 'Business or person name'} value={form.name} onChange={set('name')} />
+          <label className="label">{piece.key === 'venue' ? t('Venue name') : t('Who did you choose?')}</label>
+          <input className="input-field" placeholder={piece.key === 'venue' ? t('e.g. Lourensford Estate') : t('Business or person name')} value={form.name} onChange={set('name')} />
         </div>
 
         {piece.key === 'venue' && (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label">Wedding date</label>
+              <label className="label">{t('Wedding date')}</label>
               <input type="date" className="input-field" value={date || ''} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div>
-              <label className="label">{piece.timeLabel}</label>
+              <label className="label">{t(piece.timeLabel)}</label>
               <input type="time" className="input-field" value={form.time} onChange={set('time')} />
             </div>
           </div>
         )}
 
         <div>
-          <label className="label">Address or area</label>
-          <input className="input-field" placeholder="e.g. Somerset West, Western Cape" value={form.location} onChange={set('location')} />
+          <label className="label">{t('Address or area')}</label>
+          <input className="input-field" placeholder={t('e.g. Somerset West, Western Cape')} value={form.location} onChange={set('location')} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">Contact person</label>
+            <label className="label">{t('Contact person')}</label>
             <input className="input-field" value={form.contact} onChange={set('contact')} />
           </div>
           <div>
-            <label className="label">Phone</label>
+            <label className="label">{t('Phone')}</label>
             <input type="tel" className="input-field" value={form.phone} onChange={set('phone')} />
           </div>
           <div>
-            <label className="label">Email</label>
+            <label className="label">{t('Email')}</label>
             <input type="email" className="input-field" value={form.email} onChange={set('email')} />
           </div>
           <div>
-            <label className="label">Website</label>
+            <label className="label">{t('Website')}</label>
             <input className="input-field" value={form.website} onChange={set('website')} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 items-end">
           <div>
-            <label className="label">Price (R)</label>
+            <label className="label">{t('Price (R)')}</label>
             <input type="number" min="0" inputMode="numeric" className="input-field" value={form.price} onChange={set('price')} />
           </div>
           <label className="flex items-center gap-2 text-sm pb-3 cursor-pointer" style={{ color: 'var(--color-text)' }}>
             <input type="checkbox" checked={form.depositPaid} onChange={set('depositPaid')} className="w-4 h-4" style={{ accentColor: 'var(--color-primary)' }} />
-            Deposit paid
+            {t('Deposit paid')}
           </label>
         </div>
 
         {piece.key !== 'venue' && (
           <div>
-            <label className="label">Time on the day (optional)</label>
-            <input className="input-field" placeholder="e.g. Arrives 13:00, plays 18:00 to 00:00" value={form.time} onChange={set('time')} />
+            <label className="label">{t('Time on the day (optional)')}</label>
+            <input className="input-field" placeholder={t('e.g. Arrives 13:00, plays 18:00 to 00:00')} value={form.time} onChange={set('time')} />
           </div>
         )}
 
         <div>
-          <label className="label">Notes</label>
-          <textarea className="input-field" rows={2} placeholder="Package, what is included, anything to remember" value={form.notes} onChange={set('notes')} />
+          <label className="label">{t('Notes')}</label>
+          <textarea className="input-field" rows={2} placeholder={t('Package, what is included, anything to remember')} value={form.notes} onChange={set('notes')} />
         </div>
 
         {form.status === 'booked' && bookingTask && !bookingTask.done && (
           <label className="flex items-start gap-2 text-sm p-3 rounded-xl cursor-pointer" style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>
             <input type="checkbox" checked={tickBooking} onChange={(e) => setTickBooking(e.target.checked)} className="mt-0.5 w-4 h-4" style={{ accentColor: 'var(--color-primary)' }} />
-            <span>Also tick <strong>{bookingTask.label}</strong> on my checklist</span>
+            <span>
+              {(() => {
+                const [before, after] = t('Also tick {task} on my checklist').split('{task}')
+                return <>{before}<strong>{t(bookingTask.label)}</strong>{after}</>
+              })()}
+            </span>
           </label>
         )}
 
         <div className="flex gap-3 pt-1">
-          <button className="btn-outline flex-1" onClick={onClose}>Cancel</button>
-          <button className="btn-primary flex-1" onClick={save}>Save</button>
+          <button className="btn-outline flex-1" onClick={onClose}>{t('Cancel')}</button>
+          <button className="btn-primary flex-1" onClick={save}>{t('Save')}</button>
         </div>
 
         <div className="flex justify-between pt-1">
           {item && item.status !== 'open' ? (
             <button className="text-xs inline-flex items-center gap-1" style={{ color: 'var(--color-danger)' }} onClick={onClear}>
-              <Icon name="trash" size={13} /> Clear this choice
+              <Icon name="trash" size={13} /> {t('Clear this choice')}
             </button>
           ) : <span />}
           {piece.custom && (
             <button className="text-xs inline-flex items-center gap-1" style={{ color: 'var(--color-danger)' }} onClick={onRemovePiece}>
-              <Icon name="close" size={13} /> Remove {piece.label}
+              <Icon name="close" size={13} /> {t('Remove {piece}', { piece: t(piece.label) })}
             </button>
           )}
         </div>
@@ -553,6 +604,7 @@ export default function WeddingBuilder() {
     weddingBuilder, setWeddingBuilder,
   } = useApp()
   const { hash } = useLocation()
+  const t = useT()
 
   // Cards or mind map, remembered on this device.
   const [view, setViewState] = useState(() => {
@@ -588,7 +640,7 @@ export default function WeddingBuilder() {
   const editingPiece = pieces.find((p) => p.key === editingKey) || null
 
   const toggleTask = (id) =>
-    setChecklist((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))
+    setChecklist((prev) => prev.map((task) => (task.id === id ? { ...task, done: !task.done } : task)))
 
   const saveItem = (data, tickTaskId) => {
     const key = editingKey
@@ -597,7 +649,7 @@ export default function WeddingBuilder() {
       items: { ...prev.items, [key]: { ...data, updatedAt: new Date().toISOString() } },
     }))
     if (tickTaskId) {
-      setChecklist((prev) => prev.map((t) => (t.id === tickTaskId ? { ...t, done: true } : t)))
+      setChecklist((prev) => prev.map((task) => (task.id === tickTaskId ? { ...task, done: true } : task)))
     }
     // The dashboard weather follows the booked venue's area.
     if (key === 'venue' && data.status === 'booked' && data.location) setVenueLocation(data.location)
@@ -636,7 +688,7 @@ export default function WeddingBuilder() {
 
   const coupleTitle = partners.partner1 && partners.partner2
     ? `${partners.partner1} & ${partners.partner2}`
-    : 'Our Wedding'
+    : t('Our Wedding')
 
   return (
     <>
@@ -644,42 +696,42 @@ export default function WeddingBuilder() {
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
       <PageHero image="/images/suppliers/decor.jpg" minHeight={440}>
-          <p className="text-xs mb-1 font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--hero-gold)', textShadow: 'var(--hero-halo)' }}>Wedding Builder</p>
+          <p className="text-xs mb-1 font-semibold tracking-[0.3em] uppercase" style={{ color: 'var(--hero-gold)', textShadow: 'var(--hero-halo)' }}>{t('Wedding Builder')}</p>
           <p className="hero-ink font-vibes text-5xl md:text-6xl mb-2">
             {coupleTitle}
           </p>
           <p className="hero-soft text-sm font-medium tracking-wide uppercase">
-            {weddingDate ? formatDate(weddingDate) : 'No date set yet'}
-            {venue?.time ? ` at ${venue.time}` : ''}
+            {weddingDate ? formatDate(weddingDate) : t('No date set yet')}
+            {venue?.time ? ` ${t('at {time}', { time: venue.time })}` : ''}
           </p>
           <p className="hero-soft text-sm mt-1 mb-8 inline-flex items-center gap-1.5">
             <Icon name="building" size={14} />
             {venue?.name
-              ? <span>{venue.name}{venue.status !== 'booked' ? ' (considering)' : ''}</span>
-              : 'No venue chosen yet'}
+              ? <span>{venue.name}{venue.status !== 'booked' ? ` ${t('(considering)')}` : ''}</span>
+              : t('No venue chosen yet')}
           </p>
 
           {/* Progress in frosted boxes, like the dashboard countdown */}
           <div className="flex justify-center gap-4 flex-wrap">
-            <HeroStat value={bookedCount} label="Booked" />
-            <HeroStat value={consideringCount} label="Considering" />
-            <HeroStat value={openCount} label="To choose" />
-            {daysToGo !== null && <HeroStat value={daysToGo} label="Days to go" />}
+            <HeroStat value={bookedCount} label={t('Booked')} />
+            <HeroStat value={consideringCount} label={t('Considering')} />
+            <HeroStat value={openCount} label={t('To choose')} />
+            {daysToGo !== null && <HeroStat value={daysToGo} label={t('Days to go')} />}
           </div>
 
           <div className="w-full max-w-md mt-7">
             <div className="hero-glass h-2.5 rounded-full overflow-hidden">
               <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
             </div>
-            <p className="hero-soft text-xs mt-2">Your wedding is {pct}% coloured in</p>
+            <p className="hero-soft text-xs mt-2">{t('Your wedding is {pct}% coloured in', { pct })}</p>
           </div>
 
           <div className="flex gap-3 mt-6 flex-wrap justify-center">
             <button onClick={() => setEditingKey('venue')} className="btn-primary px-5 py-2.5">
-              <Icon name="edit" size={14} /> {venue?.name ? 'Edit venue and date' : 'Add venue and date'}
+              <Icon name="edit" size={14} /> {venue?.name ? t('Edit venue and date') : t('Add venue and date')}
             </button>
             <button onClick={() => setShowAdd(true)} className="btn-outline px-5 py-2.5">
-              <Icon name="plus" size={14} /> Add something else
+              <Icon name="plus" size={14} /> {t('Add something else')}
             </button>
           </div>
       </PageHero>
@@ -687,14 +739,14 @@ export default function WeddingBuilder() {
       <div className="max-w-6xl mx-auto px-4 pb-10 animate-fade-in">
         <PageHeading
           size="sm"
-          title={view === 'map' ? 'Your wedding' : 'The pieces'}
-          script={view === 'map' ? 'at a glance' : 'of your day'}
+          title={view === 'map' ? t('Your wedding') : t('The pieces')}
+          script={view === 'map' ? t('at a glance') : t('of your day')}
           subtitle={view === 'map'
-            ? 'Everything in your planner on one page. It updates by itself as you plan.'
-            : 'Each photo stays black and white until you choose someone, then it colours in.'}
+            ? t('Everything in your planner on one page. It updates by itself as you plan.')
+            : t('Each photo stays black and white until you choose someone, then it colours in.')}
           actions={
           <div className="tab-group">
-            {[{ key: 'cards', label: 'Cards' }, { key: 'map', label: 'Mind map' }].map((v) => (
+            {[{ key: 'cards', label: t('Cards') }, { key: 'map', label: t('Mind map') }].map((v) => (
               <button
                 key={v.key}
                 onClick={() => setView(v.key)}
@@ -721,9 +773,9 @@ export default function WeddingBuilder() {
               budgetTotal={budgetTotal}
             />
             <div className="flex flex-wrap justify-center gap-5 mt-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: 'var(--color-primary)' }} /> Booked or done</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '2px solid var(--color-primary)', background: 'radial-gradient(circle, var(--color-primary) 35%, transparent 40%)' }} /> Considering</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '1.5px dashed var(--color-text-muted)' }} /> Still to do</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ background: 'var(--color-primary)' }} /> {t('Booked or done')}</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '2px solid var(--color-primary)', background: 'radial-gradient(circle, var(--color-primary) 35%, transparent 40%)' }} /> {t('Considering')}</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full" style={{ border: '1.5px dashed var(--color-text-muted)' }} /> {t('Still to do')}</span>
             </div>
           </>
         ) : (
@@ -733,18 +785,22 @@ export default function WeddingBuilder() {
               key={piece.key}
               piece={piece}
               item={items[piece.key]}
-              tasks={checklist.filter((t) => taskMatchesPiece(t.label, piece))}
+              tasks={checklist.filter((task) => taskMatchesPiece(task.label, piece))}
               budgetCat={budget.find((b) => b.id === piece.budgetId)}
               weddingDate={weddingDate}
               onEdit={() => setEditingKey(piece.key)}
               onToggleTask={toggleTask}
+              guests={piece.key === 'stationery' ? guests : undefined}
             />
           ))}
         </div>
         )}
 
         <p className="text-xs text-center mt-8" style={{ color: 'var(--color-text-muted)' }}>
-          Tasks under each piece come from your <Link to="/checklist" className="underline">checklist</Link>. Ticking them here ticks them there too.
+          {(() => {
+            const [before, after] = t('Tasks under each piece come from your {checklist}. Ticking them here ticks them there too.').split('{checklist}')
+            return <>{before}<Link to="/checklist" className="underline">{t('checklist')}</Link>{after}</>
+          })()}
         </p>
       </div>
 
@@ -762,13 +818,13 @@ export default function WeddingBuilder() {
         setWeddingDate={setWeddingDate}
       />
 
-      <Modal open={showAdd} onClose={() => { setShowAdd(false); setNewLabel('') }} title="Add Something Else">
+      <Modal open={showAdd} onClose={() => { setShowAdd(false); setNewLabel('') }} title={t('Add Something Else')}>
         <div className="space-y-4">
           <div>
-            <label className="label">What is it?</label>
+            <label className="label">{t('What is it?')}</label>
             <input
               className="input-field"
-              placeholder="e.g. Photo booth, Bar service, Wedding planner"
+              placeholder={t('e.g. Photo booth, Bar service, Wedding planner')}
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addCustomPiece()}
@@ -776,8 +832,8 @@ export default function WeddingBuilder() {
             />
           </div>
           <div className="flex gap-3">
-            <button className="btn-outline flex-1" onClick={() => { setShowAdd(false); setNewLabel('') }}>Cancel</button>
-            <button className="btn-primary flex-1" onClick={addCustomPiece} disabled={!newLabel.trim()}>Add</button>
+            <button className="btn-outline flex-1" onClick={() => { setShowAdd(false); setNewLabel('') }}>{t('Cancel')}</button>
+            <button className="btn-primary flex-1" onClick={addCustomPiece} disabled={!newLabel.trim()}>{t('Add')}</button>
           </div>
         </div>
       </Modal>

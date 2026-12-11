@@ -4,19 +4,20 @@ import Icon from '../components/Icon'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
 import PageHero from '../components/PageHero'
+import { useT, tx } from '../i18n/I18nContext'
 
 const LS_FONT = 'hitchedsa_notebook_font'
-const PAGES = ['Notes', 'To-Do', 'Inspiration', 'Questions']
+const PAGES = [tx('Notes'), tx('To-Do'), tx('Inspiration'), tx('Questions')]
 
 // Ruled-line height. The text line-height matches this so writing sits
 // in the gap above each rule, not on top of it.
 const LINE_H = 34
 
 const FONTS = [
-  { id: 'serif', label: 'Classic Serif', stack: '"Georgia", "Times New Roman", serif' },
-  { id: 'hand',  label: 'Handwriting',   stack: '"Segoe Script", "Bradley Hand", "Comic Sans MS", cursive' },
-  { id: 'sans',  label: 'Modern Sans',   stack: 'system-ui, "Segoe UI", Roboto, sans-serif' },
-  { id: 'mono',  label: 'Typewriter',    stack: '"Courier New", Courier, monospace' },
+  { id: 'serif', label: tx('Classic Serif'), stack: '"Georgia", "Times New Roman", serif' },
+  { id: 'hand',  label: tx('Handwriting'), stack: '"Segoe Script", "Bradley Hand", "Comic Sans MS", cursive' },
+  { id: 'sans',  label: tx('Modern Sans'), stack: 'system-ui, "Segoe UI", Roboto, sans-serif' },
+  { id: 'mono',  label: tx('Typewriter'), stack: '"Courier New", Courier, monospace' },
 ]
 
 function loadFont() {
@@ -32,6 +33,7 @@ export default function Notebook() {
   const [typing, setTyping] = useState(false)
   const [fontId, setFontId] = useState(loadFont)
   const saveTimer = useRef(null)
+  const t = useT()
 
   const fontStack = (FONTS.find((f) => f.id === fontId) || FONTS[0]).stack
 
@@ -43,7 +45,7 @@ export default function Notebook() {
   const coupleLabel =
     partners.partner1 && partners.partner2
       ? `${partners.partner1} & ${partners.partner2}`
-      : 'Our Wedding'
+      : t('Our Wedding')
 
   const handleChange = (text) => {
     setNotebook((prev) => ({ ...(prev || {}), [activePage]: text }))
@@ -59,7 +61,7 @@ export default function Notebook() {
   return (
     <>
     <PageBackdrop src="/images/suppliers/florists.jpg" />
-    <PageHero image="/images/suppliers/florists.jpg" title="Wedding" script="notebook" subtitle="Your private space for wedding notes, ideas and reminders" />
+    <PageHero image="/images/suppliers/florists.jpg" title={t('Wedding')} script={t('notebook')} subtitle={t('Your private space for wedding notes, ideas and reminders')} />
     <div className="max-w-4xl mx-auto px-4 pb-8 animate-fade-in">
 
       <AdBanner size="leaderboard" className="mb-6" />
@@ -76,12 +78,12 @@ export default function Notebook() {
           className="flex items-center justify-between px-6 py-3"
           style={{ background: 'var(--color-accent)', color: '#fff' }}
         >
-          <span className="font-vibes text-2xl">{coupleLabel} · Wedding Notebook</span>
+          <span className="font-vibes text-2xl">{coupleLabel} · {t('Wedding Notebook')}</span>
           <span
             className="text-xs font-medium px-2 py-0.5 rounded-lg"
             style={{ background: 'rgba(255,255,255,0.22)' }}
           >
-            {saved ? <span className="inline-flex items-center gap-1"><Icon name="check" size={12} /> Saved</span> : '…saving'}
+            {saved ? <span className="inline-flex items-center gap-1"><Icon name="check" size={12} /> {t('Saved')}</span> : t('…saving')}
           </span>
         </div>
 
@@ -102,7 +104,7 @@ export default function Notebook() {
                 borderBottom: activePage === i ? `2px solid var(--color-accent)` : '2px solid transparent',
               }}
             >
-              <span>{name}</span>
+              <span>{t(name)}</span>
             </button>
           ))}
         </div>
@@ -112,13 +114,13 @@ export default function Notebook() {
           className="flex items-center justify-end gap-2 px-4 py-2 border-b"
           style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Font</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{t('Font')}</label>
           <select
             className="input-field text-xs py-1 w-auto"
             value={fontId}
             onChange={(e) => changeFont(e.target.value)}
           >
-            {FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+            {FONTS.map((f) => <option key={f.id} value={f.id}>{t(f.label)}</option>)}
           </select>
         </div>
 
@@ -130,10 +132,10 @@ export default function Notebook() {
             style={{ borderColor: 'rgba(230,179,179,0.5)' }}
           >
             <span className="font-vibes text-3xl" style={{ color: 'var(--color-accent)', lineHeight: 1 }}>
-              {PAGES[activePage]}
+              {t(PAGES[activePage])}
             </span>
             <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              page {activePage + 1} of {PAGES.length}
+              {t('page {page} of {total}', { page: activePage + 1, total: PAGES.length })}
             </span>
           </div>
 
@@ -164,7 +166,7 @@ export default function Notebook() {
               fontSize: '15px',
               caretColor: 'var(--color-primary)',
             }}
-            placeholder={`Start writing your ${PAGES[activePage].toLowerCase()} here…`}
+            placeholder={t('Start writing your {page} here…', { page: t(PAGES[activePage]).toLowerCase() })}
             value={pages[activePage] || ''}
             onChange={(e) => handleChange(e.target.value)}
             readOnly={readOnly}
@@ -176,17 +178,17 @@ export default function Notebook() {
           className="flex items-center justify-between px-6 py-2.5 border-t text-xs"
           style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
         >
-          <span>{(pages[activePage] || '').length} characters</span>
-          <span>{notebookInCloud ? 'Saved to your account' : 'Saved in this browser'}</span>
+          <span>{t('{count} characters', { count: (pages[activePage] || '').length })}</span>
+          <span>{notebookInCloud ? t('Saved to your account') : t('Saved in this browser')}</span>
         </div>
       </div>
 
       <p className="text-xs text-center mt-4" style={{ color: 'var(--color-text-muted)' }}>
         {readOnly
-          ? 'You are viewing this notebook. Only its owners can make changes.'
+          ? t('You are viewing this notebook. Only its owners can make changes.')
           : notebookInCloud
-            ? 'Your notebook saves automatically and shows on every device you sign in on.'
-            : 'Your notebook saves automatically in this browser.'}
+            ? t('Your notebook saves automatically and shows on every device you sign in on.')
+            : t('Your notebook saves automatically in this browser.')}
       </p>
     </div>
     </>

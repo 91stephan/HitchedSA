@@ -4,32 +4,39 @@ import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import Icon from './Icon'
 import LogoRingIllustration from './illustrations/LogoRingIllustration'
+import LanguagePicker from './LanguagePicker'
+import { useT, useLang, tx } from '../i18n/I18nContext'
 
 const NAV_ITEMS = [
-  { path: '/dashboard', label: 'Dashboard' },
-  { path: '/wedding',   label: 'My Wedding' },
-  { path: '/guests',    label: 'Guests'    },
-  { path: '/seating',   label: 'Seating'   },
-  { path: '/venues',    label: 'Venues'    },
-  { path: '/suppliers', label: 'Suppliers' },
-  { path: '/ideas',     label: 'Ideas'     },
-  { path: '/notebook',  label: 'Notebook'  },
-  { path: '/budget',    label: 'Budget'    },
-  { path: '/checklist', label: 'Checklist' },
-  { path: '/settings',  label: 'Settings'  },
+  { path: '/dashboard', label: tx('Dashboard') },
+  { path: '/wedding',   label: tx('My Wedding') },
+  { path: '/guests',    label: tx('Guests')    },
+  { path: '/seating',   label: tx('Seating')   },
+  { path: '/venues',    label: tx('Venues')    },
+  { path: '/suppliers', label: tx('Suppliers') },
+  { path: '/ideas',     label: tx('Ideas')     },
+  { path: '/notebook',  label: tx('Notebook')  },
+  { path: '/budget',    label: tx('Budget')    },
+  { path: '/checklist', label: tx('Checklist') },
+  { path: '/settings',  label: tx('Settings')  },
 ]
 
 // These pages open with a full-bleed photo hero (PageHero) under the navbar,
 // so the navbar starts transparent. All other pages get a solid navbar.
 const HERO_PATHS = [
   '/dashboard', '/wedding', '/guests', '/seating', '/venues', '/suppliers',
-  '/ideas', '/notebook', '/budget', '/checklist', '/settings',
+  '/ideas', '/notebook', '/budget', '/checklist', '/settings', '/invitations',
 ]
 
 export default function Navbar() {
   const { partners } = useApp()
   const { isAdmin } = useAuth()
   const location = useLocation()
+  const t = useT()
+  const { lang } = useLang()
+  // Translated labels run longer than English, so other languages switch to
+  // the hamburger menu one breakpoint earlier to avoid an overflowing bar.
+  const wide = lang === 'en'
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -124,7 +131,7 @@ export default function Navbar() {
           </NavLink>
 
           {/* ── Desktop nav links (underline tabs) ────────────────── */}
-          <div className="hidden xl:flex items-center gap-0.5">
+          <div className={`${wide ? 'hidden xl:flex' : 'hidden 2xl:flex'} items-center gap-0.5`}>
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.path}
@@ -136,7 +143,7 @@ export default function Navbar() {
                     : { color: linkColor, opacity: linkOpacity }
                 }
               >
-                {item.label}
+                {t(item.label)}
               </NavLink>
             ))}
 
@@ -154,13 +161,16 @@ export default function Navbar() {
                 <Icon name="sparkles" size={15} /> Admin
               </NavLink>
             )}
+            <span className="ml-1"><LanguagePicker compact color={linkColor} /></span>
           </div>
 
           {/* ── Mobile hamburger ──────────────────────────────────── */}
+          <div className={`${wide ? 'xl:hidden' : '2xl:hidden'} flex items-center gap-1`}>
+          <LanguagePicker compact color={burgerColor} />
           <button
-            className="xl:hidden flex flex-col gap-1.5 p-2 rounded-xl"
+            className="flex flex-col gap-1.5 p-2 rounded-xl"
             onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
+            aria-label={t('Toggle menu')}
           >
             <span
               className={`block w-6 h-0.5 rounded-full transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`}
@@ -175,68 +185,37 @@ export default function Navbar() {
               style={{ background: burgerColor }}
             />
           </button>
+          </div>
         </div>
 
-        {/* ── Mobile dropdown menu ──────────────────────────────── */}
+        {/* ── Mobile dropdown menu: frosted theme panel ─────────── */}
         {menuOpen && (
           <div
-            className="xl:hidden py-3 border-t animate-fade-in"
-            style={{
-              // Mobile menu always gets a solid opaque background for readability
-              background: 'var(--color-card-bg)',
-              borderColor: 'var(--color-border)',
-              marginLeft: '-1rem',
-              marginRight: '-1rem',
-              paddingLeft: '1rem',
-              paddingRight: '1rem',
-            }}
+            className={`${wide ? 'xl:hidden' : '2xl:hidden'} menu-panel mb-3 p-2 animate-fade-in max-h-[calc(100vh-5rem)] overflow-y-auto`}
           >
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 text-sm transition-all"
-                style={({ isActive }) =>
-                  isActive
-                    ? { color: 'var(--color-primary)', fontWeight: 600 }
-                    : { color: '#2d2d2d', fontWeight: 500 }
-                }
-              >
-                {({ isActive }) => (
-                  <span
-                    style={{
-                      paddingBottom: 2,
-                      borderBottom: `2px solid ${isActive ? 'var(--color-primary)' : 'transparent'}`,
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                )}
-              </NavLink>
-            ))}
+            <div className="grid sm:grid-cols-2 gap-1">
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) => `menu-item px-4 py-2.5 text-sm ${isActive ? 'active' : ''}`}
+                >
+                  {t(item.label)}
+                </NavLink>
+              ))}
 
-            {/* Admin switch (mobile): only rendered for the owner account. */}
-            {isAdmin && (
-              <NavLink
-                to="/admin"
-                onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2.5 text-sm font-semibold"
-                style={{ color: 'var(--color-accent)' }}
-              >
-                {({ isActive }) => (
-                  <span
-                    className="inline-flex items-center gap-1.5"
-                    style={{
-                      paddingBottom: 2,
-                      borderBottom: `2px solid ${isActive ? 'var(--color-accent)' : 'transparent'}`,
-                    }}
-                  >
-                    <Icon name="sparkles" size={15} /> Admin
-                  </span>
-                )}
-              </NavLink>
-            )}
+              {/* Admin switch (mobile): only rendered for the owner account. */}
+              {isAdmin && (
+                <NavLink
+                  to="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) => `menu-item px-4 py-2.5 text-sm ${isActive ? 'active' : 'accent'}`}
+                >
+                  <Icon name="sparkles" size={15} /> Admin
+                </NavLink>
+              )}
+            </div>
           </div>
         )}
       </div>

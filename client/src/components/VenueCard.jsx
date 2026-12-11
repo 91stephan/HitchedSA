@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import Icon from './Icon'
+import { useT } from '../i18n/I18nContext'
 
 function StarRating({ rating }) {
   return (
@@ -13,6 +14,7 @@ function StarRating({ rating }) {
 
 export default function VenueCard({ venue, onAddShortlist, onCompareToggle, compareSelected, showCompare, onImageMissing, children }) {
   const { venueShortlist } = useApp()
+  const t = useT()
   const [imgError, setImgError] = useState(false)
   // A new image link (e.g. a refreshed photo) gets a fresh chance to load.
   useEffect(() => { setImgError(false) }, [venue.image])
@@ -69,16 +71,16 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
           <Icon name="map" size={13} /> {venue.location}
         </p>
         <p className="text-xs mb-3 leading-relaxed flex-1" style={{ color: 'var(--color-text-muted)' }}>
-          {venue.description}
+          {t(venue.description)}
         </p>
 
         <div className="flex flex-wrap gap-1.5 mb-4">
-          {venue.capacity > 0 && <span className="tag inline-flex items-center gap-1.5"><Icon name="users" size={13} /> {venue.capacity} guests</span>}
+          {venue.capacity > 0 && <span className="tag inline-flex items-center gap-1.5"><Icon name="users" size={13} /> {t('{count} guests', { count: venue.capacity })}</span>}
           <span className="tag" style={{ background: 'var(--color-primary-light)', color: 'var(--color-text)' }}>
-            {venue.priceRange}
+            {t(venue.priceRange)}
           </span>
-          {venue.catering && <span className="tag inline-flex items-center gap-1.5"><Icon name="utensils" size={13} /> Catering</span>}
-          {venue.accommodation && <span className="tag inline-flex items-center gap-1.5"><Icon name="bed" size={13} /> Stay</span>}
+          {venue.catering && <span className="tag inline-flex items-center gap-1.5"><Icon name="utensils" size={13} /> {t('Catering')}</span>}
+          {venue.accommodation && <span className="tag inline-flex items-center gap-1.5"><Icon name="bed" size={13} /> {t('Stay')}</span>}
         </div>
 
         <div className="flex flex-wrap gap-2 mt-auto">
@@ -88,7 +90,7 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
             rel="noopener noreferrer"
             className="btn-outline text-xs px-4 py-2 inline-flex items-center gap-1.5"
           >
-            <Icon name="map" size={14} /> Maps
+            <Icon name="map" size={14} /> {t('Maps')}
           </a>
           {venue.website && (
             <a
@@ -97,7 +99,7 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
               rel="noopener noreferrer"
               className="btn-ghost text-xs px-3 py-2 inline-flex items-center gap-1.5"
             >
-              <Icon name="globe" size={14} /> Website
+              <Icon name="globe" size={14} /> {t('Website')}
             </a>
           )}
           {venue.contact && (
@@ -113,14 +115,14 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
             <button
               onClick={() => onCompareToggle(venue)}
               className="text-xs px-3 py-2 rounded-lg border-2 transition-all font-semibold inline-flex items-center gap-1.5"
-              title="Select 2–3 venues to compare side by side"
+              title={t('Select 2–3 venues to compare side by side')}
               style={{
                 borderColor: 'var(--color-accent)',
                 background: compareSelected ? 'var(--color-accent)' : 'transparent',
                 color: compareSelected ? '#fff' : 'var(--color-accent)',
               }}
             >
-              {compareSelected ? <Icon name="check" size={14} /> : <Icon name="compare" size={14} />} Compare
+              {compareSelected ? <Icon name="check" size={14} /> : <Icon name="compare" size={14} />} {t('Compare')}
             </button>
           )}
           <button
@@ -134,7 +136,7 @@ export default function VenueCard({ venue, onAddShortlist, onCompareToggle, comp
               color: isShortlisted ? 'var(--color-button-text)' : 'var(--color-primary)',
             }}
           >
-            <Icon name="heart" size={14} filled={isShortlisted} /> {isShortlisted ? 'Saved' : 'Save'}
+            <Icon name="heart" size={14} filled={isShortlisted} /> {isShortlisted ? t('Saved') : t('Save')}
           </button>
         </div>
       </div>

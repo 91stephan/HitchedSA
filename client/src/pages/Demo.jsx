@@ -21,7 +21,7 @@ const SECTIONS = [
     Panel: DemoBuilderPanel },
   { id: 'mindmap', url: 'hitchedsa.co.za/wedding', icon: 'bulb', kicker: 'My Wedding', title: 'Your whole wedding as a mind map',
     desc: 'Switch the builder to mind map view and see everything in one picture: who you have booked, your guests, your budget and every checklist phase, ticked off as you go. It updates by itself as your plans change.',
-    Panel: DemoMindMapPanel, wide: true },
+    Panel: DemoMindMapPanel, wide: true, swipe: true },
   { id: 'guests', url: 'hitchedsa.co.za/guests', icon: 'users', kicker: 'Guests', title: 'Guest list & RSVPs',
     desc: 'Track who is coming, dietary needs, plus-ones and children. Filter by RSVP, import a list you already have, and export the whole thing to CSV.',
     Panel: DemoGuestPanel },
@@ -90,9 +90,13 @@ export default function Demo() {
               <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>{s.desc}</p>
             </div>
             <div className={s.wide ? '' : `lg:col-span-3 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>
-              {/* pointer-events disabled: the demo is strictly view-only */}
+              {/* pointer-events disabled: the demo is strictly view-only. The mind map has
+                  nothing clickable, so it may be swiped sideways on phones. */}
               <BrowserFrame url={s.url}>
-                <div style={{ pointerEvents: 'none' }}>
+                {s.swipe && (
+                  <p className="sm:hidden text-xs text-center pt-2" style={{ color: 'var(--color-text-muted)' }}>Swipe sideways to see the whole map</p>
+                )}
+                <div style={{ pointerEvents: s.swipe ? 'auto' : 'none' }}>
                   <s.Panel />
                 </div>
               </BrowserFrame>

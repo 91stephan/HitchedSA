@@ -1,4 +1,7 @@
 import { useState, useRef, Fragment } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import Invitations from './Invitations'
 import { useApp } from '../context/AppContext'
 import Icon from '../components/Icon'
 import GuestIllustration from '../components/illustrations/GuestIllustration'
@@ -6,6 +9,7 @@ import PageHero from '../components/PageHero'
 import AdBanner from '../components/AdBanner'
 import Modal from '../components/Modal'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 const RSVP_OPTIONS = ['pending', 'confirmed', 'declined']
 const RSVP_STYLES = {
@@ -14,19 +18,20 @@ const RSVP_STYLES = {
   declined:  { bg: 'var(--color-danger)',  text: '#fff' },
 }
 const RSVP_LABELS = {
-  pending:   { icon: 'hourglass', text: 'Pending' },
-  confirmed: { icon: 'check',     text: 'Confirmed' },
-  declined:  { icon: 'xCircle',   text: 'Declined' },
+  pending:   { icon: 'hourglass', text: tx('Pending') },
+  confirmed: { icon: 'check',     text: tx('Confirmed') },
+  declined:  { icon: 'xCircle',   text: tx('Declined') },
 }
 
-const DIETARY_OPTIONS = ['None', 'Vegetarian', 'Vegan', 'Halal', 'Kosher', 'Gluten-Free', 'Dairy-Free', 'Nut Allergy', 'Other']
+// Stored values stay English; tx() only marks them so the label can be translated.
+const DIETARY_OPTIONS = [tx('None'), tx('Vegetarian'), tx('Vegan'), tx('Halal'), tx('Kosher'), tx('Gluten-Free'), tx('Dairy-Free'), tx('Nut Allergy'), tx('Other')]
 
 const SORT_OPTIONS = [
-  { value: 'name',     label: 'Name (A–Z)' },
-  { value: 'rsvp',    label: 'RSVP Status' },
-  { value: 'table',   label: 'Table Number' },
-  { value: 'age',     label: 'Age Group' },
-  { value: 'group',   label: 'Family / group' },
+  { value: 'name',     label: tx('Name (A–Z)') },
+  { value: 'rsvp',    label: tx('RSVP Status') },
+  { value: 'table',   label: tx('Table Number') },
+  { value: 'age',     label: tx('Age Group') },
+  { value: 'group',   label: tx('Family / group') },
 ]
 
 const NO_GROUP = '__none__'
@@ -79,11 +84,16 @@ function exportCSV(guests) {
 
 export default function GuestList() {
   const { guests, setGuests, guestCount, confirmedCount, pendingCount, declinedCount, guestGroupsReady } = useApp()
+  const t = useT()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [editId, setEditId] = useState(null)
   const [sortBy, setSortBy] = useState('name')
   const [filterRsvp, setFilterRsvp] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const { rsvpAccess } = useAuth()
+  const tab = rsvpAccess && params.get('tab') === 'rsvp' ? 'rsvp' : 'list'
+  const setTab = (key) => setParams(key === 'rsvp' ? { tab: 'rsvp' } : {}, { replace: true })
   const [filterGroup, setFilterGroup] = useState('all')
   const [bulkGroup, setBulkGroup] = useState('')
   const [selectedIds, setSelectedIds] = useState([])
@@ -120,7 +130,7 @@ export default function GuestList() {
 
   const validate = () => {
     const e = {}
-    if (!form.name.trim()) e.name = 'Name is required'
+    if (!form.name.trim()) e.name = tx('Name is required')
     return e
   }
 
@@ -198,26 +208,44 @@ export default function GuestList() {
   return (
     <>
     <PageBackdrop src="/images/articles/small-wedding-ideas-south-africa.jpg" />
-    <PageHero image="/images/articles/small-wedding-ideas-south-africa.jpg" title="Guest" script="list" subtitle="Manage your wedding guests and RSVPs" />
+    <PageHero image="/images/articles/small-wedding-ideas-south-africa.jpg" title={t('Guest')} script={t('list')} subtitle={t('Manage your wedding guests and RSVPs')} />
+    {rsvpAccess && (
+    <div className="max-w-6xl mx-auto px-4 mb-6 flex justify-center">
+      <div role="tablist" className="menu-panel inline-flex gap-1 p-1.5">
+        {[['list', 'users', t('Guest List')], ['rsvp', 'mail', t('Invitations & RSVP')]].map(([key, icon, label]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={tab === key}
+            className={`menu-item px-4 py-2 text-sm font-semibold ${tab === key ? 'active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            <Icon name={icon} size={16} /> {label}
+          </button>
+        ))}
+      </div>
+    </div>
+    )}
+    {tab === 'rsvp' ? <Invitations embedded /> : (
     <div className="max-w-6xl mx-auto px-4 pb-8 animate-fade-in">
       <div ref={formRef} className="flex flex-wrap items-center justify-center gap-2 mb-6 scroll-mt-24">
           <button className="btn-outline text-sm inline-flex items-center gap-1.5" onClick={() => setShowImport(true)}>
-            <Icon name="upload" size={16} /> Import
+            <Icon name="upload" size={16} /> {t('Import')}
           </button>
           <button className="btn-primary text-sm inline-flex items-center gap-1.5" onClick={() => { setShowForm((s) => !s); setEditId(null); setForm(EMPTY_FORM) }}>
-            {showForm && !editId ? <><Icon name="close" size={16} /> Close</> : <><Icon name="plus" size={16} /> Add Guest</>}
+            {showForm && !editId ? <><Icon name="close" size={16} /> {t('Close')}</> : <><Icon name="plus" size={16} /> {t('Add Guest')}</>}
           </button>
       </div>
 
       {/* Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
         {[
-          { label: 'Total',     value: guestCount,     color: 'var(--color-primary)' },
-          { label: 'Adults',    value: adultsCount,    color: 'var(--color-accent)' },
-          { label: 'Children',  value: childrenCount,  color: 'var(--color-primary)' },
-          { label: 'Confirmed', value: confirmedCount, color: 'var(--color-success)' },
-          { label: 'Pending',   value: pendingCount,   color: 'var(--color-warning)' },
-          { label: 'Declined',  value: declinedCount,  color: 'var(--color-danger)' },
+          { label: t('Total'),     value: guestCount,     color: 'var(--color-primary)' },
+          { label: t('Adults'),    value: adultsCount,    color: 'var(--color-accent)' },
+          { label: t('Children'),  value: childrenCount,  color: 'var(--color-primary)' },
+          { label: t('Confirmed'), value: confirmedCount, color: 'var(--color-success)' },
+          { label: t('Pending'),   value: pendingCount,   color: 'var(--color-warning)' },
+          { label: t('Declined'),  value: declinedCount,  color: 'var(--color-danger)' },
         ].map((s) => (
           <div key={s.label} className="card py-3 px-4 text-center">
             <div className="text-2xl font-bold font-display" style={{ color: s.color }}>{s.value}</div>
@@ -232,51 +260,51 @@ export default function GuestList() {
       {showForm && (
         <div className="card mb-6 animate-fade-in">
           <h2 className="font-display font-semibold mb-4" style={{ color: 'var(--color-accent)' }}>
-            {editId ? 'Edit Guest' : 'Add New Guest'}
+            {editId ? t('Edit Guest') : t('Add New Guest')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="label">Full Name *</label>
-              <input className="input-field" placeholder="e.g. Nandi Dlamini" value={form.name}
+              <label className="label">{t('Full Name *')}</label>
+              <input className="input-field" placeholder={t('e.g. Nandi Dlamini')} value={form.name}
                 onChange={(e) => { setForm((f) => ({ ...f, name: e.target.value })); setErrors((err) => ({ ...err, name: undefined })) }} />
-              {errors.name && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{errors.name}</p>}
+              {errors.name && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{t(errors.name)}</p>}
             </div>
             <div>
-              <label className="label">Email</label>
+              <label className="label">{t('Email')}</label>
               <input className="input-field" type="email" placeholder="email@example.com" value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Phone</label>
+              <label className="label">{t('Phone')}</label>
               <input className="input-field" placeholder="+27 ..." value={form.phone}
                 onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="label">RSVP Status</label>
+              <label className="label">{t('RSVP Status')}</label>
               <select className="input-field" value={form.rsvp}
                 onChange={(e) => setForm((f) => ({ ...f, rsvp: e.target.value }))}>
-                {RSVP_OPTIONS.map((o) => <option key={o} value={o}>{RSVP_LABELS[o].text}</option>)}
+                {RSVP_OPTIONS.map((o) => <option key={o} value={o}>{t(RSVP_LABELS[o].text)}</option>)}
               </select>
             </div>
             <div>
-              <label className="label">Age Group</label>
+              <label className="label">{t('Age Group')}</label>
               <select className="input-field" value={form.ageGroup}
                 onChange={(e) => setForm((f) => ({ ...f, ageGroup: e.target.value }))}>
-                <option value="adult">Adult</option>
-                <option value="child">Child (under 12)</option>
+                <option value="adult">{t('Adult')}</option>
+                <option value="child">{t('Child (under 12)')}</option>
               </select>
             </div>
             <div>
-              <label className="label">Dietary Requirements</label>
+              <label className="label">{t('Dietary Requirements')}</label>
               <select className="input-field" value={form.dietary}
                 onChange={(e) => setForm((f) => ({ ...f, dietary: e.target.value }))}>
-                {DIETARY_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                {DIETARY_OPTIONS.map((o) => <option key={o} value={o}>{t(o)}</option>)}
               </select>
             </div>
             {guestGroupsReady && (
               <div>
-                <label className="label">Family / group</label>
-                <input className="input-field" list="guest-groups" placeholder="e.g. Dlamini family" value={form.group}
+                <label className="label">{t('Family / group')}</label>
+                <input className="input-field" list="guest-groups" placeholder={t('e.g. Dlamini family')} value={form.group}
                   onChange={(e) => setForm((f) => ({ ...f, group: e.target.value }))} />
                 <datalist id="guest-groups">
                   {groupNames.map((n) => <option key={n} value={n} />)}
@@ -284,14 +312,14 @@ export default function GuestList() {
               </div>
             )}
             <div>
-              <label className="label">Table Number</label>
-              <input className="input-field" type="number" placeholder="e.g. 5" value={form.table}
+              <label className="label">{t('Table Number')}</label>
+              <input className="input-field" type="number" placeholder={t('e.g. 5')} value={form.table}
                 onChange={(e) => setForm((f) => ({ ...f, table: e.target.value }))} />
             </div>
           </div>
           <div className="flex gap-3 mt-4">
-            <button className="btn-outline" onClick={() => { setShowForm(false); setEditId(null); setForm(EMPTY_FORM) }}>Cancel</button>
-            <button className="btn-primary" onClick={handleSubmit}>{editId ? 'Update Guest' : 'Add Guest'}</button>
+            <button className="btn-outline" onClick={() => { setShowForm(false); setEditId(null); setForm(EMPTY_FORM) }}>{t('Cancel')}</button>
+            <button className="btn-primary" onClick={handleSubmit}>{editId ? t('Update Guest') : t('Add Guest')}</button>
           </div>
         </div>
       )}
@@ -302,7 +330,7 @@ export default function GuestList() {
           {['all', ...RSVP_OPTIONS].map((r) => (
             <button key={r} onClick={() => setFilterRsvp(r)}
               className={`chip ${filterRsvp === r ? 'active' : ''}`}>
-              {r === 'all' ? 'All' : <><Icon name={RSVP_LABELS[r].icon} size={13} /> {RSVP_LABELS[r].text}</>}
+              {r === 'all' ? t('All') : <><Icon name={RSVP_LABELS[r].icon} size={13} /> {t(RSVP_LABELS[r].text)}</>}
             </button>
           ))}
         </div>
@@ -312,11 +340,11 @@ export default function GuestList() {
               className="input-field text-xs py-1.5 w-auto"
               value={filterGroup}
               onChange={(e) => setFilterGroup(e.target.value)}
-              aria-label="Show family or group"
+              aria-label={t('Show family or group')}
             >
-              <option value="all">All families / groups</option>
+              <option value="all">{t('All families / groups')}</option>
               {groupNames.map((n) => <option key={n} value={n.toLowerCase()}>{n}</option>)}
-              {hasUngrouped && <option value={NO_GROUP}>No group yet</option>}
+              {hasUngrouped && <option value={NO_GROUP}>{t('No group yet')}</option>}
             </select>
           )}
           <select
@@ -324,13 +352,13 @@ export default function GuestList() {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
-            {SORT_OPTIONS.filter((o) => o.value !== 'group' || guestGroupsReady).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {SORT_OPTIONS.filter((o) => o.value !== 'group' || guestGroupsReady).map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
           </select>
           <button
             className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
             onClick={() => exportCSV(guests)}
           >
-            <Icon name="download" size={14} /> Export CSV
+            <Icon name="download" size={14} /> {t('Export CSV')}
           </button>
         </div>
       </div>
@@ -341,15 +369,15 @@ export default function GuestList() {
           className="flex flex-wrap items-center gap-3 p-3 rounded-lg mb-4 text-sm"
           style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)' }}
         >
-          <span style={{ color: 'var(--color-text)' }}>{selectedIds.length} selected</span>
-          <button className="btn-ghost text-xs px-3 py-1" onClick={clearSelection}>Clear</button>
-          <button className="btn-ghost text-xs px-3 py-1" onClick={selectAll}>Select All</button>
+          <span style={{ color: 'var(--color-text)' }}>{t('{count} selected', { count: selectedIds.length })}</span>
+          <button className="btn-ghost text-xs px-3 py-1" onClick={clearSelection}>{t('Clear')}</button>
+          <button className="btn-ghost text-xs px-3 py-1" onClick={selectAll}>{t('Select All')}</button>
           {guestGroupsReady && (
             <span className="inline-flex items-center gap-1.5">
               <input
                 className="input-field text-xs py-1 w-40"
                 list="guest-groups-bulk"
-                placeholder="Family / group"
+                placeholder={t('Family / group')}
                 value={bulkGroup}
                 onChange={(e) => setBulkGroup(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && setGroupForSelected()}
@@ -358,7 +386,7 @@ export default function GuestList() {
                 {groupNames.map((n) => <option key={n} value={n} />)}
               </datalist>
               <button className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5" onClick={setGroupForSelected}>
-                <Icon name="users" size={14} /> {bulkGroup.trim() ? 'Set group' : 'Remove group'}
+                <Icon name="users" size={14} /> {bulkGroup.trim() ? t('Set group') : t('Remove group')}
               </button>
             </span>
           )}
@@ -366,10 +394,10 @@ export default function GuestList() {
             href={`mailto:?subject=You're Invited!&body=We'd love you to join us on our special day. Please RSVP at: https://hitchedsa.co.za`}
             className="btn-outline text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
           >
-            <Icon name="mail" size={14} /> Send Evite
+            <Icon name="mail" size={14} /> {t('Send Evite')}
           </a>
           <button className="btn-danger text-xs px-3 py-1.5 ml-auto inline-flex items-center gap-1.5" onClick={deleteSelected}>
-            <Icon name="trash" size={14} /> Delete Selected
+            <Icon name="trash" size={14} /> {t('Delete Selected')}
           </button>
         </div>
       )}
@@ -378,13 +406,13 @@ export default function GuestList() {
       {guests.length === 0 ? (
         <div className="text-center py-16">
           <div className="flex justify-center mb-4"><GuestIllustration size={160} /></div>
-          <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>No guests added yet</p>
-          <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>Start building your guest list!</p>
-          <button className="btn-primary" onClick={() => setShowForm(true)}>+ Add First Guest</button>
+          <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>{t('No guests added yet')}</p>
+          <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>{t('Start building your guest list!')}</p>
+          <button className="btn-primary" onClick={() => setShowForm(true)}>{t('+ Add First Guest')}</button>
         </div>
       ) : sortedFiltered.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>No guests match this filter.</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('No guests match this filter.')}</p>
         </div>
       ) : (
         <div className="card overflow-x-auto p-0">
@@ -396,13 +424,13 @@ export default function GuestList() {
                     onChange={(e) => e.target.checked ? selectAll() : clearSelection()}
                     style={{ accentColor: 'var(--color-primary)' }} />
                 </th>
-                <th className="py-3 px-4 text-left font-semibold" style={{ color: 'var(--color-text)' }}>Name</th>
-                <th className="py-3 px-4 text-left font-semibold hidden sm:table-cell" style={{ color: 'var(--color-text)' }}>Contact</th>
-                <th className="py-3 px-4 text-left font-semibold" style={{ color: 'var(--color-text)' }}>RSVP</th>
-                <th className="py-3 px-4 text-left font-semibold hidden md:table-cell" style={{ color: 'var(--color-text)' }}>Age</th>
-                <th className="py-3 px-4 text-left font-semibold hidden md:table-cell" style={{ color: 'var(--color-text)' }}>Dietary</th>
-                <th className="py-3 px-4 text-left font-semibold hidden lg:table-cell" style={{ color: 'var(--color-text)' }}>Table</th>
-                <th className="py-3 px-4 text-right font-semibold" style={{ color: 'var(--color-text)' }}>Actions</th>
+                <th className="py-3 px-4 text-left font-semibold" style={{ color: 'var(--color-text)' }}>{t('Name')}</th>
+                <th className="py-3 px-4 text-left font-semibold hidden sm:table-cell" style={{ color: 'var(--color-text)' }}>{t('Contact')}</th>
+                <th className="py-3 px-4 text-left font-semibold" style={{ color: 'var(--color-text)' }}>{t('RSVP')}</th>
+                <th className="py-3 px-4 text-left font-semibold hidden md:table-cell" style={{ color: 'var(--color-text)' }}>{t('Age')}</th>
+                <th className="py-3 px-4 text-left font-semibold hidden md:table-cell" style={{ color: 'var(--color-text)' }}>{t('Dietary')}</th>
+                <th className="py-3 px-4 text-left font-semibold hidden lg:table-cell" style={{ color: 'var(--color-text)' }}>{t('Table')}</th>
+                <th className="py-3 px-4 text-right font-semibold" style={{ color: 'var(--color-text)' }}>{t('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -418,9 +446,11 @@ export default function GuestList() {
                     <td colSpan={8} className="py-2 px-4">
                       <span className="inline-flex items-center gap-2 font-semibold text-sm" style={{ color: 'var(--color-heading)' }}>
                         <Icon name="users" size={15} style={{ color: 'var(--color-primary)' }} />
-                        {k ? guest.group.trim() : 'No group yet'}
+                        {k ? guest.group.trim() : t('No group yet')}
                         <span className="text-xs font-normal" style={{ color: 'var(--color-text-muted)' }}>
-                          {members.length} {members.length === 1 ? 'guest' : 'guests'}, {confirmed} confirmed
+                          {members.length === 1
+                            ? t('1 guest, {confirmed} confirmed', { confirmed })
+                            : t('{count} guests, {confirmed} confirmed', { count: members.length, confirmed })}
                         </span>
                       </span>
                     </td>
@@ -450,22 +480,22 @@ export default function GuestList() {
                       className="badge text-xs px-2 py-0.5"
                       style={{ background: RSVP_STYLES[guest.rsvp]?.bg, color: RSVP_STYLES[guest.rsvp]?.text }}
                     >
-                      {guest.rsvp}
+                      {RSVP_LABELS[guest.rsvp] ? t(RSVP_LABELS[guest.rsvp].text) : guest.rsvp}
                     </span>
                   </td>
                   <td className="py-2.5 px-4 hidden md:table-cell">
                     <span className="text-xs inline-flex items-center gap-1" style={{ color: 'var(--color-text-muted)' }}>
-                      <Icon name="user" size={13} /> {guest.ageGroup === 'child' ? 'Child' : 'Adult'}
+                      <Icon name="user" size={13} /> {guest.ageGroup === 'child' ? t('Child') : t('Adult')}
                     </span>
                   </td>
                   <td className="py-2.5 px-4 hidden md:table-cell">
-                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{guest.dietary || 'None'}</span>
+                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{t(guest.dietary || 'None')}</span>
                   </td>
                   <td className="py-2.5 px-4 hidden lg:table-cell">
                     <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{guest.table || '–'}</span>
                   </td>
                   <td className="py-2.5 px-4 text-right">
-                    <button onClick={() => startEdit(guest)} className="btn-ghost text-xs px-2 py-1 mr-1">Edit</button>
+                    <button onClick={() => startEdit(guest)} className="btn-ghost text-xs px-2 py-1 mr-1">{t('Edit')}</button>
                     <button onClick={() => deleteGuest(guest.id)} className="text-xs px-2 py-1 rounded inline-flex items-center" style={{ color: 'var(--color-danger)' }}><Icon name="close" size={14} /></button>
                   </td>
                 </tr>
@@ -478,25 +508,25 @@ export default function GuestList() {
       )}
 
       {/* Import Guests Modal */}
-      <Modal open={showImport} onClose={closeImport} title="Import Guests" maxWidth="max-w-lg">
+      <Modal open={showImport} onClose={closeImport} title={t('Import Guests')} maxWidth="max-w-lg">
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            Add many guests at once. Upload a CSV file or paste rows below, one guest per line.
+            {t('Add many guests at once. Upload a CSV file or paste rows below, one guest per line.')}
           </p>
 
           <div
             className="text-xs p-3 rounded-lg"
             style={{ background: 'var(--color-surface)', color: 'var(--color-text-muted)' }}
           >
-            <p className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>Format (only the name is required):</p>
+            <p className="font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{t('Format (only the name is required):')}</p>
             <code style={{ color: 'var(--color-text)' }}>Name, Email, Phone, RSVP, Dietary, Table, Age Group, Group</code>
-            <p className="mt-2">Example:</p>
+            <p className="mt-2">{t('Example:')}</p>
             <code style={{ color: 'var(--color-text)' }}>Nandi Dlamini, nandi@mail.com, 082 123 4567, confirmed, Vegetarian, 5, adult</code>
-            <p className="mt-2">A file exported from HitchedSA works as-is. RSVP accepts pending, confirmed or declined. Age Group accepts adult or child. Group is the family name, for example Dlamini family.</p>
+            <p className="mt-2">{t('A file exported from HitchedSA works as-is. RSVP accepts pending, confirmed or declined. Age Group accepts adult or child. Group is the family name, for example Dlamini family.')}</p>
           </div>
 
           <div>
-            <label className="label">Upload CSV file</label>
+            <label className="label">{t('Upload CSV file')}</label>
             <input
               type="file"
               accept=".csv,text/csv,text/plain"
@@ -505,12 +535,12 @@ export default function GuestList() {
               style={{ color: 'var(--color-text-muted)' }}
             />
             {importFileName && (
-              <p className="text-xs mt-1" style={{ color: 'var(--color-success)' }}>Loaded: {importFileName}</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--color-success)' }}>{t('Loaded: {name}', { name: importFileName })}</p>
             )}
           </div>
 
           <div>
-            <label className="label">Or paste rows</label>
+            <label className="label">{t('Or paste rows')}</label>
             <textarea
               className="input-field text-sm"
               rows={6}
@@ -523,17 +553,20 @@ export default function GuestList() {
           <div className="flex items-center gap-3 pt-1">
             <span className="text-sm mr-auto" style={{ color: parsedImport.length ? 'var(--color-success)' : 'var(--color-text-muted)' }}>
               {parsedImport.length > 0
-                ? `${parsedImport.length} guest${parsedImport.length !== 1 ? 's' : ''} ready to import`
-                : 'No valid rows yet'}
+                ? (parsedImport.length === 1
+                  ? t('1 guest ready to import')
+                  : t('{count} guests ready to import', { count: parsedImport.length }))
+                : t('No valid rows yet')}
             </span>
-            <button className="btn-outline" onClick={closeImport}>Cancel</button>
+            <button className="btn-outline" onClick={closeImport}>{t('Cancel')}</button>
             <button className="btn-primary" onClick={doImport} disabled={!parsedImport.length}>
-              Import {parsedImport.length || ''}
+              {t('Import {count}', { count: parsedImport.length || '' })}
             </button>
           </div>
         </div>
       </Modal>
     </div>
+    )}
     </>
   )
 }

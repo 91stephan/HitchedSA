@@ -224,6 +224,88 @@
   }
   .input-field::placeholder { color: var(--color-text-muted); }
 
+  /* Dropdowns: theme-coloured chevron and option list instead of the plain
+     browser look. Options take the theme colours where the browser allows. */
+  select.input-field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-primary) 50%),
+                      linear-gradient(135deg, var(--color-primary) 50%, transparent 50%);
+    background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%;
+    background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  select.input-field option {
+    background-color: var(--color-card-bg);
+    color: var(--color-text);
+  }
+  select.input-field option:checked {
+    background-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-card-bg));
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+
+  /* ─── Menu panels (language picker, mobile menu) ──────────────────
+     A frosted card in the theme colours. Items light up like the tabs:
+     a soft tint, a sweep of light, and the current item gets a glossy
+     primary pill. */
+  .menu-panel {
+    background: color-mix(in srgb, var(--color-card-bg) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.7),
+      0 18px 40px -12px color-mix(in srgb, var(--color-primary) 35%, rgba(0,0,0,0.25)),
+      0 4px 12px rgba(0,0,0,0.06);
+  }
+  .menu-item {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    border-radius: 0.85rem;
+    color: var(--color-text);
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s cubic-bezier(.2,.8,.3,1.4);
+  }
+  .menu-item::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -70%; width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: -1;
+    transition: left 0.6s ease;
+  }
+  .menu-item:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-heading);
+    transform: translateX(3px);
+  }
+  .menu-item:hover::after { left: 130%; }
+  .menu-item.active {
+    color: var(--color-button-text);
+    font-weight: 600;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--color-primary) 75%, #fff) 0%,
+      var(--color-primary) 60%,
+      color-mix(in srgb, var(--color-primary) 85%, #000) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.55),
+      0 4px 12px -4px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+  .menu-item.active:hover { transform: none; }
+  .menu-item.accent { color: var(--color-accent); font-weight: 600; }
+
   .input-glass {
     @apply w-full px-4 py-3 rounded-xl outline-none transition-all duration-200 text-sm;
     background: rgba(255,255,255,0.2);
@@ -660,3 +742,225 @@
 .navbar-transparent { background: transparent; }
 .navbar-solid       { background: var(--color-card-bg); }
 .navbar-transition  { background: var(--color-card-bg); }
+
+/* ─── Guest invitation (/rsvp/:slug) ───────────────────────────────────
+   A sealed paper envelope on silk. Tapping it cracks the wax seal, lifts
+   the flap, slides the letter out, then opens the invitation suite.
+   All colours come from the couple's theme. */
+.font-pinyon { font-family: var(--inv-script, 'Pinyon Script'), 'Great Vibes', cursive; font-weight: 400; }
+.font-corm   { font-family: var(--inv-serif, 'Cormorant Garamond'), 'Playfair Display', Georgia, serif; }
+
+/* Fine paper grain, drawn by the browser (no image download). */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.paper {
+  background-color: var(--inv-paper, #fffcf6);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, var(--inv-paper, #fffdf9), var(--inv-paper-2, #f7efe2));
+  color: var(--inv-ink, #3b3430);
+}
+
+/* Silk backdrop for the sealed envelope */
+.silk {
+  background:
+    radial-gradient(120% 70% at 15% 5%, rgba(255,255,255,0.22), transparent 55%),
+    radial-gradient(90% 60% at 90% 95%, rgba(255,255,255,0.12), transparent 60%),
+    repeating-linear-gradient(118deg, rgba(255,255,255,0.035) 0 60px, rgba(0,0,0,0.05) 60px 130px, rgba(255,255,255,0.02) 130px 170px),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 78%, #000), color-mix(in srgb, var(--color-primary) 52%, #000));
+}
+/* Soft linen backdrop for the opened suite */
+.linen {
+  background:
+    radial-gradient(80% 50% at 50% 0%, color-mix(in srgb, var(--color-primary-light) 45%, transparent), transparent 70%),
+    radial-gradient(70% 40% at 100% 100%, color-mix(in srgb, var(--color-accent-light) 40%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--inv-bg-1, #fbf7f1), var(--inv-bg-2, #f3ece2));
+}
+
+/* The envelope */
+.env2 {
+  position: relative;
+  width: min(90vw, 520px);
+  aspect-ratio: 1.55;
+  perspective: 1600px;
+  filter: drop-shadow(0 30px 45px rgba(0,0,0,0.45)) drop-shadow(0 6px 10px rgba(0,0,0,0.25));
+  transition: transform 0.6s cubic-bezier(.3,.7,.3,1), opacity 0.6s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.env2:not(.is-opening):hover { transform: translateY(-4px) rotate(-0.4deg); }
+.env2:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 10px; border-radius: 8px; }
+.env2 > * { position: absolute; }
+.env2-back {
+  inset: 0; border-radius: 6px; z-index: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 62%, #000), color-mix(in srgb, var(--color-primary) 80%, #000));
+}
+.env2-letter {
+  left: 5%; right: 5%; top: 5%; height: 88%;
+  z-index: 2; border-radius: 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 7%; text-align: center;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+  transition: transform 1.15s cubic-bezier(.2,.75,.25,1) 1.05s;
+}
+.env2-letter::after {
+  content: ''; position: absolute; inset: 7px; border-radius: 2px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.env2-pocket { inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.env2-flap {
+  left: 0; right: 0; top: 0; height: 60%;
+  z-index: 5;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(.5,.05,.25,1) 0.3s, z-index 0s linear 0.78s;
+  pointer-events: none;
+}
+.env2-flap .face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  clip-path: polygon(0 0, 100% 0, 52.5% 96%, 50% 100%, 47.5% 96%);
+}
+.env2-flap .face.front {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 72%, #fff), color-mix(in srgb, var(--color-primary) 90%, #000));
+}
+.env2-flap .face.front::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 70%, rgba(0,0,0,0.18));
+}
+.env2-flap .face.back {
+  transform: rotateX(180deg);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-accent) 55%, transparent) 1.4px, transparent 1.8px) 0 0 / 14px 14px,
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-accent) 35%, transparent) 1px, transparent 1.4px) 7px 7px / 14px 14px,
+    linear-gradient(180deg, color-mix(in srgb, var(--color-primary-light) 60%, #fff), color-mix(in srgb, var(--color-primary-light) 85%, var(--color-primary)));
+}
+.env2-grain { inset: 0; z-index: 6; border-radius: 6px; pointer-events: none; mix-blend-mode: multiply; opacity: 0.9; }
+.env2-seal {
+  left: 50%; top: 60%; width: 96px; height: 96px; margin: -48px 0 0 -48px;
+  z-index: 7; pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+}
+.env2-seal .half {
+  position: absolute; inset: 0;
+  transition: transform 0.65s cubic-bezier(.5,0,.75,.4), opacity 0.65s ease;
+}
+.env2-seal .half.l { clip-path: polygon(0 0, 54% 0, 46% 35%, 55% 62%, 47% 100%, 0 100%); }
+.env2-seal .half.r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 47% 100%, 55% 62%, 46% 35%); }
+.env2:not(.is-opening) .env2-seal { animation: sealGlow 2.8s ease-in-out infinite; }
+@keyframes sealGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35)); }
+  50%      { transform: scale(1.05); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35)) drop-shadow(0 0 14px color-mix(in srgb, var(--color-accent) 70%, transparent)); }
+}
+.env2-shine {
+  inset: 0; z-index: 8; pointer-events: none; border-radius: 6px; overflow: hidden;
+}
+.env2-shine::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; width: 30%; left: -40%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.22), transparent);
+  transform: skewX(-18deg);
+  animation: envShine 5s ease-in-out 1.2s infinite;
+}
+@keyframes envShine { 0% { left: -40%; } 35%, 100% { left: 130%; } }
+
+/* Opening sequence */
+.env2.is-opening .env2-seal .half.l { transform: translate(-46px, 70px) rotate(-38deg); opacity: 0; }
+.env2.is-opening .env2-seal .half.r { transform: translate(46px, 70px) rotate(34deg); opacity: 0; }
+.env2.is-opening .env2-flap   { transform: rotateX(180deg); z-index: 1; }
+.env2.is-opening .env2-letter { transform: translateY(-64%); }
+.env2.is-opening .env2-shine  { display: none; }
+.env2.is-leaving { transform: translateY(40px) scale(0.94); opacity: 0; transition-duration: 0.7s; }
+.env2-burst {
+  position: absolute; left: 50%; top: 60%; width: 0; height: 0; z-index: 9; pointer-events: none;
+}
+.env2-burst i {
+  position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 60%, #fff);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 80%, #fff);
+  opacity: 0;
+}
+.env2.is-opening .env2-burst i { animation: sparkOut 0.9s ease-out forwards; }
+@keyframes sparkOut {
+  0%   { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.3); }
+}
+.tap-line {
+  width: min(70vw, 300px); height: 2px; border-radius: 2px; overflow: hidden; position: relative;
+  background: color-mix(in srgb, var(--color-accent-light) 30%, transparent);
+}
+.tap-line::after {
+  content: ''; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-accent-light), transparent);
+  animation: tapSweep 2.2s ease-in-out infinite;
+}
+@keyframes tapSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+
+/* Falling petals */
+.petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.petal {
+  position: absolute; top: -40px;
+  animation-name: petalFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.12));
+}
+.petal.petal-burst { animation-iteration-count: 1; animation-fill-mode: forwards; }
+@keyframes petalFall {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translate(var(--drift), 50vh) rotate(200deg); }
+  90%  { opacity: 1; }
+  100% { transform: translate(calc(var(--drift) * -0.5), 105vh) rotate(400deg); opacity: 0; }
+}
+
+/* The opened suite */
+.suite-in { animation: suiteIn 0.9s cubic-bezier(.2,.8,.25,1) both; }
+.suite-in-2 { animation: suiteIn 0.9s cubic-bezier(.2,.8,.25,1) 0.25s both; }
+.suite-in-3 { animation: suiteIn 0.9s cubic-bezier(.2,.8,.25,1) 0.45s both; }
+@keyframes suiteIn {
+  from { opacity: 0; transform: translateY(36px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.invite-card {
+  position: relative;
+  box-shadow: 0 30px 60px -24px rgba(60,40,20,0.45), 0 2px 6px rgba(0,0,0,0.06);
+}
+.invite-card::before {
+  content: ''; position: absolute; inset: 12px; pointer-events: none; border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  box-shadow: inset 0 0 0 4px var(--inv-paper, #fffcf6), inset 0 0 0 5px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+.invite-line { transition: color 0.35s ease, text-shadow 0.35s ease, transform 0.35s ease; }
+.invite-line.is-reading {
+  color: var(--color-primary) !important;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  transform: scale(1.035);
+}
+.tile {
+  display: block; position: relative;
+  box-shadow: 0 18px 30px -14px rgba(60,40,20,0.45), 0 2px 4px rgba(0,0,0,0.08);
+  transition: transform 0.35s cubic-bezier(.3,.7,.3,1), box-shadow 0.35s ease;
+}
+.tile:hover, .tile:focus-visible { transform: rotate(0deg) translateY(-6px) scale(1.02) !important; box-shadow: 0 26px 40px -16px rgba(60,40,20,0.5); }
+.polaroid { background: #fff; padding: 8px 8px 34px; }
+.tape {
+  position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px;
+  background: color-mix(in srgb, var(--color-accent-light) 55%, rgba(255,255,255,0.6));
+  opacity: 0.85; transform: rotate(-4deg);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.play-orb {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; background: var(--inv-orb, var(--color-primary));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--inv-orb, var(--color-primary)) 18%, transparent), 0 10px 20px -8px rgba(0,0,0,0.4);
+}
+.play-orb.is-on { animation: orbPulse 1.6s ease-in-out infinite; }
+@keyframes orbPulse {
+  0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 18%, transparent), 0 10px 20px -8px rgba(0,0,0,0.4); }
+  50%      { box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-primary) 8%, transparent), 0 10px 20px -8px rgba(0,0,0,0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env2, .env2 *, .petal, .suite-in, .suite-in-2, .suite-in-3, .tap-line::after, .env2-shine::before, .play-orb { animation: none !important; transition: none !important; }
+  .petals { display: none; }
+}
+

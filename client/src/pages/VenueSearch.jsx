@@ -10,6 +10,7 @@ import UpgradeModal from '../components/UpgradeModal'
 import Celebration from '../components/Celebration'
 import { runSearch, fetchSearchStatus, refreshPlacePhotos, SEARCH_LIMIT } from '../lib/placesApi'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 const QUICK_LOCATIONS = [
   'Cape Town', 'Stellenbosch', 'Franschhoek', 'Johannesburg',
@@ -17,9 +18,9 @@ const QUICK_LOCATIONS = [
 ]
 
 const STAR_RATINGS = [
-  { value: '', label: 'Any Rating' },
-  { value: '4', label: '4+ Stars' },
-  { value: '4.5', label: '4.5+ Stars' },
+  { value: '', label: tx('Any Rating') },
+  { value: '4', label: tx('4+ Stars') },
+  { value: '4.5', label: tx('4.5+ Stars') },
 ]
 
 function mapPlace(place) {
@@ -28,10 +29,10 @@ function mapPlace(place) {
     id: place.id,
     name: place.displayName?.text || 'Unknown Venue',
     location: place.formattedAddress || '',
-    description: place.editorialSummary?.text || 'Contact for more information about this venue.',
+    description: place.editorialSummary?.text || tx('Contact for more information about this venue.'),
     image: place.photoUri || null,
     rating: typeof place.rating === 'number' ? place.rating : 0,
-    priceRange: priceLevelMap[place.priceLevel] || 'Contact for pricing',
+    priceRange: priceLevelMap[place.priceLevel] || tx('Contact for pricing'),
     capacity: 0,
     catering: false,
     accommodation: false,
@@ -45,6 +46,7 @@ export default function VenueSearch() {
   const {
     venueShortlist, setVenueShortlist, readOnly, shortlistNotes, setShortlistNotes, shortlistRatings, setShortlistRatings,
     setWeddingDate, weddingDate, setVenueLocation, setWeddingBuilder } = useApp()
+  const t = useT()
   const [tab, setTab] = useState('search')
   const [location, setLocation] = useState('')
   const [keywords, setKeywords] = useState('')
@@ -101,7 +103,7 @@ export default function VenueSearch() {
 
   const doSearch = async (overrideLocation) => {
     const loc = (overrideLocation ?? location).trim()
-    if (!loc) { setError('Please enter a location to search'); return }
+    if (!loc) { setError(tx('Please enter a location to search')); return }
     setLoading(true)
     setError('')
     try {
@@ -172,7 +174,7 @@ export default function VenueSearch() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/beach.jpg" />
-    <PageHero image="/images/venue-types/beach.jpg" title="Find your" script="venue" subtitle="Find the perfect South African wedding venue" />
+    <PageHero image="/images/venue-types/beach.jpg" title={t('Find your')} script={t('venue')} subtitle={t('Find the perfect South African wedding venue')} />
     <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <Celebration show={showCelebration} onDone={() => setShowCelebration(false)} />
 
@@ -181,10 +183,10 @@ export default function VenueSearch() {
       <div className="flex justify-center mb-8">
       <div className="tab-group">
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>
-          <Icon name="search" size={16} /> Search Venues
+          <Icon name="search" size={16} /> {t('Search Venues')}
         </button>
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'shortlist' ? 'active' : ''}`} onClick={() => setTab('shortlist')}>
-          <Icon name="heart" size={16} filled /> My Shortlist ({venueShortlist.length})
+          <Icon name="heart" size={16} filled /> {t('My Shortlist ({count})', { count: venueShortlist.length })}
         </button>
       </div>
       </div>
@@ -194,37 +196,37 @@ export default function VenueSearch() {
           <aside className="lg:w-72 shrink-0">
             <div className="card sticky top-20">
               <h2 className="font-display text-base font-semibold mb-4" style={{ color: 'var(--color-accent)' }}>
-                Search Venues
+                {t('Search Venues')}
               </h2>
               <div className="space-y-4">
                 <div>
-                  <label className="label">Location *</label>
+                  <label className="label">{t('Location *')}</label>
                   <input
                     className="input-field"
-                    placeholder="e.g. Cape Town, Stellenbosch..."
+                    placeholder={t('e.g. Cape Town, Stellenbosch...')}
                     value={location}
                     onChange={(e) => { setLocation(e.target.value); setError('') }}
                     onKeyDown={(e) => e.key === 'Enter' && doSearch()}
                   />
                 </div>
                 <div>
-                  <label className="label">Venue Style (optional)</label>
+                  <label className="label">{t('Venue Style (optional)')}</label>
                   <input
                     className="input-field"
-                    placeholder="e.g. vineyard, beach, garden..."
+                    placeholder={t('e.g. vineyard, beach, garden...')}
                     value={keywords}
                     onChange={(e) => setKeywords(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && doSearch()}
                   />
                 </div>
                 <div>
-                  <label className="label">Min Rating</label>
+                  <label className="label">{t('Min Rating')}</label>
                   <select className="input-field" value={minRating} onChange={(e) => setMinRating(e.target.value)}>
-                    {STAR_RATINGS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                    {STAR_RATINGS.map((r) => <option key={r.value} value={r.value}>{t(r.label)}</option>)}
                   </select>
                 </div>
                 <div>
-                  <p className="label mb-2">Quick Locations</p>
+                  <p className="label mb-2">{t('Quick Locations')}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {QUICK_LOCATIONS.map((p) => (
                       <button
@@ -238,21 +240,21 @@ export default function VenueSearch() {
                   </div>
                 </div>
 
-                {error && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{error}</p>}
+                {error && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{t(error)}</p>}
 
                 <button className="btn-primary w-full inline-flex items-center justify-center gap-1.5" onClick={() => doSearch()} disabled={loading}>
-                  <Icon name="search" size={16} className={loading ? 'animate-spin' : ''} /> {loading ? 'Searching...' : 'Search'}
+                  <Icon name="search" size={16} className={loading ? 'animate-spin' : ''} /> {loading ? t('Searching...') : t('Search')}
                 </button>
 
                 {plan === 'pro' ? (
                   <p className="text-xs text-center inline-flex items-center justify-center gap-1.5 w-full" style={{ color: 'var(--color-accent)' }}>
-                    <Icon name="sparkles" size={14} /> Pro: unlimited searches
+                    <Icon name="sparkles" size={14} /> {t('Pro: unlimited searches')}
                   </p>
                 ) : remaining !== null && (
                   <p className="text-xs text-center" style={{ color: remaining === 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
-                    {remaining} of {SEARCH_LIMIT} free searches left this week
+                    {t('{remaining} of {limit} free searches left this week', { remaining, limit: SEARCH_LIMIT })}
                     {remaining === 0 && (
-                      <> · <button className="underline" style={{ color: 'var(--color-primary)' }} onClick={() => setShowUpgrade(true)}>Upgrade</button></>
+                      <> · <button className="underline" style={{ color: 'var(--color-primary)' }} onClick={() => setShowUpgrade(true)}>{t('Upgrade')}</button></>
                     )}
                   </p>
                 )}
@@ -262,13 +264,13 @@ export default function VenueSearch() {
                     className="btn-outline w-full text-sm"
                     onClick={() => { setResults([]); setSearched(false); setKeywords(''); setMinRating(''); setError('') }}
                   >
-                    Clear Results
+                    {t('Clear Results')}
                   </button>
                 )}
               </div>
 
               <p className="text-xs mt-4" style={{ color: 'var(--color-text-muted)' }}>
-                Tip: click <Icon name="compare" size={14} className="inline align-text-bottom" /> on 2–3 venues then compare them side by side.
+                {t('Tip: click')} <Icon name="compare" size={14} className="inline align-text-bottom" /> {t('on 2–3 venues then compare them side by side.')}
               </p>
               {compareList.length >= 2 && (
                 <button className="btn-accent w-full mt-2 text-sm inline-flex items-center justify-center gap-1.5" onClick={() => setShowCompare(true)}>
@@ -282,7 +284,7 @@ export default function VenueSearch() {
             {loading && (
               <>
                 <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                  Searching venues near {location || 'South Africa'}...
+                  {t('Searching venues near {location}...', { location: location || 'South Africa' })}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {Array.from({ length: 6 }).map((_, i) => (
@@ -303,14 +305,14 @@ export default function VenueSearch() {
               <>
                 <div className="flex justify-between items-center mb-4">
                   <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                    {filtered.length} venue{filtered.length !== 1 ? 's' : ''} found near {location}
+                    {filtered.length === 1 ? t('1 venue found near {location}', { location }) : t('{count} venues found near {location}', { count: filtered.length, location })}
                     {minRating ? (
-                      <span className="inline-flex items-center gap-1"> · <Icon name="star" size={14} filled style={{ color: 'var(--color-accent)' }} /> {minRating}+ filter active</span>
+                      <span className="inline-flex items-center gap-1"> · <Icon name="star" size={14} filled style={{ color: 'var(--color-accent)' }} /> {t('{rating}+ filter active', { rating: minRating })}</span>
                     ) : ''}
                   </p>
                   {compareList.length > 0 && (
                     <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                      {compareList.length}/3 selected for comparison
+                      {t('{count}/3 selected for comparison', { count: compareList.length })}
                     </p>
                   )}
                 </div>
@@ -338,10 +340,10 @@ export default function VenueSearch() {
                   <div className="text-center py-16">
                     <div className="flex justify-center mb-4"><VenueIllustration size={160} /></div>
                     <p className="text-lg font-display font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                      No venues found
+                      {t('No venues found')}
                     </p>
                     <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                      Try a different location or remove the rating filter
+                      {t('Try a different location or remove the rating filter')}
                     </p>
                   </div>
                 )}
@@ -352,10 +354,10 @@ export default function VenueSearch() {
               <div className="text-center py-20">
                 <div className="flex justify-center mb-6"><VenueIllustration size={180} /></div>
                 <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                  Find your dream venue
+                  {t('Find your dream venue')}
                 </p>
                 <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
-                  Enter a city or area on the left and click Search
+                  {t('Enter a city or area on the left and click Search')}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {QUICK_LOCATIONS.slice(0, 4).map((p) => (
@@ -374,12 +376,12 @@ export default function VenueSearch() {
             <div className="text-center py-16">
               <div className="flex justify-center mb-4"><Icon name="heart" size={48} style={{ color: 'var(--color-primary)' }} /></div>
               <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                Your shortlist is empty
+                {t('Your shortlist is empty')}
               </p>
               <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                Browse venues and click "Save" to add your favourites here.
+                {t('Browse venues and click "Save" to add your favourites here.')}
               </p>
-              <button className="btn-primary" onClick={() => setTab('search')}>Browse Venues</button>
+              <button className="btn-primary" onClick={() => setTab('search')}>{t('Browse Venues')}</button>
             </div>
           ) : (
             <>
@@ -401,7 +403,7 @@ export default function VenueSearch() {
                     >
                     <div className="px-5 pb-5 pt-4 space-y-3" style={{ borderTop: '1px solid var(--color-border)' }}>
                       <div>
-                        <label className="label text-xs">Your Rating</label>
+                        <label className="label text-xs">{t('Your Rating')}</label>
                         <div className="flex gap-1">
                           {[1, 2, 3, 4, 5].map((star) => (
                             <button
@@ -416,11 +418,11 @@ export default function VenueSearch() {
                         </div>
                       </div>
                       <div>
-                        <label className="label text-xs">Personal Notes</label>
+                        <label className="label text-xs">{t('Personal Notes')}</label>
                         <textarea
                           className="input-field text-xs"
                           rows={2}
-                          placeholder="Add your notes, available dates, questions..."
+                          placeholder={t('Add your notes, available dates, questions...')}
                           value={(shortlistNotes || {})[venue.id] || ''}
                           onChange={(e) => setShortlistNotes((n) => ({ ...n, [venue.id]: e.target.value }))}
                         />
@@ -429,7 +431,7 @@ export default function VenueSearch() {
                         className="btn-primary w-full text-sm inline-flex items-center justify-center gap-1.5"
                         onClick={() => { setBookingVenue(venue); setBookingDate(weddingDate || '') }}
                       >
-                        <Icon name="calendar" size={16} /> Book This Venue
+                        <Icon name="calendar" size={16} /> {t('Book This Venue')}
                       </button>
                     </div>
                   </VenueCard>
@@ -441,12 +443,12 @@ export default function VenueSearch() {
       )}
 
       {/* Compare Modal */}
-      <Modal open={showCompare} onClose={() => setShowCompare(false)} title="Venue Comparison" maxWidth="max-w-4xl">
+      <Modal open={showCompare} onClose={() => setShowCompare(false)} title={t('Venue Comparison')} maxWidth="max-w-4xl">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr>
-                <th className="text-left py-2 pr-4" style={{ color: 'var(--color-text-muted)' }}>Feature</th>
+                <th className="text-left py-2 pr-4" style={{ color: 'var(--color-text-muted)' }}>{t('Feature')}</th>
                 {compareList.map((v) => (
                   <th key={v.id} className="text-left py-2 px-2 font-display" style={{ color: 'var(--color-text)' }}>{v.name}</th>
                 ))}
@@ -454,11 +456,11 @@ export default function VenueSearch() {
             </thead>
             <tbody>
               {[
-                { label: 'Location',    key: 'location' },
-                { label: 'Price Range', key: 'priceRange' },
-                { label: 'Rating',      key: 'rating',  fmt: (v) => v > 0 ? <span className="inline-flex items-center gap-1"><Icon name="star" size={12} filled style={{ color: 'var(--color-accent)' }} /> {v.toFixed(1)}</span> : 'N/A' },
-                { label: 'Phone',       key: 'contact', fmt: (v) => v || '–' },
-                { label: 'Website',     key: 'website', fmt: (v) => v ? <a href={v} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>Visit site</a> : '–' },
+                { label: t('Location'),    key: 'location' },
+                { label: t('Price Range'), key: 'priceRange', fmt: (v) => t(v) },
+                { label: t('Rating'),      key: 'rating',  fmt: (v) => v > 0 ? <span className="inline-flex items-center gap-1"><Icon name="star" size={12} filled style={{ color: 'var(--color-accent)' }} /> {v.toFixed(1)}</span> : t('N/A') },
+                { label: t('Phone'),       key: 'contact', fmt: (v) => v || '–' },
+                { label: t('Website'),     key: 'website', fmt: (v) => v ? <a href={v} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>{t('Visit site')}</a> : '–' },
               ].map((row) => (
                 <tr key={row.key} style={{ borderTop: '1px solid var(--color-border)' }}>
                   <td className="py-2.5 pr-4 font-medium" style={{ color: 'var(--color-text-muted)' }}>{row.label}</td>
@@ -475,12 +477,12 @@ export default function VenueSearch() {
       </Modal>
 
       {/* Book This Venue Modal */}
-      <Modal open={!!bookingVenue} onClose={() => setBookingVenue(null)} title={`Book ${bookingVenue?.name}`}>
+      <Modal open={!!bookingVenue} onClose={() => setBookingVenue(null)} title={t('Book {venue}', { venue: bookingVenue?.name })}>
         <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-          Setting your wedding date will update the countdown, checklist and weather widget across the app.
+          {t('Setting your wedding date will update the countdown, checklist and weather widget across the app.')}
         </p>
         <div className="mb-6">
-          <label className="label">Wedding Date</label>
+          <label className="label">{t('Wedding Date')}</label>
           <input
             type="date"
             className="input-field"
@@ -490,9 +492,9 @@ export default function VenueSearch() {
           />
         </div>
         <div className="flex gap-3">
-          <button className="btn-outline flex-1" onClick={() => setBookingVenue(null)}>Cancel</button>
+          <button className="btn-outline flex-1" onClick={() => setBookingVenue(null)}>{t('Cancel')}</button>
           <button className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5" onClick={confirmBooking} disabled={!bookingDate}>
-            <Icon name="rings" size={16} /> Confirm Date
+            <Icon name="rings" size={16} /> {t('Confirm Date')}
           </button>
         </div>
       </Modal>

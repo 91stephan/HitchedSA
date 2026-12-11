@@ -10,26 +10,27 @@ import UpgradeModal from '../components/UpgradeModal'
 import { useApp } from '../context/AppContext'
 import { runSearch, fetchSearchStatus, SEARCH_LIMIT } from '../lib/placesApi'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 const CATEGORIES = [
-  { id: 'photographers', label: 'Photographers',  image: '/images/suppliers/photographers.jpg', query: 'wedding photographer' },
-  { id: 'djs',           label: 'DJs',            image: '/images/suppliers/djs.jpg',           query: 'wedding DJ entertainment' },
-  { id: 'florists',      label: 'Florists',       image: '/images/suppliers/florists.jpg',      query: 'wedding florist flowers' },
-  { id: 'caterers',      label: 'Caterers',       image: '/images/suppliers/caterers.jpg',      query: 'wedding caterer catering' },
-  { id: 'makeup',        label: 'Makeup Artists', image: '/images/suppliers/makeup.jpg',        query: 'wedding makeup artist bridal beauty' },
-  { id: 'cakes',         label: 'Wedding Cakes',  image: '/images/suppliers/cakes.jpg',         query: 'wedding cake bakery' },
-  { id: 'cars',          label: 'Car Hire',       image: '/images/suppliers/cars.jpg',          query: 'wedding car hire limousine' },
-  { id: 'decor',         label: 'Décor Hire',     image: '/images/suppliers/decor.jpg',         query: 'wedding decor hire styling' },
+  { id: 'photographers', label: tx('Photographers'),  image: '/images/suppliers/photographers.jpg', query: 'wedding photographer' },
+  { id: 'djs',           label: tx('DJs'),       image: '/images/suppliers/djs.jpg',           query: 'wedding DJ entertainment' },
+  { id: 'florists',      label: tx('Florists'),  image: '/images/suppliers/florists.jpg',      query: 'wedding florist flowers' },
+  { id: 'caterers',      label: tx('Caterers'),  image: '/images/suppliers/caterers.jpg',      query: 'wedding caterer catering' },
+  { id: 'makeup',        label: tx('Makeup Artists'), image: '/images/suppliers/makeup.jpg',        query: 'wedding makeup artist bridal beauty' },
+  { id: 'cakes',         label: tx('Wedding Cakes'),  image: '/images/suppliers/cakes.jpg',         query: 'wedding cake bakery' },
+  { id: 'cars',          label: tx('Car Hire'),  image: '/images/suppliers/cars.jpg',          query: 'wedding car hire limousine' },
+  { id: 'decor',         label: tx('Décor Hire'),     image: '/images/suppliers/decor.jpg',         query: 'wedding decor hire styling' },
 ]
 
 const QUICK_CITIES = ['Cape Town', 'Johannesburg', 'Durban', 'Pretoria', 'Stellenbosch']
 
-const PRICE_LEVEL_MAP = ['', 'Budget', 'Mid-range', 'Premium', 'Luxury']
+const PRICE_LEVEL_MAP = ['', tx('Budget'), tx('Mid-range'), tx('Premium'), tx('Luxury')]
 
 const LISTING_CATEGORIES = [
-  'Photographer', 'Videographer', 'DJ / Live Band', 'Florist', 'Caterer',
-  'Makeup Artist', 'Hair Stylist', 'Wedding Cake', 'Car Hire', 'Décor Hire',
-  'Officiant', 'Wedding Planner', 'Other',
+  tx('Photographer'), tx('Videographer'), tx('DJ / Live Band'), tx('Florist'), tx('Caterer'),
+  tx('Makeup Artist'), tx('Hair Stylist'), tx('Wedding Cake'), tx('Car Hire'), tx('Décor Hire'),
+  tx('Officiant'), tx('Wedding Planner'), tx('Other'),
 ]
 
 const EMPTY_LISTING = { business: '', category: 'Photographer', contact: '', email: '', phone: '', city: '', website: '', description: '' }
@@ -40,7 +41,7 @@ function mapPlaceToSupplier(place) {
     name: place.displayName?.text || 'Unknown',
     location: place.formattedAddress || '',
     rating: typeof place.rating === 'number' ? place.rating : 0,
-    priceRange: PRICE_LEVEL_MAP[place.priceLevel] || 'Contact for pricing',
+    priceRange: PRICE_LEVEL_MAP[place.priceLevel] || tx('Contact for pricing'),
     speciality: place.editorialSummary?.text || null,
     mapsQuery: encodeURIComponent(place.formattedAddress || place.displayName?.text || ''),
     contact: place.nationalPhoneNumber || '',
@@ -51,6 +52,7 @@ function mapPlaceToSupplier(place) {
 function ListingModal({ open, onClose }) {
   const [form, setForm] = useState(EMPTY_LISTING)
   const [submitted, setSubmitted] = useState(false)
+  const t = useT()
 
   const handleClose = () => { setForm(EMPTY_LISTING); setSubmitted(false); onClose() }
 
@@ -64,71 +66,71 @@ function ListingModal({ open, onClose }) {
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title="List Your Business on HitchedSA" maxWidth="max-w-lg">
+    <Modal open={open} onClose={handleClose} title={t('List Your Business on HitchedSA')} maxWidth="max-w-lg">
       {submitted ? (
         <div className="text-center py-6">
           <div className="flex justify-center mb-3"><Icon name="checkCircle" size={40} style={{ color: 'var(--color-primary)' }} /></div>
           <h3 className="font-display text-lg font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-            Your email app should have opened!
+            {t('Your email app should have opened!')}
           </h3>
           <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
-            Send the pre-filled email to complete your listing request. We'll review and add you within 48 hours.
+            {t("Send the pre-filled email to complete your listing request. We'll review and add you within 48 hours.")}
           </p>
-          <button className="btn-primary" onClick={handleClose}>Done</button>
+          <button className="btn-primary" onClick={handleClose}>{t('Done')}</button>
         </div>
       ) : (
         <div className="space-y-4">
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            Fill in your details and we'll review your listing within 48 hours. Free to list.
+            {t("Fill in your details and we'll review your listing within 48 hours. Free to list.")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="label">Business Name *</label>
-              <input className="input-field" placeholder="e.g. Captured Moments Photography" value={form.business}
+              <label className="label">{t('Business Name')} *</label>
+              <input className="input-field" placeholder={t('e.g. Captured Moments Photography')} value={form.business}
                 onChange={(e) => setForm(f => ({ ...f, business: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Category *</label>
+              <label className="label">{t('Category')} *</label>
               <select className="input-field" value={form.category} onChange={(e) => setForm(f => ({ ...f, category: e.target.value }))}>
-                {LISTING_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+                {LISTING_CATEGORIES.map(c => <option key={c} value={c}>{t(c)}</option>)}
               </select>
             </div>
             <div>
-              <label className="label">City / Area *</label>
-              <input className="input-field" placeholder="e.g. Cape Town" value={form.city}
+              <label className="label">{t('City / Area')} *</label>
+              <input className="input-field" placeholder={t('e.g. Cape Town')} value={form.city}
                 onChange={(e) => setForm(f => ({ ...f, city: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Contact Person</label>
-              <input className="input-field" placeholder="Your name" value={form.contact}
+              <label className="label">{t('Contact Person')}</label>
+              <input className="input-field" placeholder={t('Your name')} value={form.contact}
                 onChange={(e) => setForm(f => ({ ...f, contact: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Phone</label>
+              <label className="label">{t('Phone')}</label>
               <input className="input-field" placeholder="+27 ..." value={form.phone}
                 onChange={(e) => setForm(f => ({ ...f, phone: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Email *</label>
+              <label className="label">{t('Email')} *</label>
               <input className="input-field" type="email" placeholder="business@example.com" value={form.email}
                 onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} />
             </div>
             <div>
-              <label className="label">Website (optional)</label>
+              <label className="label">{t('Website (optional)')}</label>
               <input className="input-field" placeholder="https://..." value={form.website}
                 onChange={(e) => setForm(f => ({ ...f, website: e.target.value }))} />
             </div>
             <div className="sm:col-span-2">
-              <label className="label">Brief Description</label>
-              <textarea className="input-field" rows={2} placeholder="Tell couples what makes your business special..."
+              <label className="label">{t('Brief Description')}</label>
+              <textarea className="input-field" rows={2} placeholder={t('Tell couples what makes your business special...')}
                 value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} />
             </div>
           </div>
           <div className="flex gap-3 pt-1">
-            <button className="btn-outline flex-1" onClick={handleClose}>Cancel</button>
+            <button className="btn-outline flex-1" onClick={handleClose}>{t('Cancel')}</button>
             <button className="btn-primary flex-1" onClick={handleSubmit}
               disabled={!form.business.trim() || !form.email.trim()}>
-              Submit Listing Request
+              {t('Submit Listing Request')}
             </button>
           </div>
         </div>
@@ -150,6 +152,7 @@ export default function Suppliers() {
   const [plan, setPlan] = useState('free')
   const [remaining, setRemaining] = useState(null)
   const [showUpgrade, setShowUpgrade] = useState(false)
+  const t = useT()
 
   const category = CATEGORIES.find((c) => c.id === activeCategory)
 
@@ -164,7 +167,7 @@ export default function Suppliers() {
   const doSearch = async (overrideLocation, overrideCat) => {
     const loc = (overrideLocation ?? location).trim()
     const cat = overrideCat ?? category
-    if (!loc) { setError('Please enter a city or area to search'); return }
+    if (!loc) { setError(tx('Please enter a city or area to search')); return }
     setLoading(true)
     setError('')
     try {
@@ -196,7 +199,7 @@ export default function Suppliers() {
   return (
     <>
     <PageBackdrop src="/images/articles/wedding-flowers-south-africa.jpg" />
-    <PageHero image="/images/articles/wedding-flowers-south-africa.jpg" title="Wedding" script="suppliers" subtitle="Discover South Africa's finest wedding suppliers" />
+    <PageHero image="/images/articles/wedding-flowers-south-africa.jpg" title={t('Wedding')} script={t('suppliers')} subtitle={t("Discover South Africa's finest wedding suppliers")} />
     <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <ListingModal open={showListingModal} onClose={() => setShowListingModal(false)} />
       <UpgradeModal open={showUpgrade} onClose={() => setShowUpgrade(false)} />
@@ -205,10 +208,10 @@ export default function Suppliers() {
       <div className="flex justify-center mb-8">
       <div className="tab-group">
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'search' ? 'active' : ''}`} onClick={() => setTab('search')}>
-          <Icon name="search" size={16} /> Search Suppliers
+          <Icon name="search" size={16} /> {t('Search Suppliers')}
         </button>
         <button className={`tab-btn inline-flex items-center gap-1.5 ${tab === 'shortlist' ? 'active' : ''}`} onClick={() => setTab('shortlist')}>
-          <Icon name="heart" size={16} filled /> My Shortlist ({supplierShortlist.length})
+          <Icon name="heart" size={16} filled /> {t('My Shortlist ({count})', { count: supplierShortlist.length })}
         </button>
       </div>
       </div>
@@ -219,17 +222,17 @@ export default function Suppliers() {
             <div className="text-center py-16">
               <div className="flex justify-center mb-4"><Icon name="heart" size={48} style={{ color: 'var(--color-primary)' }} /></div>
               <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                No saved suppliers yet
+                {t('No saved suppliers yet')}
               </p>
               <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                Search for suppliers and click "Shortlist" to save your favourites here.
+                {t('Search for suppliers and click "Shortlist" to save your favourites here.')}
               </p>
-              <button className="btn-primary" onClick={() => setTab('search')}>Browse Suppliers</button>
+              <button className="btn-primary" onClick={() => setTab('search')}>{t('Browse Suppliers')}</button>
             </div>
           ) : (
             <>
               <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                {supplierShortlist.length} saved supplier{supplierShortlist.length !== 1 ? 's' : ''}
+                {supplierShortlist.length === 1 ? t('1 saved supplier') : t('{count} saved suppliers', { count: supplierShortlist.length })}
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {supplierShortlist.map((supplier) => {
@@ -254,10 +257,10 @@ export default function Suppliers() {
           <div className="card mb-6">
             <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-end">
               <div className="flex-1">
-                <label className="label">Search Location *</label>
+                <label className="label">{t('Search Location')} *</label>
                 <input
                   className="input-field"
-                  placeholder="e.g. Cape Town, Johannesburg, Durban..."
+                  placeholder={t('e.g. Cape Town, Johannesburg, Durban...')}
                   value={location}
                   onChange={(e) => { setLocation(e.target.value); setError('') }}
                   onKeyDown={(e) => e.key === 'Enter' && doSearch()}
@@ -265,16 +268,16 @@ export default function Suppliers() {
               </div>
               <button className="btn-primary shrink-0 inline-flex items-center gap-1.5" onClick={() => doSearch()} disabled={loading}>
                 <Icon name="search" size={16} className={loading ? 'animate-spin' : ''} />
-                {loading ? 'Searching...' : 'Search'}
+                {loading ? t('Searching...') : t('Search')}
               </button>
             </div>
             {plan === 'pro' ? (
-              <p className="text-xs mt-2 inline-flex items-center gap-1" style={{ color: 'var(--color-accent)' }}><Icon name="sparkles" size={14} /> Pro: unlimited searches</p>
+              <p className="text-xs mt-2 inline-flex items-center gap-1" style={{ color: 'var(--color-accent)' }}><Icon name="sparkles" size={14} /> {t('Pro: unlimited searches')}</p>
             ) : remaining !== null && (
               <p className="text-xs mt-2" style={{ color: remaining === 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
-                {remaining} of {SEARCH_LIMIT} free searches left this week
+                {t('{remaining} of {limit} free searches left this week', { remaining, limit: SEARCH_LIMIT })}
                 {remaining === 0 && (
-                  <> · <button className="underline" style={{ color: 'var(--color-primary)' }} onClick={() => setShowUpgrade(true)}>Upgrade</button></>
+                  <> · <button className="underline" style={{ color: 'var(--color-primary)' }} onClick={() => setShowUpgrade(true)}>{t('Upgrade')}</button></>
                 )}
               </p>
             )}
@@ -289,7 +292,7 @@ export default function Suppliers() {
                 </button>
               ))}
             </div>
-            {error && <p className="text-xs mt-2" style={{ color: 'var(--color-danger)' }}>{error}</p>}
+            {error && <p className="text-xs mt-2" style={{ color: 'var(--color-danger)' }}>{t(error)}</p>}
           </div>
 
           {/* Category Tabs */}
@@ -301,7 +304,7 @@ export default function Suppliers() {
                 className={`tab-btn whitespace-nowrap flex items-center gap-2 ${activeCategory === cat.id ? 'active' : ''}`}
               >
                 <img src={cat.image} alt="" width="24" height="24" loading="lazy" className="w-6 h-6 rounded-full object-cover" />
-                <span>{cat.label}</span>
+                <span>{t(cat.label)}</span>
               </button>
             ))}
           </div>
@@ -312,7 +315,7 @@ export default function Suppliers() {
                 <div className="text-center py-16">
                   <div className="flex justify-center mb-4"><Icon name="search" size={40} className="animate-spin" style={{ color: 'var(--color-primary)' }} /></div>
                   <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>
-                    Finding {category?.label?.toLowerCase()} near {location}...
+                    {t('Finding {category} near {location}...', { category: t(category?.label)?.toLowerCase(), location })}
                   </p>
                 </div>
               )}
@@ -320,7 +323,7 @@ export default function Suppliers() {
               {!loading && searched && (
                 <>
                   <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                    {results.length} {category?.label?.toLowerCase()} found near {location}
+                    {t('{count} {category} found near {location}', { count: results.length, category: t(category?.label)?.toLowerCase(), location })}
                   </p>
                   {results.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -336,10 +339,10 @@ export default function Suppliers() {
                     <div className="text-center py-16">
                       <div className="flex justify-center mb-4"><SupplierIllustration size={160} /></div>
                       <p className="font-display text-xl" style={{ color: 'var(--color-heading)' }}>
-                        No {category?.label?.toLowerCase()} found
+                        {t('No {category} found', { category: t(category?.label)?.toLowerCase() })}
                       </p>
                       <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>
-                        Try a different location or category
+                        {t('Try a different location or category')}
                       </p>
                     </div>
                   )}
@@ -350,10 +353,10 @@ export default function Suppliers() {
                 <div className="text-center py-16">
                   <div className="flex justify-center mb-4"><SupplierIllustration size={160} /></div>
                   <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                    Find {category?.label}
+                    {t('Find {category}', { category: t(category?.label) })}
                   </p>
                   <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                    Enter your city above and click Search, or choose a quick location
+                    {t('Enter your city above and click Search, or choose a quick location')}
                   </p>
                   <div className="flex flex-wrap justify-center gap-2">
                     {QUICK_CITIES.map((city) => (
@@ -375,14 +378,14 @@ export default function Suppliers() {
             <aside className="lg:w-72 shrink-0 space-y-4">
               <div className="card">
                 <h3 className="font-display font-semibold mb-3" style={{ color: 'var(--color-accent)' }}>
-                  Booking Tips
+                  {t('Booking Tips')}
                 </h3>
                 <ul className="text-xs space-y-2" style={{ color: 'var(--color-text-muted)' }}>
-                  <li>• Book photographers 12–18 months in advance</li>
-                  <li>• Secure your DJ at least 6 months ahead</li>
-                  <li>• Ask for itemised quotes to compare properly</li>
-                  <li>• Always confirm with a signed contract</li>
-                  <li>• Check payment terms and cancellation policies</li>
+                  <li>• {t('Book photographers 12–18 months in advance')}</li>
+                  <li>• {t('Secure your DJ at least 6 months ahead')}</li>
+                  <li>• {t('Ask for itemised quotes to compare properly')}</li>
+                  <li>• {t('Always confirm with a signed contract')}</li>
+                  <li>• {t('Check payment terms and cancellation policies')}</li>
                 </ul>
               </div>
 
@@ -395,21 +398,21 @@ export default function Suppliers() {
               >
                 <div className="mb-2"><Icon name="building" size={26} style={{ color: 'var(--color-primary)' }} /></div>
                 <h3 className="font-display font-semibold text-base mb-1" style={{ color: 'var(--color-heading)' }}>
-                  List Your Business
+                  {t('List Your Business')}
                 </h3>
                 <p className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>
-                  Reach thousands of engaged couples across South Africa.
+                  {t('Reach thousands of engaged couples across South Africa.')}
                 </p>
                 <ul className="text-xs space-y-1 mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> Free to list</li>
-                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> Direct enquiries to your phone/email</li>
-                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> Verified supplier badge</li>
+                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> {t('Free to list')}</li>
+                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> {t('Direct enquiries to your phone/email')}</li>
+                  <li className="flex items-center gap-1.5"><Icon name="check" size={14} style={{ color: 'var(--color-primary)' }} /> {t('Verified supplier badge')}</li>
                 </ul>
                 <button
                   className="btn-primary w-full text-sm"
                   onClick={() => setShowListingModal(true)}
                 >
-                  Get Listed
+                  {t('Get Listed')}
                 </button>
               </div>
             </aside>

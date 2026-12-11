@@ -19,8 +19,10 @@ import Articles from './pages/Articles'
 import ArticlePage from './pages/ArticlePage'
 import WeddingVenuesHub from './pages/WeddingVenuesHub'
 import ProvinceVenues from './pages/ProvinceVenues'
+import AreaVenues from './pages/AreaVenues'
 import Demo from './pages/Demo'
 import { PROVINCE_LIST } from './content/provinces'
+import { AREA_ROUTES, areaMetaTitle, HUB_DESCRIPTION, hubMetaTitle, provinceMetaTitle } from './content/venueData'
 import { ARTICLE_LIST } from './content/articles'
 
 const DEFAULT_DESC =
@@ -69,9 +71,8 @@ export const ROUTES = [
   },
   {
     path: '/wedding-venues',
-    title: 'South African Wedding Venues by Province | HitchedSA',
-    description:
-      'Find your wedding venue by province: in-depth guides to all nine South African provinces with featured venues, areas, real price ranges, best seasons and local booking tips.',
+    title: `${hubMetaTitle()} | HitchedSA`,
+    description: HUB_DESCRIPTION,
   },
   {
     path: '/demo',
@@ -81,9 +82,15 @@ export const ROUTES = [
   },
   ...PROVINCE_LIST.map((p) => ({
     path: `/wedding-venues/${p.slug}`,
-    title: `${p.metaTitle} | HitchedSA`,
+    title: `${provinceMetaTitle(p)} | HitchedSA`,
     description: p.metaDescription,
     image: p.image,
+  })),
+  ...AREA_ROUTES.map(({ province, area }) => ({
+    path: `/wedding-venues/${province.slug}/${area.slug}`,
+    title: `${areaMetaTitle(area)} | HitchedSA`,
+    description: area.metaDescription,
+    image: province.image,
   })),
   ...ARTICLE_LIST.map((a) => ({
     path: `/articles/${a.slug}`,
@@ -110,6 +117,7 @@ export function render(path) {
             <Route path="/articles/:slug" element={<PublicLayout><ArticlePage /></PublicLayout>} />
             <Route path="/wedding-venues" element={<PublicLayout><WeddingVenuesHub /></PublicLayout>} />
             <Route path="/wedding-venues/:slug" element={<PublicLayout><ProvinceVenues /></PublicLayout>} />
+            <Route path="/wedding-venues/:slug/:area" element={<PublicLayout><AreaVenues /></PublicLayout>} />
             <Route path="/demo" element={<PublicLayout><Demo /></PublicLayout>} />
           </Routes>
         </StaticRouter>

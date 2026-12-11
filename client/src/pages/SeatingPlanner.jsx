@@ -6,6 +6,7 @@ import FloralDivider from '../components/FloralDivider'
 import AdBanner from '../components/AdBanner'
 import PageHero from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1920&q=80'
 
@@ -13,26 +14,33 @@ const CANVAS_W = 1600
 const CANVAS_H = 900
 
 const TABLE_COLORS = [
-  { label: 'Blush',     value: '#D4829A' },
-  { label: 'Gold',      value: '#C9A84C' },
-  { label: 'Sage',      value: '#6B9E78' },
-  { label: 'Navy',      value: '#1B2B5E' },
-  { label: 'Rose Gold', value: '#B76E79' },
-  { label: 'Lavender',  value: '#9B59B6' },
-  { label: 'Sky',       value: '#7BAFC1' },
-  { label: 'Charcoal',  value: '#555555' },
+  { label: tx('Blush'),     value: '#D4829A' },
+  { label: tx('Gold'),      value: '#C9A84C' },
+  { label: tx('Sage'),      value: '#6B9E78' },
+  { label: tx('Navy'),      value: '#1B2B5E' },
+  { label: tx('Rose Gold'), value: '#B76E79' },
+  { label: tx('Lavender'),  value: '#9B59B6' },
+  { label: tx('Sky'),       value: '#7BAFC1' },
+  { label: tx('Charcoal'),  value: '#555555' },
 ]
 
 const COLOR_GROUP_LABELS = {
-  '#D4829A': 'Family',
-  '#C9A84C': 'Friends',
-  '#6B9E78': 'Colleagues',
-  '#1B2B5E': 'Bridal Party',
-  '#B76E79': 'VIP',
-  '#9B59B6': 'Kids Table',
-  '#7BAFC1': 'Out-of-Town',
-  '#555555': 'General',
+  '#D4829A': tx('Family'),
+  '#C9A84C': tx('Friends'),
+  '#6B9E78': tx('Colleagues'),
+  '#1B2B5E': tx('Bridal Party'),
+  '#B76E79': tx('VIP'),
+  '#9B59B6': tx('Kids Table'),
+  '#7BAFC1': tx('Out-of-Town'),
+  '#555555': tx('General'),
 }
+
+// Display labels for the saved shape values ('round' / 'rectangular' stay as stored).
+const SHAPE_LABELS = {
+  round: tx('round'),
+  rectangular: tx('rectangular'),
+}
+const shapeLabel = (t, shape) => (SHAPE_LABELS[shape] ? t(SHAPE_LABELS[shape]) : shape)
 
 const EMPTY_FORM = { name: '', shape: 'round', seats: 8, color: '#D4829A' }
 
@@ -96,6 +104,7 @@ function TableCard({ table, guests, selected, onSelect, onMouseDown, onEdit, onD
   const assignedGuests = (table.guestIds || []).map(id => guests.find(g => g.id === id)).filter(Boolean)
   const over = assignedGuests.length > table.seats
   const remaining = table.seats - assignedGuests.length
+  const t = useT()
 
   return (
     <div
@@ -131,13 +140,13 @@ function TableCard({ table, guests, selected, onSelect, onMouseDown, onEdit, onD
               onClick={(e) => { e.stopPropagation(); onEdit(table) }}
               className="text-xs w-5 h-5 rounded flex items-center justify-center"
               style={{ color: 'var(--color-text-muted)', background: 'var(--color-surface)' }}
-              title="Edit table"
+              title={t('Edit table')}
             ><Icon name="edit" size={14} /></button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(table.id) }}
               className="text-xs w-5 h-5 rounded flex items-center justify-center"
               style={{ color: 'var(--color-danger)', background: 'var(--color-surface)' }}
-              title="Delete table"
+              title={t('Delete table')}
             ><Icon name="close" size={14} /></button>
           </div>
         </div>
@@ -154,18 +163,18 @@ function TableCard({ table, guests, selected, onSelect, onMouseDown, onEdit, onD
             </div>
             <div>
               <div className="text-xs font-semibold capitalize" style={{ color: 'var(--color-text-muted)' }}>
-                {table.shape} · {table.seats} seats
+                {t('{shape} · {count} seats', { shape: shapeLabel(t, table.shape), count: table.seats })}
               </div>
               <div className={`text-xs font-bold ${over ? 'text-red-500' : ''}`}
                 style={{ color: over ? 'var(--color-danger)' : 'var(--color-success)' }}>
                 {assignedGuests.length}/{table.seats}
                 {' '}
                 <span className="font-normal" style={{ color: 'var(--color-text-muted)' }}>
-                  ({over ? `+${-remaining} over` : `${remaining} free`})
+                  ({over ? t('+{count} over', { count: -remaining }) : t('{count} free', { count: remaining })})
                 </span>
               </div>
               <div className="text-xs mt-0.5" style={{ color: table.color, fontWeight: 600 }}>
-                {COLOR_GROUP_LABELS[table.color] || 'Group'}
+                {COLOR_GROUP_LABELS[table.color] ? t(COLOR_GROUP_LABELS[table.color]) : t('Group')}
               </div>
             </div>
           </div>
@@ -179,7 +188,7 @@ function TableCard({ table, guests, selected, onSelect, onMouseDown, onEdit, onD
                   onClick={(e) => { e.stopPropagation(); onUnassign(table.id, guest.id) }}
                   className="text-xs px-2 py-0.5 rounded-lg font-medium transition-all hover:opacity-70"
                   style={{ background: table.color + '22', color: 'var(--color-text)', border: `1px solid ${table.color}44` }}
-                  title="Click to unassign"
+                  title={t('Click to unassign')}
                 >
                   {guest.name.split(' ')[0]}
                 </button>
@@ -187,7 +196,7 @@ function TableCard({ table, guests, selected, onSelect, onMouseDown, onEdit, onD
             </div>
           ) : (
             <p className="text-xs italic" style={{ color: 'var(--color-text-muted)' }}>
-              {selected ? 'Click guests to assign →' : 'Select to assign guests'}
+              {selected ? t('Click guests to assign →') : t('Select to assign guests')}
             </p>
           )}
         </div>
@@ -217,10 +226,11 @@ function CanvasGrid() {
 // ─── Print Layout ─────────────────────────────────────────────────
 
 function PrintLayout({ tables, guests, partners }) {
+  const t = useT()
   const getGuestById = (id) => guests.find(g => g.id === id)
   const partnerTitle = partners?.partner1 && partners?.partner2
     ? `${partners.partner1} & ${partners.partner2}`
-    : 'Wedding Seating Plan'
+    : t('Wedding Seating Plan')
 
   return (
     <div className="print-only p-8">
@@ -229,10 +239,10 @@ function PrintLayout({ tables, guests, partners }) {
           {partnerTitle}
         </h1>
         <h2 style={{ fontFamily: 'Playfair Display, Georgia, serif', fontSize: '1.2rem', color: '#666', marginTop: '0.25rem' }}>
-          Seating Arrangement
+          {t('Seating Arrangement')}
         </h2>
         <p style={{ fontSize: '0.75rem', color: '#999', marginTop: '0.5rem' }}>
-          Printed {new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}
+          {t('Printed {date}', { date: new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' }) })}
         </p>
       </div>
 
@@ -256,18 +266,18 @@ function PrintLayout({ tables, guests, partners }) {
                   {table.name}
                 </strong>
                 <span style={{ fontSize: '0.7rem', color: '#999', marginLeft: 'auto' }}>
-                  {table.shape} · {table.seats} seats
+                  {t('{shape} · {count} seats', { shape: shapeLabel(t, table.shape), count: table.seats })}
                 </span>
               </div>
               {assigned.length === 0 ? (
-                <p style={{ fontSize: '0.75rem', color: '#bbb', fontStyle: 'italic' }}>No guests assigned</p>
+                <p style={{ fontSize: '0.75rem', color: '#bbb', fontStyle: 'italic' }}>{t('No guests assigned')}</p>
               ) : (
                 <ol style={{ margin: 0, padding: '0 0 0 1.1rem', fontSize: '0.8rem', color: '#444', lineHeight: 1.7 }}>
                   {assigned.map((g, i) => (
                     <li key={g.id}>
                       {g.isCouple ? <Icon name="rings" size={12} className="inline mr-1" /> : null}{g.name}
-                      {g.dietary && g.dietary !== 'None' ? ` (${g.dietary})` : ''}
-                      {g.isCouple ? ' (Couple)' : ''}
+                      {g.dietary && g.dietary !== 'None' ? <> ({t(g.dietary)})</> : ''}
+                      {g.isCouple ? <> ({t('Couple')})</> : ''}
                     </li>
                   ))}
                 </ol>
@@ -284,6 +294,7 @@ function PrintLayout({ tables, guests, partners }) {
 
 export default function SeatingPlanner() {
   const { guests, partners, seating, setSeating } = useApp()
+  const t = useT()
   // Saved to the account (see AppContext) so the plan shows on every device.
   const tables = Array.isArray(seating) ? seating : []
   const setTables = setSeating
@@ -307,11 +318,11 @@ export default function SeatingPlanner() {
   // Combined pool: couple at the top so the bridal table can be filled first
   const allPeople = [...coupleGuests, ...guests]
 
-  const allAssignedIds = new Set(tables.flatMap(t => t.guestIds || []))
+  const allAssignedIds = new Set(tables.flatMap(tb => tb.guestIds || []))
   const unassignedPeople = allPeople.filter(p => !allAssignedIds.has(p.id))
-  const totalSeats = tables.reduce((sum, t) => sum + (t.seats || 0), 0)
-  const assignedCount = tables.reduce((sum, t) => sum + (t.guestIds?.length || 0), 0)
-  const selectedTable = tables.find(t => t.id === selectedTableId)
+  const totalSeats = tables.reduce((sum, tb) => sum + (tb.seats || 0), 0)
+  const assignedCount = tables.reduce((sum, tb) => sum + (tb.guestIds?.length || 0), 0)
+  const selectedTable = tables.find(tb => tb.id === selectedTableId)
 
   // Resolves any assignable ID - regular guest or one of the couple
   const getGuestById = (id) => allPeople.find(p => p.id === id)
@@ -320,7 +331,7 @@ export default function SeatingPlanner() {
   const onTableMouseDown = useCallback((e, tableId) => {
     e.preventDefault()
     e.stopPropagation()
-    const table = tables.find(t => t.id === tableId)
+    const table = tables.find(tb => tb.id === tableId)
     if (!table) return
     dragRef.current = {
       tableId,
@@ -339,10 +350,10 @@ export default function SeatingPlanner() {
     const my = e.clientY ?? e.pageY
     const dx = mx - startMouseX
     const dy = my - startMouseY
-    setTables(prev => prev.map(t =>
-      t.id === tableId
-        ? { ...t, x: Math.max(0, Math.min(CANVAS_W - 200, startX + dx)), y: Math.max(0, Math.min(CANVAS_H - 220, startY + dy)) }
-        : t
+    setTables(prev => prev.map(tb =>
+      tb.id === tableId
+        ? { ...tb, x: Math.max(0, Math.min(CANVAS_W - 200, startX + dx)), y: Math.max(0, Math.min(CANVAS_H - 220, startY + dy)) }
+        : tb
     ))
   }, [setTables])
 
@@ -365,14 +376,14 @@ export default function SeatingPlanner() {
 
   const saveTable = () => {
     const errors = {}
-    if (!form.name.trim()) errors.name = 'Table name is required'
-    if (!form.seats || Number(form.seats) < 1) errors.seats = 'Must have at least 1 seat'
+    if (!form.name.trim()) errors.name = tx('Table name is required')
+    if (!form.seats || Number(form.seats) < 1) errors.seats = tx('Must have at least 1 seat')
     if (Object.keys(errors).length) { setFormErrors(errors); return }
 
     if (editingTable) {
-      setTables(prev => prev.map(t => t.id === editingTable
-        ? { ...t, name: form.name.trim(), shape: form.shape, seats: Number(form.seats), color: form.color }
-        : t
+      setTables(prev => prev.map(tb => tb.id === editingTable
+        ? { ...tb, name: form.name.trim(), shape: form.shape, seats: Number(form.seats), color: form.color }
+        : tb
       ))
     } else {
       // Scatter new tables across canvas so they don't all stack
@@ -395,23 +406,23 @@ export default function SeatingPlanner() {
   }
 
   const deleteTable = (id) => {
-    setTables(prev => prev.filter(t => t.id !== id))
+    setTables(prev => prev.filter(tb => tb.id !== id))
     if (selectedTableId === id) setSelectedTableId(null)
   }
 
   // ── Guest assignment ─────────────────────────────────────────────
   const assignGuest = (guestId) => {
     if (!selectedTableId) return
-    setTables(prev => prev.map(t => t.id === selectedTableId
-      ? { ...t, guestIds: [...(t.guestIds || []), guestId] }
-      : t
+    setTables(prev => prev.map(tb => tb.id === selectedTableId
+      ? { ...tb, guestIds: [...(tb.guestIds || []), guestId] }
+      : tb
     ))
   }
 
   const unassignGuest = (tableId, guestId) => {
-    setTables(prev => prev.map(t => t.id === tableId
-      ? { ...t, guestIds: (t.guestIds || []).filter(id => id !== guestId) }
-      : t
+    setTables(prev => prev.map(tb => tb.id === tableId
+      ? { ...tb, guestIds: (tb.guestIds || []).filter(id => id !== guestId) }
+      : tb
     ))
   }
 
@@ -419,17 +430,17 @@ export default function SeatingPlanner() {
     <div>
       <PageBackdrop src="/images/suppliers/caterers.jpg" />
       {/* ── Hero Banner ───────────────────────────────────────────── */}
-      <PageHero image={HERO_IMAGE} title="Seating" script="planner" subtitle="Arrange your tables and assign your guests with ease" />
+      <PageHero image={HERO_IMAGE} title={t('Seating')} script={t('planner')} subtitle={t('Arrange your tables and assign your guests with ease')} />
 
       <div className="max-w-screen-xl mx-auto px-4 pb-8 animate-fade-in">
 
         {/* ── Summary bar ───────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-2 no-print">
           {[
-            { label: 'Total Tables', value: tables.length },
-            { label: 'Total Seats', value: totalSeats },
-            { label: 'Seats Assigned', value: assignedCount },
-            { label: 'Seats Remaining', value: Math.max(0, totalSeats - assignedCount) },
+            { label: t('Total Tables'), value: tables.length },
+            { label: t('Total Seats'), value: totalSeats },
+            { label: t('Seats Assigned'), value: assignedCount },
+            { label: t('Seats Remaining'), value: Math.max(0, totalSeats - assignedCount) },
           ].map(s => (
             <div key={s.label} className="stat-card text-center">
               <div className="font-display text-3xl font-bold" style={{ color: 'var(--color-heading)' }}>{s.value}</div>
@@ -445,7 +456,7 @@ export default function SeatingPlanner() {
         {/* ── Toolbar ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 mb-5 no-print items-center">
           <button className="btn-primary" onClick={openAdd}>
-            + Add Table
+            {t('+ Add Table')}
           </button>
           {selectedTable && (
             <div
@@ -453,17 +464,17 @@ export default function SeatingPlanner() {
               style={{ background: selectedTable.color + '22', color: selectedTable.color, border: `1.5px solid ${selectedTable.color}` }}
             >
               <div className="w-2.5 h-2.5 rounded-full" style={{ background: selectedTable.color }} />
-              Selected: {selectedTable.name}
+              {t('Selected: {name}', { name: selectedTable.name })}
               <button onClick={() => setSelectedTableId(null)} className="ml-1 opacity-60 hover:opacity-100"><Icon name="close" size={14} /></button>
             </div>
           )}
           {!selectedTable && tables.length > 0 && (
             <span className="text-sm italic" style={{ color: 'var(--color-text-muted)' }}>
-              Click a table to select it, then click guests to assign
+              {t('Click a table to select it, then click guests to assign')}
             </span>
           )}
           <button className="btn-outline ml-auto inline-flex items-center gap-1.5" onClick={() => window.print()}>
-            <Icon name="print" size={16} /> Print Layout
+            <Icon name="print" size={16} /> {t('Print Layout')}
           </button>
         </div>
 
@@ -495,14 +506,14 @@ export default function SeatingPlanner() {
                 className="absolute bottom-5 right-6 font-display text-xs italic"
                 style={{ color: 'var(--color-text-muted)', opacity: 0.5 }}
               >
-                Reception Room
+                {t('Reception Room')}
               </div>
 
               {tables.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none">
                   <div className="flex justify-center opacity-20"><Icon name="chair" size={60} /></div>
                   <p className="text-base font-display font-semibold" style={{ color: 'var(--color-text-muted)', opacity: 0.5 }}>
-                    Add tables to begin planning
+                    {t('Add tables to begin planning')}
                   </p>
                 </div>
               )}
@@ -540,7 +551,7 @@ export default function SeatingPlanner() {
               className="px-4 py-3 border-b font-display font-semibold text-sm flex items-center"
               style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
             >
-              Unassigned
+              {t('Unassigned')}
               <span
                 className="ml-2 text-xs font-normal px-2 py-0.5 rounded-lg"
                 style={{ background: 'var(--color-primary)', color: '#fff' }}
@@ -554,7 +565,7 @@ export default function SeatingPlanner() {
               <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
                 <div className="flex justify-center mb-2 opacity-40"><Icon name="users" size={32} /></div>
                 <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                  Add guests in the Guest List page, or set partner names in Settings.
+                  {t('Add guests in the Guest List page, or set partner names in Settings.')}
                 </p>
               </div>
             ) : unassignedPeople.length === 0 ? (
@@ -562,14 +573,14 @@ export default function SeatingPlanner() {
               <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
                 <div className="flex justify-center mb-2"><Icon name="celebrate" size={32} /></div>
                 <p className="text-xs font-semibold" style={{ color: 'var(--color-success)' }}>
-                  Everyone's seated!
+                  {t("Everyone's seated!")}
                 </p>
               </div>
             ) : (
               <div className="flex-1 overflow-y-auto py-2">
                 {!selectedTableId && (
                   <p className="text-xs italic px-4 pb-2" style={{ color: 'var(--color-text-muted)' }}>
-                    Select a table first
+                    {t('Select a table first')}
                   </p>
                 )}
 
@@ -580,7 +591,7 @@ export default function SeatingPlanner() {
                       className="text-xs font-semibold px-4 pt-1 pb-1 uppercase tracking-wide"
                       style={{ color: 'var(--color-accent)' }}
                     >
-                      The Couple
+                      {t('The Couple')}
                     </p>
                     {unassignedPeople.filter(p => p.isCouple).map(person => {
                       const canAssign = !!selectedTableId
@@ -606,7 +617,7 @@ export default function SeatingPlanner() {
                               {person.name}
                             </div>
                             <div className="text-xs truncate" style={{ color: 'var(--color-accent)' }}>
-                              Couple
+                              {t('Couple')}
                             </div>
                           </div>
                           {canAssign && (
@@ -629,7 +640,7 @@ export default function SeatingPlanner() {
                       className="text-xs font-semibold px-4 pt-1 pb-1 uppercase tracking-wide"
                       style={{ color: 'var(--color-text-muted)' }}
                     >
-                      Guests
+                      {t('Guests')}
                     </p>
                     {unassignedPeople.filter(p => !p.isCouple).map(guest => {
                       const canAssign = !!selectedTableId
@@ -678,7 +689,7 @@ export default function SeatingPlanner() {
                 style={{ borderColor: 'var(--color-border)' }}
               >
                 <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text-muted)' }}>
-                  Seated ({allAssignedIds.size}/{allPeople.length})
+                  {t('Seated ({count}/{total})', { count: allAssignedIds.size, total: allPeople.length })}
                 </p>
                 <div className="progress-bar-track">
                   <div
@@ -696,13 +707,13 @@ export default function SeatingPlanner() {
           <>
             <FloralDivider className="no-print" />
             <h2 className="font-display text-xl font-bold mb-4 no-print" style={{ color: 'var(--color-heading)' }}>
-              Table Overview
+              {t('Table Overview')}
             </h2>
             <div className="card overflow-x-auto p-0 no-print">
               <table className="w-full text-sm">
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--color-border)' }}>
-                    {['Table', 'Shape', 'Seats', 'Assigned', 'Remaining', 'Guests'].map(h => (
+                    {[t('Table'), t('Shape'), t('Seats'), t('Assigned'), t('Remaining'), t('Guests')].map(h => (
                       <th key={h} className="py-3 px-4 text-left font-semibold" style={{ color: 'var(--color-text)' }}>{h}</th>
                     ))}
                   </tr>
@@ -722,13 +733,13 @@ export default function SeatingPlanner() {
                             <span style={{ color: 'var(--color-text)' }}>{table.name}</span>
                           </div>
                         </td>
-                        <td className="py-3 px-4 capitalize" style={{ color: 'var(--color-text-muted)' }}>{table.shape}</td>
+                        <td className="py-3 px-4 capitalize" style={{ color: 'var(--color-text-muted)' }}>{shapeLabel(t, table.shape)}</td>
                         <td className="py-3 px-4" style={{ color: 'var(--color-text)' }}>{table.seats}</td>
                         <td className="py-3 px-4 font-semibold" style={{ color: over ? 'var(--color-danger)' : 'var(--color-text)' }}>
                           {assigned.length}
                         </td>
                         <td className="py-3 px-4" style={{ color: over ? 'var(--color-danger)' : 'var(--color-success)' }}>
-                          {over ? `Over by ${assigned.length - table.seats}` : table.seats - assigned.length}
+                          {over ? t('Over by {count}', { count: assigned.length - table.seats }) : table.seats - assigned.length}
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-1">
@@ -743,7 +754,7 @@ export default function SeatingPlanner() {
                               </span>
                             ))}
                             {assigned.length === 0 && (
-                              <span className="text-xs italic" style={{ color: 'var(--color-text-muted)' }}>Empty</span>
+                              <span className="text-xs italic" style={{ color: 'var(--color-text-muted)' }}>{t('Empty')}</span>
                             )}
                           </div>
                         </td>
@@ -764,23 +775,23 @@ export default function SeatingPlanner() {
       <Modal
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title={editingTable ? 'Edit Table' : 'Add Table'}
+        title={editingTable ? t('Edit Table') : t('Add Table')}
       >
         <div className="space-y-4">
 
           <div>
-            <label className="label">Table Name *</label>
+            <label className="label">{t('Table Name *')}</label>
             <input
               className="input-field"
-              placeholder="e.g. Bridal Table, Table 1, Kids Table"
+              placeholder={t('e.g. Bridal Table, Table 1, Kids Table')}
               value={form.name}
               onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setFormErrors(err => ({ ...err, name: undefined })) }}
             />
-            {formErrors.name && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{formErrors.name}</p>}
+            {formErrors.name && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{t(formErrors.name)}</p>}
           </div>
 
           <div>
-            <label className="label">Table Shape</label>
+            <label className="label">{t('Table Shape')}</label>
             <div className="grid grid-cols-2 gap-3">
               {['round', 'rectangular'].map(shape => (
                 <button
@@ -796,14 +807,14 @@ export default function SeatingPlanner() {
                     ? <RoundTableSVG color={form.shape === shape ? 'var(--color-primary)' : '#ccc'} seats={8} size={44} />
                     : <RectTableSVG color={form.shape === shape ? 'var(--color-primary)' : '#ccc'} seats={8} />
                   }
-                  <span className="capitalize text-sm font-medium" style={{ color: 'var(--color-text)' }}>{shape}</span>
+                  <span className="capitalize text-sm font-medium" style={{ color: 'var(--color-text)' }}>{shapeLabel(t, shape)}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="label">Number of Seats *</label>
+            <label className="label">{t('Number of Seats *')}</label>
             <input
               type="number"
               className="input-field"
@@ -812,11 +823,11 @@ export default function SeatingPlanner() {
               value={form.seats}
               onChange={e => { setForm(f => ({ ...f, seats: e.target.value })); setFormErrors(err => ({ ...err, seats: undefined })) }}
             />
-            {formErrors.seats && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{formErrors.seats}</p>}
+            {formErrors.seats && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{t(formErrors.seats)}</p>}
           </div>
 
           <div>
-            <label className="label">Group / Colour Label</label>
+            <label className="label">{t('Group / Colour Label')}</label>
             <div className="grid grid-cols-4 gap-2">
               {TABLE_COLORS.map(c => (
                 <button
@@ -827,15 +838,15 @@ export default function SeatingPlanner() {
                     borderColor: form.color === c.value ? c.value : 'var(--color-border)',
                     background: form.color === c.value ? c.value + '18' : 'transparent',
                   }}
-                  title={c.label}
+                  title={t(c.label)}
                 >
                   <div className="w-6 h-6 rounded-full" style={{ background: c.value }} />
-                  <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{c.label}</span>
+                  <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{t(c.label)}</span>
                 </button>
               ))}
             </div>
             <p className="text-xs mt-2" style={{ color: 'var(--color-text-muted)' }}>
-              Selected group: <strong>{COLOR_GROUP_LABELS[form.color]}</strong>
+              {t('Selected group:')} <strong>{t(COLOR_GROUP_LABELS[form.color])}</strong>
             </p>
           </div>
 
@@ -852,21 +863,21 @@ export default function SeatingPlanner() {
             </div>
             <div>
               <div className="font-display font-bold text-base" style={{ color: 'var(--color-text)' }}>
-                {form.name || 'Table Name'}
+                {form.name || t('Table Name')}
               </div>
               <div className="text-xs capitalize mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
-                {form.shape} · {form.seats || 0} seats
+                {t('{shape} · {count} seats', { shape: shapeLabel(t, form.shape), count: form.seats || 0 })}
               </div>
               <div className="text-xs font-semibold mt-0.5" style={{ color: form.color }}>
-                {COLOR_GROUP_LABELS[form.color]}
+                {t(COLOR_GROUP_LABELS[form.color])}
               </div>
             </div>
           </div>
 
           <div className="flex gap-3 pt-1">
-            <button className="btn-outline flex-1" onClick={() => setShowAddModal(false)}>Cancel</button>
+            <button className="btn-outline flex-1" onClick={() => setShowAddModal(false)}>{t('Cancel')}</button>
             <button className="btn-primary flex-1" onClick={saveTable}>
-              {editingTable ? 'Update Table' : 'Add Table'}
+              {editingTable ? t('Update Table') : t('Add Table')}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useCountdown } from '../hooks/useCountdown'
 import Icon from './Icon'
+import { useT } from '../i18n/I18nContext'
 
 function TimeBox({ value, label, light }) {
   return (
@@ -25,6 +26,7 @@ function TimeBox({ value, label, light }) {
 
 export default function CountdownClock({ targetDate, light = true }) {
   const timeLeft = useCountdown(targetDate)
+  const t = useT()
 
   if (!timeLeft) return null
 
@@ -33,7 +35,7 @@ export default function CountdownClock({ targetDate, light = true }) {
       <div className="text-center py-4">
         <div className="flex justify-center mb-3"><Icon name="celebrate" size={40} style={{ color: 'var(--color-primary)' }} /></div>
         <p className={light ? 'hero-ink font-display text-2xl font-bold' : 'font-display text-2xl font-bold'} style={light ? undefined : { color: 'var(--color-primary)' }}>
-          Today is your wedding day!
+          {t('Today is your wedding day!')}
         </p>
       </div>
     )
@@ -41,10 +43,10 @@ export default function CountdownClock({ targetDate, light = true }) {
 
   return (
     <div className="flex justify-center gap-4 flex-wrap">
-      <TimeBox value={timeLeft.days}    label="Days"    light={light} />
-      <TimeBox value={timeLeft.hours}   label="Hours"   light={light} />
-      <TimeBox value={timeLeft.minutes} label="Minutes" light={light} />
-      <TimeBox value={timeLeft.seconds} label="Seconds" light={light} />
+      <TimeBox value={timeLeft.days}    label={t('Days')}    light={light} />
+      <TimeBox value={timeLeft.hours}   label={t('Hours')}   light={light} />
+      <TimeBox value={timeLeft.minutes} label={t('Minutes')} light={light} />
+      <TimeBox value={timeLeft.seconds} label={t('Seconds')} light={light} />
     </div>
   )
 }

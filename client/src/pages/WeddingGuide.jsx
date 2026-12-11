@@ -314,7 +314,7 @@ export default function WeddingGuide() {
           <ul className="text-sm space-y-2 list-disc list-inside mb-4" style={{ color: 'var(--color-text-muted)' }}>
             <li>Start with a dream list: every person you would genuinely love to have there. Then work backwards to your budget.</li>
             <li>Create an A-list and B-list. Send A-list invitations first. Only extend B-list invitations if A-list guests decline.</li>
-            <li>Set a clear RSVP deadline (typically 6 weeks before the wedding) and follow up with non-responders personally.</li>
+            <li>Set a clear RSVP deadline (typically four to six weeks before the wedding) and follow up with non-responders personally.</li>
             <li>Track dietary requirements early. Your caterer needs final numbers 2–3 weeks before the wedding.</li>
             <li>For mixed cultural celebrations, seat guests who know each other together to help people feel comfortable.</li>
             <li>Use HitchedSA's guest list manager to track RSVPs, dietary needs, and table assignments all in one place.</li>

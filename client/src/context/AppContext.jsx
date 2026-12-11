@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react'
+import { tx } from '../i18n/I18nContext'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import SaveStatus from '../components/SaveStatus'
@@ -536,7 +537,7 @@ export function AppProvider({ children }) {
         const { data: profs } = await supabase.from('profiles').select('id, partner1, partner2').in('id', ids)
         shares = ids.map((id) => {
           const p = (profs || []).find((x) => x.id === id)
-          const names = p && (p.partner1 || p.partner2) ? [p.partner1, p.partner2].filter(Boolean).join(' & ') : 'Your partner'
+          const names = p && (p.partner1 || p.partner2) ? [p.partner1, p.partner2].filter(Boolean).join(' & ') : tx('Your partner')
           return { ownerId: id, names }
         })
       }
@@ -882,50 +883,50 @@ export function useApp() {
 
 function getDefaultBudget() {
   return [
-    { id: 'venue',       category: 'Venue',                allocated: 60000, spent: 0, depositPaid: false },
-    { id: 'catering',    category: 'Catering',             allocated: 40000, spent: 0, depositPaid: false },
-    { id: 'photography', category: 'Photography & Video',  allocated: 25000, spent: 0, depositPaid: false },
-    { id: 'dj',          category: 'DJ & Entertainment',   allocated: 15000, spent: 0, depositPaid: false },
-    { id: 'flowers',     category: 'Flowers & Floral',     allocated: 12000, spent: 0, depositPaid: false },
-    { id: 'cake',        category: 'Wedding Cake',         allocated:  5000, spent: 0, depositPaid: false },
-    { id: 'dress',       category: 'Dress & Attire',       allocated: 20000, spent: 0, depositPaid: false },
-    { id: 'decor',       category: 'Décor & Styling',      allocated: 10000, spent: 0, depositPaid: false },
-    { id: 'transport',   category: 'Transport',            allocated:  8000, spent: 0, depositPaid: false },
-    { id: 'other',       category: 'Other',                allocated:  5000, spent: 0, depositPaid: false },
+    { id: 'venue',       category: tx('Venue'),                allocated: 60000, spent: 0, depositPaid: false },
+    { id: 'catering',    category: tx('Catering'),             allocated: 40000, spent: 0, depositPaid: false },
+    { id: 'photography', category: tx('Photography & Video'),  allocated: 25000, spent: 0, depositPaid: false },
+    { id: 'dj',          category: tx('DJ & Entertainment'),   allocated: 15000, spent: 0, depositPaid: false },
+    { id: 'flowers',     category: tx('Flowers & Floral'),     allocated: 12000, spent: 0, depositPaid: false },
+    { id: 'cake',        category: tx('Wedding Cake'),         allocated:  5000, spent: 0, depositPaid: false },
+    { id: 'dress',       category: tx('Dress & Attire'),       allocated: 20000, spent: 0, depositPaid: false },
+    { id: 'decor',       category: tx('Décor & Styling'),      allocated: 10000, spent: 0, depositPaid: false },
+    { id: 'transport',   category: tx('Transport'),            allocated:  8000, spent: 0, depositPaid: false },
+    { id: 'other',       category: tx('Other'),                allocated:  5000, spent: 0, depositPaid: false },
   ]
 }
 
 function getDefaultChecklist() {
   const tasks = [
-    { phase: 'early',   label: 'Set your wedding budget' },
-    { phase: 'early',   label: 'Decide on a rough guest list size' },
-    { phase: 'early',   label: 'Research and shortlist venues' },
-    { phase: 'early',   label: 'Book your venue' },
-    { phase: 'early',   label: 'Set your wedding date' },
-    { phase: 'early',   label: 'Choose your wedding theme and colours' },
-    { phase: 'early',   label: 'Start researching photographers' },
-    { phase: 'early',   label: 'Start looking at wedding dresses' },
-    { phase: 'serious', label: 'Book photographer and videographer' },
-    { phase: 'serious', label: 'Book DJ or live band' },
-    { phase: 'serious', label: 'Book florist' },
-    { phase: 'serious', label: 'Send save-the-dates' },
-    { phase: 'serious', label: 'Book makeup artist and hair stylist' },
-    { phase: 'serious', label: 'Order wedding cake or dessert table' },
-    { phase: 'serious', label: 'Book wedding transport (car hire)' },
-    { phase: 'serious', label: 'Plan honeymoon' },
-    { phase: 'final',   label: 'Send out formal invitations' },
-    { phase: 'final',   label: 'Finalise menu with caterer' },
-    { phase: 'final',   label: 'Arrange seating plan' },
-    { phase: 'final',   label: 'Confirm all supplier bookings' },
-    { phase: 'final',   label: 'Purchase wedding rings' },
-    { phase: 'final',   label: 'Final dress fitting' },
-    { phase: 'final',   label: 'Collect RSVPs and finalise guest list' },
-    { phase: 'week',    label: 'Confirm venue setup details' },
-    { phase: 'week',    label: 'Deliver items to venue' },
-    { phase: 'week',    label: 'Prepare wedding day schedule' },
-    { phase: 'week',    label: 'Delegate tasks to wedding party' },
-    { phase: 'week',    label: 'Rehearsal dinner' },
-    { phase: 'week',    label: 'Prepare supplier payments / envelopes' },
+    { phase: 'early',   label: tx('Set your wedding budget') },
+    { phase: 'early',   label: tx('Decide on a rough guest list size') },
+    { phase: 'early',   label: tx('Research and shortlist venues') },
+    { phase: 'early',   label: tx('Book your venue') },
+    { phase: 'early',   label: tx('Set your wedding date') },
+    { phase: 'early',   label: tx('Choose your wedding theme and colours') },
+    { phase: 'early',   label: tx('Start researching photographers') },
+    { phase: 'early',   label: tx('Start looking at wedding dresses') },
+    { phase: 'serious', label: tx('Book photographer and videographer') },
+    { phase: 'serious', label: tx('Book DJ or live band') },
+    { phase: 'serious', label: tx('Book florist') },
+    { phase: 'serious', label: tx('Send save-the-dates') },
+    { phase: 'serious', label: tx('Book makeup artist and hair stylist') },
+    { phase: 'serious', label: tx('Order wedding cake or dessert table') },
+    { phase: 'serious', label: tx('Book wedding transport (car hire)') },
+    { phase: 'serious', label: tx('Plan honeymoon') },
+    { phase: 'final',   label: tx('Send out formal invitations') },
+    { phase: 'final',   label: tx('Finalise menu with caterer') },
+    { phase: 'final',   label: tx('Arrange seating plan') },
+    { phase: 'final',   label: tx('Confirm all supplier bookings') },
+    { phase: 'final',   label: tx('Purchase wedding rings') },
+    { phase: 'final',   label: tx('Final dress fitting') },
+    { phase: 'final',   label: tx('Collect RSVPs and finalise guest list') },
+    { phase: 'week',    label: tx('Confirm venue setup details') },
+    { phase: 'week',    label: tx('Deliver items to venue') },
+    { phase: 'week',    label: tx('Prepare wedding day schedule') },
+    { phase: 'week',    label: tx('Delegate tasks to wedding party') },
+    { phase: 'week',    label: tx('Rehearsal dinner') },
+    { phase: 'week',    label: tx('Prepare supplier payments / envelopes') },
   ]
   return tasks.map((t, i) => ({ ...t, id: `task_${i}`, done: false, notes: '', dueDate: '' }))
 }

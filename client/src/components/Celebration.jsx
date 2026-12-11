@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
+import { useT } from '../i18n/I18nContext'
 
 const CONFETTI_COLORS = ['#D4829A', '#C9A84C', '#6B9E78', '#B76E79', '#1B2B5E', '#E8A44A']
 
@@ -9,6 +10,7 @@ function randomBetween(a, b) {
 
 export default function Celebration({ show, onDone }) {
   const [pieces, setPieces] = useState([])
+  const t = useT()
 
   useEffect(() => {
     if (!show) return
@@ -23,8 +25,8 @@ export default function Celebration({ show, onDone }) {
       shape: i % 3 === 0 ? 'circle' : i % 3 === 1 ? 'rect' : 'diamond',
     }))
     setPieces(items)
-    const t = setTimeout(() => { setPieces([]); onDone?.() }, 3500)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => { setPieces([]); onDone?.() }, 3500)
+    return () => clearTimeout(timer)
   }, [show])
 
   if (!pieces.length) return null
@@ -55,10 +57,10 @@ export default function Celebration({ show, onDone }) {
       >
         <div className="flex justify-center mb-3"><Icon name="rings" size={48} style={{ color: 'var(--color-primary)' }} /></div>
         <div className="font-display text-2xl font-bold mb-1" style={{ color: 'var(--color-primary)' }}>
-          Congratulations!
+          {t('Congratulations!')}
         </div>
         <div className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Your wedding date has been set!
+          {t('Your wedding date has been set!')}
         </div>
       </div>
     </div>

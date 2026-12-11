@@ -6,19 +6,22 @@ import PageHero from '../components/PageHero'
 import Modal from '../components/Modal'
 import AdBanner from '../components/AdBanner'
 import PageBackdrop from '../components/PageBackdrop'
+import { useT, tx } from '../i18n/I18nContext'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const PEXELS_KEY = import.meta.env.VITE_PEXELS_API_KEY
 
+// Chip values are sent to the photo search in English; only the label is translated.
 const SEARCH_CHIPS = [
-  'All', 'Venues', 'Dresses', 'Flowers', 'Decor', 'Cakes',
-  'Hairstyles', 'Table Settings', 'Bouquets', 'Suits', 'Lighting', 'Honeymoon',
+  tx('All'), tx('Venues'), tx('Dresses'), tx('Flowers'), tx('Decor'), tx('Cakes'),
+  tx('Hairstyles'), tx('Table Settings'), tx('Bouquets'), tx('Suits'), tx('Lighting'), tx('Honeymoon'),
 ]
 
+// Saved on each idea in English; translated only where shown.
 const SAVE_CATEGORIES = [
-  'Venues', 'Dresses', 'Flowers', 'Decor', 'Cakes',
-  'Hairstyles', 'Table Settings', 'Bouquets', 'Suits', 'Lighting', 'Honeymoon', 'General',
+  tx('Venues'), tx('Dresses'), tx('Flowers'), tx('Decor'), tx('Cakes'),
+  tx('Hairstyles'), tx('Table Settings'), tx('Bouquets'), tx('Suits'), tx('Lighting'), tx('Honeymoon'), tx('General'),
 ]
 
 const SKELETON_HEIGHTS = [210, 165, 245, 185, 225, 195, 170, 215, 255, 180, 160, 225, 200, 175, 235, 190, 178, 218, 188, 208]
@@ -72,11 +75,12 @@ function SkeletonCard({ height }) {
 // ─── Pexels result card ───────────────────────────────────────────────────────
 
 function PexelsCard({ photo, onSave }) {
+  const t = useT()
   return (
     <div className="break-inside-avoid mb-4 rounded-2xl overflow-hidden relative group cursor-pointer shadow-sm hover:shadow-lg transition-shadow duration-300">
       <img
         src={photo.src.large}
-        alt={photo.alt || 'Wedding inspiration'}
+        alt={photo.alt || t('Wedding inspiration')}
         className="w-full object-cover transition-transform duration-500 group-hover:scale-105 block"
         loading="lazy"
       />
@@ -90,13 +94,13 @@ function PexelsCard({ photo, onSave }) {
             onClick={(e) => { e.stopPropagation(); onSave(photo) }}
             className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all hover:scale-110 active:scale-95 text-lg"
             style={{ background: 'var(--color-primary)', color: '#fff' }}
-            title="Save to my board"
+            title={t('Save to my board')}
           >
             <Icon name="heart" size={18} />
           </button>
         </div>
         <p className="text-xs text-white/80 drop-shadow-sm">
-          Photo by {photo.photographer}
+          {t('Photo by {name}', { name: photo.photographer })}
         </p>
       </div>
     </div>
@@ -116,6 +120,7 @@ function PinterestIcon({ size = 15 }) {
 // ─── Board card (saved ideas) ─────────────────────────────────────────────────
 
 function BoardCard({ idea, onDelete, onEdit }) {
+  const t = useT()
   const [imgError, setImgError] = useState(false)
   const pinterestUrl = `https://pinterest.com/search/pins/?q=${encodeURIComponent(idea.title)}`
 
@@ -143,7 +148,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
               onClick={() => onEdit(idea)}
               className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center hover:scale-110 transition-transform text-sm"
               style={{ color: 'var(--color-text)' }}
-              title="Edit"
+              title={t('Edit')}
             ><Icon name="edit" size={14} /></button>
             <a
               href={pinterestUrl}
@@ -151,7 +156,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
               rel="noopener noreferrer"
               className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center hover:scale-110 transition-transform"
               style={{ color: '#E60023' }}
-              title="Find on Pinterest"
+              title={t('Find on Pinterest')}
             >
               <PinterestIcon size={15} />
             </a>
@@ -159,7 +164,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
               onClick={() => onDelete(idea.id)}
               className="w-9 h-9 rounded-full bg-white/90 flex items-center justify-center hover:scale-110 transition-transform text-sm"
               style={{ color: 'var(--color-danger)' }}
-              title="Delete"
+              title={t('Delete')}
             ><Icon name="close" size={14} /></button>
           </div>
         </div>
@@ -180,7 +185,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
           className="inline-block text-xs px-2.5 py-0.5 rounded-lg font-medium mb-2"
           style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}
         >
-          {idea.category}
+          {t(idea.category)}
         </span>
         <h3 className="font-display font-semibold text-sm leading-tight mb-1" style={{ color: 'var(--color-text)' }}>
           {idea.title}
@@ -192,7 +197,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
         )}
         {idea.photographerName && (
           <p className="text-xs mt-1.5" style={{ color: 'var(--color-text-muted)' }}>
-            Photo by {idea.photographerName}
+            {t('Photo by {name}', { name: idea.photographerName })}
           </p>
         )}
       </div>
@@ -203,6 +208,7 @@ function BoardCard({ idea, onDelete, onEdit }) {
 // ─── Save modal (Pexels heart click) ─────────────────────────────────────────
 
 function SaveModal({ photo, onClose, onConfirm }) {
+  const t = useT()
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('General')
   const [notes, setNotes] = useState('')
@@ -237,41 +243,41 @@ function SaveModal({ photo, onClose, onConfirm }) {
         <img src={photo.src.medium} alt={photo.alt || ''} className="w-full h-44 object-cover" />
         <div className="p-5 space-y-4">
           <h3 className="font-display text-lg font-semibold" style={{ color: 'var(--color-heading)' }}>
-            Save to My Board
+            {t('Save to My Board')}
           </h3>
           <div>
-            <label className="label">Title</label>
+            <label className="label">{t('Title')}</label>
             <input
               className="input-field"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Garden arch with roses"
+              placeholder={t('e.g. Garden arch with roses')}
               autoFocus
             />
           </div>
           <div>
-            <label className="label">Category</label>
+            <label className="label">{t('Category')}</label>
             <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)}>
-              {SAVE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              {SAVE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
             </select>
           </div>
           <div>
-            <label className="label">Notes (optional)</label>
+            <label className="label">{t('Notes (optional)')}</label>
             <textarea
               className="input-field"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add your thoughts..."
+              placeholder={t('Add your thoughts...')}
             />
           </div>
           <div className="flex gap-3 pt-1">
-            <button className="btn-outline flex-1" onClick={onClose}>Cancel</button>
+            <button className="btn-outline flex-1" onClick={onClose}>{t('Cancel')}</button>
             <button
               className="btn-primary flex-1"
               onClick={() => onConfirm({ title: title.trim() || 'Wedding inspiration', category, notes })}
             >
-              Save to Board
+              {t('Save to Board')}
             </button>
           </div>
         </div>
@@ -283,6 +289,7 @@ function SaveModal({ photo, onClose, onConfirm }) {
 // ─── Add from URL modal ───────────────────────────────────────────────────────
 
 function UrlModal({ open, onClose, onSave }) {
+  const t = useT()
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('General')
@@ -298,31 +305,31 @@ function UrlModal({ open, onClose, onSave }) {
   const handleClose = () => { reset(); onClose() }
 
   const handlePreview = () => {
-    if (!url.trim()) { setError('Please paste an image URL first'); return }
+    if (!url.trim()) { setError(t('Please paste an image URL first')); return }
     setError(''); setShowPreview(true); setImgError(false)
   }
 
   const handleSave = () => {
-    if (!url.trim()) { setError('Please paste an image URL'); return }
-    if (!title.trim()) { setError('Please enter a title'); return }
+    if (!url.trim()) { setError(t('Please paste an image URL')); return }
+    if (!title.trim()) { setError(t('Please enter a title')); return }
     onSave({ imageUrl: url.trim(), title: title.trim(), category, notes })
     reset(); onClose()
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title="Add from URL">
+    <Modal open={open} onClose={handleClose} title={t('Add from URL')}>
       <div className="space-y-4">
         <div>
-          <label className="label">Image URL</label>
+          <label className="label">{t('Image URL')}</label>
           <div className="flex gap-2">
             <input
               className="input-field flex-1"
-              placeholder="Paste an image URL from Pinterest, Google…"
+              placeholder={t('Paste an image URL from Pinterest, Google…')}
               value={url}
               onChange={(e) => { setUrl(e.target.value); setShowPreview(false); setImgError(false) }}
             />
             <button className="btn-outline text-sm px-4 shrink-0" type="button" onClick={handlePreview}>
-              Preview
+              {t('Preview')}
             </button>
           </div>
           {error && <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{error}</p>}
@@ -332,32 +339,32 @@ function UrlModal({ open, onClose, onSave }) {
           <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--color-border)' }}>
             {imgError ? (
               <div className="h-32 flex flex-col items-center justify-center gap-2 px-4 text-sm text-center" style={{ background: 'var(--color-surface)', color: 'var(--color-danger)' }}>
-                <span>Could not load image. The URL may be protected.</span>
-                <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Tip: right-click → "Copy image address" for a direct link.</span>
+                <span>{t('Could not load image. The URL may be protected.')}</span>
+                <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('Tip: right-click → "Copy image address" for a direct link.')}</span>
               </div>
             ) : (
-              <img src={url} alt="preview" className="w-full h-44 object-cover" onError={() => setImgError(true)} />
+              <img src={url} alt={t('preview')} className="w-full h-44 object-cover" onError={() => setImgError(true)} />
             )}
           </div>
         )}
 
         <div>
-          <label className="label">Title *</label>
-          <input className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Romantic table setting" />
+          <label className="label">{t('Title *')}</label>
+          <input className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Romantic table setting')} />
         </div>
         <div>
-          <label className="label">Category</label>
+          <label className="label">{t('Category')}</label>
           <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {SAVE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {SAVE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Notes (optional)</label>
-          <textarea className="input-field" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Add details..." />
+          <label className="label">{t('Notes (optional)')}</label>
+          <textarea className="input-field" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Add details...')} />
         </div>
         <div className="flex gap-3 pt-1">
-          <button className="btn-outline flex-1" type="button" onClick={handleClose}>Cancel</button>
-          <button className="btn-primary flex-1" type="button" onClick={handleSave}>Save to Board</button>
+          <button className="btn-outline flex-1" type="button" onClick={handleClose}>{t('Cancel')}</button>
+          <button className="btn-primary flex-1" type="button" onClick={handleSave}>{t('Save to Board')}</button>
         </div>
       </div>
     </Modal>
@@ -367,6 +374,7 @@ function UrlModal({ open, onClose, onSave }) {
 // ─── Upload modal ─────────────────────────────────────────────────────────────
 
 function UploadModal({ open, onClose, onSave }) {
+  const t = useT()
   const [imageUrl, setImageUrl] = useState('')
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('General')
@@ -386,19 +394,19 @@ function UploadModal({ open, onClose, onSave }) {
   }
 
   const handleSave = () => {
-    if (!imageUrl) { setError('Please upload an image'); return }
-    if (!title.trim()) { setError('Please enter a title'); return }
+    if (!imageUrl) { setError(t('Please upload an image')); return }
+    if (!title.trim()) { setError(t('Please enter a title')); return }
     onSave({ imageUrl, title: title.trim(), category, notes })
     reset(); onClose()
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title="Upload a Photo">
+    <Modal open={open} onClose={handleClose} title={t('Upload a Photo')}>
       <div className="space-y-4">
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
         {imageUrl ? (
           <div className="relative rounded-xl overflow-hidden">
-            <img src={imageUrl} alt="upload preview" className="w-full h-44 object-cover" />
+            <img src={imageUrl} alt={t('upload preview')} className="w-full h-44 object-cover" />
             <button
               onClick={() => setImageUrl('')}
               className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"
@@ -411,27 +419,27 @@ function UploadModal({ open, onClose, onSave }) {
             className="w-full py-8 rounded-xl border-2 border-dashed text-sm transition-colors"
             style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
           >
-            Click to upload an image
+            {t('Click to upload an image')}
           </button>
         )}
         {error && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{error}</p>}
         <div>
-          <label className="label">Title *</label>
-          <input className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. My dress inspiration" />
+          <label className="label">{t('Title *')}</label>
+          <input className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. My dress inspiration')} />
         </div>
         <div>
-          <label className="label">Category</label>
+          <label className="label">{t('Category')}</label>
           <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {SAVE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {SAVE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Notes (optional)</label>
-          <textarea className="input-field" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Add details..." />
+          <label className="label">{t('Notes (optional)')}</label>
+          <textarea className="input-field" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Add details...')} />
         </div>
         <div className="flex gap-3 pt-1">
-          <button className="btn-outline flex-1" type="button" onClick={handleClose}>Cancel</button>
-          <button className="btn-primary flex-1" type="button" onClick={handleSave}>Save to Board</button>
+          <button className="btn-outline flex-1" type="button" onClick={handleClose}>{t('Cancel')}</button>
+          <button className="btn-primary flex-1" type="button" onClick={handleSave}>{t('Save to Board')}</button>
         </div>
       </div>
     </Modal>
@@ -441,6 +449,7 @@ function UploadModal({ open, onClose, onSave }) {
 // ─── Edit modal ───────────────────────────────────────────────────────────────
 
 function EditModal({ idea, onClose, onSave }) {
+  const t = useT()
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('General')
   const [notes, setNotes] = useState('')
@@ -454,29 +463,29 @@ function EditModal({ idea, onClose, onSave }) {
   }, [idea])
 
   return (
-    <Modal open={!!idea} onClose={onClose} title="Edit Idea">
+    <Modal open={!!idea} onClose={onClose} title={t('Edit Idea')}>
       <div className="space-y-4">
         <div>
-          <label className="label">Title</label>
+          <label className="label">{t('Title')}</label>
           <input className="input-field" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
         <div>
-          <label className="label">Category</label>
+          <label className="label">{t('Category')}</label>
           <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {SAVE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {SAVE_CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Notes</label>
+          <label className="label">{t('Notes')}</label>
           <textarea className="input-field" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         <div className="flex gap-3">
-          <button className="btn-outline flex-1" onClick={onClose}>Cancel</button>
+          <button className="btn-outline flex-1" onClick={onClose}>{t('Cancel')}</button>
           <button
             className="btn-primary flex-1"
             onClick={() => onSave(idea.id, { title: title.trim() || idea.title, category, notes })}
           >
-            Save Changes
+            {t('Save Changes')}
           </button>
         </div>
       </div>
@@ -488,6 +497,7 @@ function EditModal({ idea, onClose, onSave }) {
 
 export default function IdeasBoard() {
   const { ideas, setIdeas } = useApp()
+  const t = useT()
 
   // Search & results
   const [searchInput, setSearchInput] = useState('')
@@ -513,7 +523,7 @@ export default function IdeasBoard() {
 
   const showToast = useCallback((message) => {
     setToast({ visible: true, message })
-    setTimeout(() => setToast((t) => ({ ...t, visible: false })), 3000)
+    setTimeout(() => setToast((prev) => ({ ...prev, visible: false })), 3000)
   }, [])
 
   // ── Pexels fetch ────────────────────────────────────────────────────────────
@@ -525,7 +535,7 @@ export default function IdeasBoard() {
       const results = await pexelsSearch(term)
       setPhotos(results)
     } catch {
-      setFetchError('Could not load photos. Check your internet connection and try again.')
+      setFetchError(tx('Could not load photos. Check your internet connection and try again.'))
       setPhotos([])
     } finally {
       setLoading(false)
@@ -565,7 +575,7 @@ export default function IdeasBoard() {
       createdAt: new Date().toISOString(),
     }, ...prev])
     setSaveTarget(null)
-    showToast('Saved to your board')
+    showToast(t('Saved to your board'))
   }
 
   const handleUrlSave = ({ imageUrl, title, category, notes }) => {
@@ -576,7 +586,7 @@ export default function IdeasBoard() {
       createdAt: new Date().toISOString(),
     }, ...prev])
     setMainTab('board')
-    showToast('Saved to your board')
+    showToast(t('Saved to your board'))
   }
 
   const handleUploadSave = ({ imageUrl, title, category, notes }) => {
@@ -587,7 +597,7 @@ export default function IdeasBoard() {
       createdAt: new Date().toISOString(),
     }, ...prev])
     setMainTab('board')
-    showToast('Saved to your board')
+    showToast(t('Saved to your board'))
   }
 
   const handleDelete = (id) => setIdeas((prev) => prev.filter((i) => i.id !== id))
@@ -612,7 +622,7 @@ export default function IdeasBoard() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/wine-farm.jpg" />
-    <PageHero image="/images/venue-types/wine-farm.jpg" title="Ideas" script="board" subtitle="Discover and save your wedding inspiration" />
+    <PageHero image="/images/venue-types/wine-farm.jpg" title={t('Ideas')} script={t('board')} subtitle={t('Discover and save your wedding inspiration')} />
     <div className="max-w-7xl mx-auto px-4 pb-8 animate-fade-in">
       <Toast visible={toast.visible} message={toast.message} />
 
@@ -620,16 +630,16 @@ export default function IdeasBoard() {
       <div className="flex justify-center mb-6">
         <div className="tab-group">
           {[
-            { key: 'discover', label: 'Discover' },
-            { key: 'board',    label: `My Board${ideas.length ? ` (${ideas.length})` : ''}` },
-          ].map((t) => (
+            { key: 'discover', label: t('Discover') },
+            { key: 'board',    label: ideas.length ? t('My Board ({count})', { count: ideas.length }) : t('My Board') },
+          ].map((tab) => (
             <button
-              key={t.key}
+              key={tab.key}
               type="button"
-              onClick={() => setMainTab(t.key)}
-              className={`tab-btn ${mainTab === t.key ? 'active' : ''}`}
+              onClick={() => setMainTab(tab.key)}
+              className={`tab-btn ${mainTab === tab.key ? 'active' : ''}`}
             >
-              {t.label}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -645,14 +655,14 @@ export default function IdeasBoard() {
             <div className="relative flex-1">
               <input
                 className="input-field !rounded-full pl-6 pr-14 py-3.5 text-base shadow-sm w-full"
-                placeholder="Search wedding inspiration..."
+                placeholder={t('Search wedding inspiration...')}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
               <button
                 type="submit"
                 className="icon-btn absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10"
-                title="Search"
+                title={t('Search')}
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="6" cy="6" r="4.5" />
@@ -664,23 +674,23 @@ export default function IdeasBoard() {
 
           {/* Add your own image row */}
           <div className="panel flex flex-wrap items-center gap-3 mb-5">
-            <span className="panel-label shrink-0 mr-1">Add your own</span>
+            <span className="panel-label shrink-0 mr-1">{t('Add your own')}</span>
             <button
               type="button"
               className="btn-primary px-5 py-2.5 shrink-0"
               onClick={() => setShowUrlModal(true)}
             >
-              <Icon name="link" size={16} /> Paste Image URL
+              <Icon name="link" size={16} /> {t('Paste Image URL')}
             </button>
             <button
               type="button"
               className="btn-outline px-5 py-2.5 shrink-0"
               onClick={() => setShowUploadModal(true)}
             >
-              <Icon name="upload" size={16} /> Upload Photo
+              <Icon name="upload" size={16} /> {t('Upload Photo')}
             </button>
             <span className="text-xs italic font-display hidden sm:block sm:ml-auto" style={{ color: 'var(--color-text-muted)' }}>
-              Works with any direct image link (right-click, then Copy image address)
+              {t('Works with any direct image link (right-click, then Copy image address)')}
             </span>
           </div>
 
@@ -693,7 +703,7 @@ export default function IdeasBoard() {
                 onClick={() => handleChipClick(chip)}
                 className={`chip ${activeChip === chip ? 'active' : ''}`}
               >
-                {chip}
+                {t(chip)}
               </button>
             ))}
           </div>
@@ -701,7 +711,7 @@ export default function IdeasBoard() {
           {/* Error */}
           {fetchError && (
             <div className="text-center py-6 text-sm mb-6 rounded-xl" style={{ background: 'var(--color-surface)', color: 'var(--color-danger)' }}>
-              {fetchError}
+              {t(fetchError)}
             </div>
           )}
 
@@ -738,7 +748,7 @@ export default function IdeasBoard() {
               {/* Pexels attribution - required by Pexels API terms */}
               {photos.length > 0 && (
                 <p className="text-xs text-center mt-4 mb-2" style={{ color: 'var(--color-text-muted)' }}>
-                  Photos provided by{' '}
+                  {t('Photos provided by')}{' '}
                   <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer"
                     className="font-medium hover:underline" style={{ color: 'var(--color-primary)' }}>
                     Pexels
@@ -758,13 +768,13 @@ export default function IdeasBoard() {
           {/* Add buttons row */}
           <div className="flex gap-2 mb-6">
             <button type="button" className="btn-outline text-sm" onClick={() => setMainTab('discover')}>
-              + Discover more
+              + {t('Discover more')}
             </button>
             <button type="button" className="btn-ghost text-sm" onClick={() => setShowUrlModal(true)}>
               + URL
             </button>
             <button type="button" className="btn-ghost text-sm" onClick={() => setShowUploadModal(true)}>
-              Upload
+              {t('Upload')}
             </button>
           </div>
 
@@ -778,7 +788,7 @@ export default function IdeasBoard() {
                   onClick={() => setBoardFilter(cat)}
                   className={`tab-btn text-xs ${boardFilter === cat ? 'active' : ''}`}
                 >
-                  {cat}
+                  {t(cat)}
                 </button>
               ))}
             </div>
@@ -789,16 +799,16 @@ export default function IdeasBoard() {
             <div className="text-center py-20">
               <div className="flex justify-center mb-4"><IdeasIllustration size={160} /></div>
               <p className="font-display text-xl font-semibold mb-2" style={{ color: 'var(--color-heading)' }}>
-                {ideas.length === 0 ? 'Your board is empty' : 'No ideas in this category'}
+                {ideas.length === 0 ? t('Your board is empty') : t('No ideas in this category')}
               </p>
               <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
                 {ideas.length === 0
-                  ? 'Search for inspiration or paste a URL to start building your board'
-                  : 'Switch to All to see all your saved ideas'}
+                  ? t('Search for inspiration or paste a URL to start building your board')
+                  : t('Switch to All to see all your saved ideas')}
               </p>
               {ideas.length === 0 && (
                 <button type="button" className="btn-primary" onClick={() => setMainTab('discover')}>
-                  Discover Inspiration
+                  {t('Discover Inspiration')}
                 </button>
               )}
             </div>

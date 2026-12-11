@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import LogoRingIllustration from './illustrations/LogoRingIllustration'
 import Icon from './Icon'
 import BackToTop from './BackToTop'
+import { EnglishOnly } from '../i18n/I18nContext'
+import { PROVINCE_LIST } from '../content/provinces'
+import { ARTICLE_LIST } from '../content/articles'
 
 const GUIDE_LINKS = [
   { to: '/wedding-guide', label: 'Wedding Planning Guide', desc: 'Timelines, budgets and SA advice' },
@@ -176,6 +179,24 @@ function PublicFooter() {
   return (
     <footer className="relative" style={{ borderTop: '1px solid color-mix(in srgb, var(--color-accent) 35%, transparent)', background: 'color-mix(in srgb, var(--color-surface) 88%, transparent)', backdropFilter: 'blur(6px)' }}>
       <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+          <div>
+            <p className="font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-heading)' }}>Wedding venues by province</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {PROVINCE_LIST.map((p) => (
+                <Link key={p.slug} to={`/wedding-venues/${p.slug}`} className="footer-link">{p.name}</Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--color-heading)' }}>Lobola and traditions</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {ARTICLE_LIST.filter((a) => a.category === 'Traditions').map((a) => (
+                <Link key={a.slug} to={`/articles/${a.slug}`} className="footer-link">{a.navLabel || a.metaTitle.split(':')[0]}</Link>
+              ))}
+            </div>
+          </div>
+        </div>
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <LogoRingIllustration size={20} color="var(--color-accent)" />
@@ -202,12 +223,16 @@ function PublicFooter() {
 }
 
 export default function PublicLayout({ children }) {
+  // Public pages always stay in English; the language choice only applies to
+  // the signed-in planner.
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <PublicNavbar />
-      <main className="flex-1">{children}</main>
-      <PublicFooter />
-      <BackToTop />
-    </div>
+    <EnglishOnly>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <PublicNavbar />
+        <main className="flex-1">{children}</main>
+        <PublicFooter />
+        <BackToTop />
+      </div>
+    </EnglishOnly>
   )
 }

@@ -10,15 +10,19 @@ import FloralDivider from '../components/FloralDivider'
 import PageHero from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
 import PartnerSharing from '../components/PartnerSharing'
+import LanguagePicker from '../components/LanguagePicker'
+import RsvpSettings from '../components/RsvpSettings'
+import { useT } from '../i18n/I18nContext'
 
 export default function Settings() {
+  const t = useT()
   const {
     partners, setPartners, weddingDate, setWeddingDate, clearAllData,
     guests, budget, budgetTotal, checklist, ideas, venueShortlist, supplierShortlist,
     venueLocation, readOnly, notebook, seating, shortlistNotes, shortlistRatings,
   } = useApp()
   const { themeId, applyTheme, themes } = useTheme()
-  const { user, signOut } = useAuth()
+  const { user, signOut, rsvpAccess } = useAuth()
   const navigate = useNavigate()
 
   // Download all planning data as a single JSON backup file. Lets couples keep a
@@ -91,24 +95,35 @@ export default function Settings() {
   return (
     <>
     <PageBackdrop src="/images/venue-types/heritage.jpg" />
-    <PageHero image="/images/venue-types/heritage.jpg" title="Your" script="settings" subtitle="Customise your HitchedSA experience" />
+    <PageHero image="/images/venue-types/heritage.jpg" title={t('Your')} script={t('settings')} subtitle={t('Customise your HitchedSA experience')} />
     <div className="max-w-3xl mx-auto px-4 pb-8 animate-fade-in">
+
+      {/* Language: device-only setting, never changes saved wedding data */}
+      <div className="card mb-6">
+        <h2 className="font-display text-lg font-semibold mb-1" style={{ color: 'var(--color-accent)' }}>
+          {t('Language')}
+        </h2>
+        <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
+          {t('Choose the language for your planner. Names, venues and anything you type stay exactly as entered, and public pages stay in English.')}
+        </p>
+        <LanguagePicker />
+      </div>
 
       {/* Theme Switcher */}
       <div className="card mb-6">
         <h2 className="font-display text-lg font-semibold mb-1" style={{ color: 'var(--color-accent)' }}>
-          Wedding Theme
+          {t('Wedding Theme')}
         </h2>
         <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-          Selecting a theme instantly updates the entire app.
+          {t('Selecting a theme instantly updates the entire app.')}
         </p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {Object.values(themes).map((t) => (
+          {Object.values(themes).map((th) => (
             <ThemePreviewCard
-              key={t.id}
-              theme={t}
-              selected={themeId === t.id}
-              onClick={() => applyTheme(t.id)}
+              key={th.id}
+              theme={th}
+              selected={themeId === th.id}
+              onClick={() => applyTheme(th.id)}
             />
           ))}
         </div>
@@ -116,52 +131,54 @@ export default function Settings() {
 
       <PartnerSharing />
 
+      {rsvpAccess && <RsvpSettings />}
+
       {/* Your own wedding details. Hidden while viewing a partner's wedding,
           which is view only. */}
       {!readOnly && (<>
       {/* Partner Names */}
       <div className="card mb-6">
         <h2 className="font-display text-lg font-semibold mb-4" style={{ color: 'var(--color-accent)' }}>
-          Partner Names
+          {t('Partner Names')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="label">Partner 1</label>
+            <label className="label">{t('Partner 1')}</label>
             <input
               className="input-field"
               value={partner1}
               onChange={(e) => setPartner1(e.target.value)}
-              placeholder="Partner 1 name"
+              placeholder={t('Partner 1 name')}
             />
           </div>
           <div>
-            <label className="label">Partner 2</label>
+            <label className="label">{t('Partner 2')}</label>
             <input
               className="input-field"
               value={partner2}
               onChange={(e) => setPartner2(e.target.value)}
-              placeholder="Partner 2 name"
+              placeholder={t('Partner 2 name')}
             />
           </div>
         </div>
         <button className="btn-primary text-sm inline-flex items-center gap-1.5" onClick={saveNames}>
-          {savedNames ? <><Icon name="check" size={16} /> Saved!</> : 'Save Names'}
+          {savedNames ? <><Icon name="check" size={16} /> {t('Saved!')}</> : t('Save Names')}
         </button>
       </div>
 
       {/* Wedding Date */}
       <div className="card mb-6">
         <h2 className="font-display text-lg font-semibold mb-4" style={{ color: 'var(--color-accent)' }}>
-          Wedding Date
+          {t('Wedding Date')}
         </h2>
         <p className="text-sm mb-3" style={{ color: 'var(--color-text-muted)' }}>
           {weddingDate
-            ? `Currently set to: ${new Date(weddingDate).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`
-            : 'No date set. Setting a date enables the countdown clock and date-based checklist.'}
+            ? t('Currently set to: {date}', { date: new Date(weddingDate).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) })
+            : t('No date set. Setting a date enables the countdown clock and date-based checklist.')}
         </p>
         <div className="flex flex-wrap gap-3 items-end">
           <div className="flex-1 min-w-48">
-            <label className="label">Wedding Date</label>
+            <label className="label">{t('Wedding Date')}</label>
             <input
               type="date"
               className="input-field"
@@ -171,11 +188,11 @@ export default function Settings() {
             />
           </div>
           <button className="btn-primary text-sm inline-flex items-center gap-1.5" onClick={saveDate}>
-            {savedDate ? <><Icon name="check" size={16} /> Saved!</> : 'Save Date'}
+            {savedDate ? <><Icon name="check" size={16} /> {t('Saved!')}</> : t('Save Date')}
           </button>
           {weddingDate && (
             <button className="btn-ghost text-sm" onClick={clearDate}>
-              Clear Date
+              {t('Clear Date')}
             </button>
           )}
         </div>
@@ -186,15 +203,13 @@ export default function Settings() {
       {/* Backup */}
       <div className="card p-5 mb-6">
         <h2 className="font-display text-lg font-semibold mb-2" style={{ color: 'var(--color-accent)' }}>
-          Backup Your Plan
+          {t('Backup Your Plan')}
         </h2>
         <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-          Download a copy of everything: guests, budget, checklist, ideas, venue and supplier
-          shortlists, seating plan, notebook, your venue location, theme, partner names and date.
-          Keep it safe or use it to move between devices.
+          {t('Download a copy of everything: guests, budget, checklist, ideas, venue and supplier shortlists, seating plan, notebook, your venue location, theme, partner names and date. Keep it safe or use it to move between devices.')}
         </p>
         <button className="btn-outline text-sm inline-flex items-center gap-1.5" onClick={exportData}>
-          <Icon name="download" size={16} /> Download My Plan (JSON)
+          <Icon name="download" size={16} /> {t('Download My Plan (JSON)')}
         </button>
       </div>
 
@@ -206,37 +221,37 @@ export default function Settings() {
         style={{ border: '2px solid var(--color-danger)', background: `color-mix(in srgb, var(--color-card-bg) 95%, var(--color-danger))` }}
       >
         <h2 className="font-display text-lg font-semibold mb-2" style={{ color: 'var(--color-danger)' }}>
-          Danger Zone
+          {t('Danger Zone')}
         </h2>
         <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-          Clearing all data permanently removes your guests, budget, ideas, checklists, and settings from this device. This cannot be undone.
+          {t('Clearing all data permanently removes your guests, budget, ideas, checklists, and settings from this device. This cannot be undone.')}
         </p>
         <button className="btn-danger inline-flex items-center gap-1.5" onClick={() => setShowClearConfirm(true)}>
-          <Icon name="trash" size={16} /> Clear All Data
+          <Icon name="trash" size={16} /> {t('Clear All Data')}
         </button>
       </div>
 
       {/* Confirm Clear Modal */}
-      <Modal open={showClearConfirm} onClose={() => setShowClearConfirm(false)} title="Clear All Data?">
+      <Modal open={showClearConfirm} onClose={() => setShowClearConfirm(false)} title={t('Clear All Data?')}>
         <div className="text-center">
           <div className="flex justify-center mb-4"><Icon name="warning" size={32} style={{ color: 'var(--color-danger)', opacity: 0.7 }} /></div>
           <p className="text-sm mb-2" style={{ color: 'var(--color-text)' }}>
-            This will permanently delete all your wedding planning data including:
+            {t('This will permanently delete all your wedding planning data including:')}
           </p>
           <ul className="text-sm mb-6 space-y-1" style={{ color: 'var(--color-text-muted)' }}>
-            <li>• All guests and RSVPs</li>
-            <li>• Budget entries</li>
-            <li>• Ideas board</li>
-            <li>• Checklist progress</li>
-            <li>• Venue and supplier shortlists</li>
-            <li>• Partner names and wedding date</li>
+            <li>• {t('All guests and RSVPs')}</li>
+            <li>• {t('Budget entries')}</li>
+            <li>• {t('Ideas board')}</li>
+            <li>• {t('Checklist progress')}</li>
+            <li>• {t('Venue and supplier shortlists')}</li>
+            <li>• {t('Partner names and wedding date')}</li>
           </ul>
           <div className="flex gap-3">
             <button className="btn-outline flex-1" onClick={() => setShowClearConfirm(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button className="btn-danger flex-1" onClick={clearAllData}>
-              Yes, Clear Everything
+              {t('Yes, Clear Everything')}
             </button>
           </div>
         </div>
@@ -246,20 +261,20 @@ export default function Settings() {
       {/* Account */}
       <div className="card mb-6">
         <h2 className="font-display text-lg font-semibold mb-1" style={{ color: 'var(--color-accent)' }}>
-          Account
+          {t('Account')}
         </h2>
         <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-          Signed in as <strong>{user?.email}</strong>
+          {t('Signed in as')} <strong>{user?.email}</strong>
         </p>
         <button className="btn-outline text-sm" onClick={handleSignOut}>
-          Sign Out
+          {t('Sign Out')}
         </button>
       </div>
 
       {/* App Info */}
       <div className="text-center mt-6">
         <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-          HitchedSA v0.2.0 · Data synced securely to the cloud
+          HitchedSA v0.2.0 · {t('Data synced securely to the cloud')}
         </p>
       </div>
     </div>

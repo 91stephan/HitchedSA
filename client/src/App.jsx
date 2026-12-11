@@ -20,6 +20,7 @@ import Articles from './pages/Articles'
 import ArticlePage from './pages/ArticlePage'
 import WeddingVenuesHub from './pages/WeddingVenuesHub'
 import ProvinceVenues from './pages/ProvinceVenues'
+import AreaVenues from './pages/AreaVenues'
 import Demo from './pages/Demo'
 import Dashboard from './pages/Dashboard'
 import VenueSearch from './pages/VenueSearch'
@@ -34,13 +35,16 @@ import Settings from './pages/Settings'
 import Notebook from './pages/Notebook'
 import Admin from './pages/Admin'
 import JoinWedding from './pages/JoinWedding'
+import RsvpPage from './pages/RsvpPage'
+import { LanguageProvider, EnglishOnly, useT } from './i18n/I18nContext'
 
 function LoadingScreen() {
+  const t = useT()
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--color-bg)' }}>
       <div className="text-center animate-fade-in">
         <div className="font-vibes text-5xl mb-3" style={{ color: 'var(--color-primary)' }}>HitchedSA</div>
-        <div className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Loading your wedding planner…</div>
+        <div className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('Loading your wedding planner…')}</div>
       </div>
     </div>
   )
@@ -73,10 +77,10 @@ function AdminRoute({ children }) {
   if (!user) return <Navigate to="/" replace />
   if (!isAdmin) return <Navigate to="/dashboard" replace />
   return (
-    <>
+    <EnglishOnly>
       <Navbar />
       <div className="pt-16">{children}</div>
-    </>
+    </EnglishOnly>
   )
 }
 
@@ -99,8 +103,11 @@ function AppRoutes() {
       <Route path="/articles/:slug"       element={<PublicLayout><ArticlePage /></PublicLayout>} />
       <Route path="/wedding-venues"       element={<PublicLayout><WeddingVenuesHub /></PublicLayout>} />
       <Route path="/wedding-venues/:slug" element={<PublicLayout><ProvinceVenues /></PublicLayout>} />
+      <Route path="/wedding-venues/:slug/:area" element={<PublicLayout><AreaVenues /></PublicLayout>} />
       <Route path="/demo"                 element={<PublicLayout><Demo /></PublicLayout>} />
       <Route path="/join/:token"          element={<PublicLayout><JoinWedding /></PublicLayout>} />
+      {/* Guest wedding page: standalone, no site menu, always English */}
+      <Route path="/rsvp/:slug"           element={<EnglishOnly><RsvpPage /></EnglishOnly>} />
 
       {/* ── Auth ─────────────────────────────────────────────────────────── */}
       <Route
@@ -129,6 +136,7 @@ function AppRoutes() {
       <Route path="/suppliers" element={<ProtectedRoute><Suppliers /></ProtectedRoute>} />
       <Route path="/ideas"     element={<ProtectedRoute><IdeasBoard /></ProtectedRoute>} />
       <Route path="/guests"    element={<ProtectedRoute><GuestList /></ProtectedRoute>} />
+      <Route path="/invitations" element={<Navigate to="/guests?tab=rsvp" replace />} />
       <Route path="/seating"   element={<ProtectedRoute><SeatingPlanner /></ProtectedRoute>} />
       <Route path="/budget"    element={<ProtectedRoute><Budget /></ProtectedRoute>} />
       <Route path="/checklist" element={<ProtectedRoute><Checklist /></ProtectedRoute>} />
@@ -153,9 +161,11 @@ export default function App() {
         <ScrollToTop />
         <ThemeProvider>
           <AuthProvider>
-            <AppProvider>
-              <AppRoutes />
-            </AppProvider>
+            <LanguageProvider>
+              <AppProvider>
+                <AppRoutes />
+              </AppProvider>
+            </LanguageProvider>
           </AuthProvider>
         </ThemeProvider>
       </BrowserRouter>

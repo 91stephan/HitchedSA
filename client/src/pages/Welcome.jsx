@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext'
 import { useTheme } from '../context/ThemeContext'
 import ThemePreviewCard from '../components/ThemePreviewCard'
 import WeddingRingsIllustration from '../components/illustrations/WeddingRingsIllustration'
+import { useT, tx } from '../i18n/I18nContext'
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80'
 
@@ -11,6 +12,7 @@ export default function Welcome() {
   const { completeFirstLaunch } = useApp()
   const { themeId, applyTheme, themes } = useTheme()
   const navigate = useNavigate()
+  const t = useT()
 
   const [partner1, setPartner1] = useState('')
   const [partner2, setPartner2] = useState('')
@@ -20,9 +22,9 @@ export default function Welcome() {
 
   const validate = () => {
     const e = {}
-    if (!partner1.trim()) e.partner1 = 'Please enter a name'
-    if (!partner2.trim()) e.partner2 = 'Please enter a name'
-    if (!skipDate && !weddingDate) e.date = 'Please enter a date or select "Still looking"'
+    if (!partner1.trim()) e.partner1 = tx('Please enter a name')
+    if (!partner2.trim()) e.partner2 = tx('Please enter a name')
+    if (!skipDate && !weddingDate) e.date = tx('Please enter a date or select "Still looking"')
     return e
   }
 
@@ -59,35 +61,35 @@ export default function Welcome() {
             HitchedSA
           </h1>
           <p className="font-display text-lg md:text-xl italic text-white/90 drop-shadow" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>
-            Your beautiful South African wedding companion
+            {t('Your beautiful South African wedding companion')}
           </p>
         </div>
 
         {/* Partner Names - frosted glass card */}
         <div className="glass rounded-2xl p-6 mb-4 w-full animate-fade-in" style={{ animationDelay: '0.1s' }}>
           <h2 className="font-display text-xl font-semibold mb-4 text-white">
-            Tell us about you two
+            {t('Tell us about you two')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label-light">Partner 1 Name</label>
+              <label className="label-light">{t('Partner 1 Name')}</label>
               <input
                 className="input-glass"
-                placeholder="e.g. Thandi"
+                placeholder={t('e.g. Thandi')}
                 value={partner1}
                 onChange={(e) => { setPartner1(e.target.value); setErrors((err) => ({ ...err, partner1: undefined })) }}
               />
-              {errors.partner1 && <p className="text-xs mt-1 text-red-300">{errors.partner1}</p>}
+              {errors.partner1 && <p className="text-xs mt-1 text-red-300">{t(errors.partner1)}</p>}
             </div>
             <div>
-              <label className="label-light">Partner 2 Name</label>
+              <label className="label-light">{t('Partner 2 Name')}</label>
               <input
                 className="input-glass"
-                placeholder="e.g. Luca"
+                placeholder={t('e.g. Luca')}
                 value={partner2}
                 onChange={(e) => { setPartner2(e.target.value); setErrors((err) => ({ ...err, partner2: undefined })) }}
               />
-              {errors.partner2 && <p className="text-xs mt-1 text-red-300">{errors.partner2}</p>}
+              {errors.partner2 && <p className="text-xs mt-1 text-red-300">{t(errors.partner2)}</p>}
             </div>
           </div>
         </div>
@@ -95,10 +97,10 @@ export default function Welcome() {
         {/* Wedding Date - frosted glass card */}
         <div className="glass rounded-2xl p-6 mb-4 w-full animate-fade-in" style={{ animationDelay: '0.2s' }}>
           <h2 className="font-display text-xl font-semibold mb-4 text-white">
-            When's the big day?
+            {t("When's the big day?")}
           </h2>
           <div className="mb-3">
-            <label className="label-light">Wedding Date</label>
+            <label className="label-light">{t('Wedding Date')}</label>
             <input
               type="date"
               className="input-glass"
@@ -108,7 +110,7 @@ export default function Welcome() {
               onChange={(e) => { setWeddingDate(e.target.value); setErrors((err) => ({ ...err, date: undefined })) }}
               style={{ opacity: skipDate ? 0.4 : 1 }}
             />
-            {errors.date && <p className="text-xs mt-1 text-red-300">{errors.date}</p>}
+            {errors.date && <p className="text-xs mt-1 text-red-300">{t(errors.date)}</p>}
           </div>
           <label
             className="flex items-center gap-3 cursor-pointer p-3 rounded-xl border transition-all"
@@ -128,23 +130,23 @@ export default function Welcome() {
               className="w-4 h-4"
             />
             <div>
-              <div className="text-sm font-medium text-white">Still looking? Skip for now</div>
-              <div className="text-xs text-white/70">You can set your date later from any venue booking or Settings</div>
+              <div className="text-sm font-medium text-white">{t('Still looking? Skip for now')}</div>
+              <div className="text-xs text-white/70">{t('You can set your date later from any venue booking or Settings')}</div>
             </div>
           </label>
         </div>
 
         {/* Theme Selector - frosted glass card */}
         <div className="glass rounded-2xl p-6 mb-8 w-full animate-fade-in" style={{ animationDelay: '0.3s' }}>
-          <h2 className="font-display text-xl font-semibold mb-1 text-white">Choose your wedding theme</h2>
-          <p className="text-sm mb-4 text-white/70">You can always change this in Settings.</p>
+          <h2 className="font-display text-xl font-semibold mb-1 text-white">{t('Choose your wedding theme')}</h2>
+          <p className="text-sm mb-4 text-white/70">{t('You can always change this in Settings.')}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {Object.values(themes).map((t) => (
+            {Object.values(themes).map((th) => (
               <ThemePreviewCard
-                key={t.id}
-                theme={t}
-                selected={themeId === t.id}
-                onClick={() => applyTheme(t.id)}
+                key={th.id}
+                theme={th}
+                selected={themeId === th.id}
+                onClick={() => applyTheme(th.id)}
               />
             ))}
           </div>
@@ -163,11 +165,11 @@ export default function Welcome() {
             textShadow: '0 1px 4px rgba(0,0,0,0.2)',
           }}
         >
-          Let's Begin our Journey
+          {t("Let's Begin our Journey")}
         </button>
 
         <p className="text-center text-xs mt-4 text-white/60 animate-fade-in" style={{ animationDelay: '0.5s' }}>
-          All your data is stored privately on this device. No account needed.
+          {t('All your data is stored privately on this device. No account needed.')}
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { PROVINCE_LIST } from '../content/provinces'
 import PageHero, { HeroText } from '../components/PageHero'
 import PageBackdrop from '../components/PageBackdrop'
 import Icon from '../components/Icon'
+import { areaGuides, hubMetaTitle, HUB_DESCRIPTION, provinceVenues } from '../content/venueData'
 
 const SCHEMA = {
   '@context': 'https://schema.org',
@@ -17,12 +18,8 @@ const SCHEMA = {
 }
 
 export default function WeddingVenuesHub() {
-  useMeta({
-    title: 'South African Wedding Venues by Province',
-    description:
-      'Find your wedding venue by province: in-depth guides to all nine South African provinces with featured venues, areas, real price ranges, best seasons and local booking tips.',
-    url: '/wedding-venues',
-  })
+  useMeta({ title: hubMetaTitle(), description: HUB_DESCRIPTION, url: '/wedding-venues' })
+  const withAreas = PROVINCE_LIST.map((p) => ({ p, areas: areaGuides(p.slug) })).filter((x) => x.areas.length)
 
   return (
     <>
@@ -30,7 +27,7 @@ export default function WeddingVenuesHub() {
     <PageHero image="/images/provinces/western-cape.jpg" minHeight={420}>
       <HeroText
         kicker="Wedding Venues"
-        title="South African Wedding Venues by Province"
+        title="Wedding Venues in South Africa"
         subtitle="Every province has its own wedding character: Winelands estates in the Cape, garden chapels around Johannesburg, warm-ocean beaches in KZN. Pick your province for an in-depth guide to areas, prices, seasons and booking."
       />
     </PageHero>
@@ -63,12 +60,43 @@ export default function WeddingVenuesHub() {
               </h2>
               <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>{p.tagline}</p>
               <span className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>
-                Read the guide →
+                {provinceVenues(p.slug).length} venues{areaGuides(p.slug).length ? ` · ${areaGuides(p.slug).length} area guides` : ''} →
               </span>
             </div>
           </Link>
         ))}
       </div>
+
+      {/* Every area guide, grouped by province: the "near me" entry points */}
+      {withAreas.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-2xl font-bold mb-2" style={{ color: 'var(--color-heading)' }}>
+            Find Wedding Venues Near You
+          </h2>
+          <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>
+            Pick the area closest to you or your guests for local venues, prices and advice.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+            {withAreas.map(({ p, areas }) => (
+              <div key={p.slug}>
+                <h3 className="font-display font-semibold text-base mb-2" style={{ color: 'var(--color-heading)' }}>
+                  <Link to={`/wedding-venues/${p.slug}`} className="hover:underline">{p.name}</Link>
+                </h3>
+                <ul className="text-sm space-y-1">
+                  {areas.map((a) => (
+                    <li key={a.slug}>
+                      <Link to={`/wedding-venues/${p.slug}/${a.slug}`} className="hover:underline" style={{ color: 'var(--color-primary)' }}>
+                        Wedding venues in {a.name}
+                      </Link>
+                      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}> ({a.venues.length})</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Original SA-specific editorial: how to choose a venue */}
       <section className="mt-12 mb-4">
@@ -127,8 +155,8 @@ export default function WeddingVenuesHub() {
           <p>
             Popular venues and peak Saturday dates in spring and autumn are often booked twelve to eighteen months
             ahead. If you have your heart set on a specific estate or a long weekend, secure the venue first and
-            build the rest of the plan around it. Once your date is set, you can track every supplier, deposit and
-            deadline in one place with the free HitchedSA planner.
+            build the rest of the plan around it. Once your date is set, you can track your suppliers, budget, deposits and
+            deadlines in one place with the free HitchedSA planner.
           </p>
         </div>
       </section>

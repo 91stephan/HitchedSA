@@ -305,6 +305,9 @@ export default function VenueGuide() {
             <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
               South African couples frequently book the venue before confirming the caterer's price. A venue that costs R30,000 hire may require you to use their exclusive caterer at R950 per head. For 100 guests, that's R95,000 on catering alone. Always get the total estimated cost (venue + catering + bar) before signing the venue contract.
             </p>
+            <Link to="/articles/wedding-mistakes-south-africa" className="inline-block mt-3 text-sm font-semibold" style={{ color: 'var(--color-primary)' }}>
+              See all 32 wedding mistakes to avoid &rarr;
+            </Link>
           </div>
         </section>
 
